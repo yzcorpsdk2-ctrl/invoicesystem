@@ -323,13 +323,19 @@ body {
   text-transform: uppercase; letter-spacing: .05em;
 }
 .form-row > label.req::after { content: ' *'; color: #dc2626; }
-.form-row input, .form-row select, .form-row textarea {
+
+/* ★ 修复了 input 样式污染，排除了 checkbox 和 radio */
+.form-row input:not([type="checkbox"]):not([type="radio"]), 
+.form-row select, 
+.form-row textarea {
   width: 100%; padding: .45rem .65rem;
   border: 1px solid var(--epf-border); border-radius: 6px;
   font-family: inherit; font-size: .85rem; color: var(--epf-text);
   background: #fff; transition: border-color .15s, box-shadow .15s;
 }
-.form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+.form-row input:not([type="checkbox"]):not([type="radio"]):focus, 
+.form-row select:focus, 
+.form-row textarea:focus {
   outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.10);
 }
 .form-row textarea { resize: vertical; min-height: 60px; }
@@ -370,14 +376,32 @@ body {
 }
 .ms-panel input[type=text]:focus { border-color: var(--epf-blue); }
 .ms-list { max-height: 200px; overflow-y: auto; }
+
+/* ★ 优化了多选选项的布局，防止被长文字挤压 */
 .ms-item {
-  display: flex; align-items: center; gap: .45rem; padding: .3rem .45rem;
-  border-radius: 4px; font-size: .8rem; cursor: pointer; user-select: none;
+  display: flex; align-items: flex-start; gap: .55rem; 
+  padding: .4rem .45rem; border-radius: 4px; 
+  font-size: .8rem; cursor: pointer; user-select: none;
+  line-height: 1.35;
 }
 .ms-item:hover { background: var(--epf-blue-soft); }
-.ms-item input[type=checkbox] { accent-color: var(--epf-blue); cursor: pointer; }
-.ms-item .ms-label { flex: 1; }
-.ms-item .ms-remark { font-size: .66rem; color: var(--epf-muted); }
+
+/* ★ 强制固定复选框样式，防止变宽 */
+.ms-item input[type=checkbox] {
+  width: auto !important;
+  padding: 0 !important;
+  margin: 2px 0 0 0 !important;
+  accent-color: var(--epf-blue); 
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* ★ 文字区域包裹层，让长文本正常换行 */
+.ms-item .ms-text-wrap { 
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; 
+}
+.ms-item .ms-label { word-break: break-word; }
+.ms-item .ms-remark { font-size: 0.66rem; color: var(--epf-muted); word-break: break-word; }
 .ms-empty { padding: .6rem; text-align: center; color: #94a3b8; font-size: .75rem; }
 .ms-tools { display: flex; gap: .4rem; margin-bottom: .35rem; }
 .ms-tools button {
@@ -905,11 +929,14 @@ function renderTypeStockPanel(filter) {
     list.innerHTML = '<div class="ms-empty">无可用 TypeExp（请先在 TYPEEXP sheet 添加）</div>';
     return;
   }
+  // ★ 修复了 HTML 结构：把文字和备注放进包裹层，防止复选框和文字混排崩塌
   list.innerHTML = filtered.map(o => `
     <label class="ms-item">
       <input type="checkbox" value="${esc(o.TypeExp)}" ${selectedTypeStock.has(o.TypeExp) ? 'checked' : ''} onchange="msToggle(this)">
-      <span class="ms-label">${esc(o.TypeExp)}</span>
-      ${o.Remark ? `<span class="ms-remark">${esc(o.Remark)}</span>` : ''}
+      <div class="ms-text-wrap">
+        <div class="ms-label">${esc(o.TypeExp)}</div>
+        ${o.Remark ? `<div class="ms-remark">${esc(o.Remark)}</div>` : ''}
+      </div>
     </label>
   `).join('');
 }
