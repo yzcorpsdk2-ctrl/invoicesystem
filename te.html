@@ -1,1 +1,952 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Type Expenses · 类型管理</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+/* ==================== 基础 ==================== */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
+  --epf-border: #d4e0ee; --epf-border-soft: #e6eef7;
+  --epf-text: #1f2d3d; --epf-muted: #64748b; --epf-bg: #f7fafd;
+  --nav-h: 52px;
+  --nav-bg-1: #0b1b30; --nav-bg-2: #123153; --nav-hover: #16345c;
+  --nav-text: #cbd9ea; --nav-accent: #4d9fff;
+  --dropdown-bg: #ffffff;
+  --dropdown-shadow: 0 8px 24px rgba(16,32,56,.15);
+  --shadow-sm: 0 1px 2px rgba(16,32,56,.05), 0 2px 10px rgba(16,32,56,.05);
+  --shadow-md: 0 8px 24px rgba(16,32,56,.10);
+}
+body {
+  font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: var(--epf-bg); color: var(--epf-text);
+  min-height: 100vh; line-height: 1.5; font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
 
+/* ==================== NAVBAR ==================== */
+.navbar {
+  position: sticky; top: 0; z-index: 200;
+  display: flex; align-items: stretch; flex-wrap: wrap;
+  background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%);
+  padding: 0 1rem; min-height: var(--nav-h);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.25);
+  border-bottom: 1px solid rgba(77,159,255,0.18);
+}
+.navbar .nav-brand {
+  display: flex; align-items: center; gap: 0.55rem;
+  color: #fff; font-weight: 800; font-size: 0.78rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding-right: 1.1rem; margin-right: 0.5rem;
+  border-right: 1px solid rgba(255,255,255,0.12);
+  white-space: nowrap;
+}
+.navbar .nav-brand .logo {
+  width: 28px; height: 28px; border-radius: 7px;
+  background: linear-gradient(135deg, #4d9fff, #1a4f8a);
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.85rem; font-weight: 800;
+  box-shadow: 0 2px 6px rgba(77,159,255,0.35);
+}
+.nav-links { display: flex; align-items: stretch; flex-wrap: wrap; gap: 2px; position: relative; }
+.nav-item {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  padding: 0 0.85rem; min-height: var(--nav-h);
+  color: var(--nav-text); text-decoration: none;
+  font-family: inherit; font-size: 0.73rem; font-weight: 700;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  background: transparent; border: none; cursor: pointer;
+  white-space: nowrap; transition: background 0.15s, color 0.15s;
+  position: relative;
+}
+.nav-item:hover, .nav-item.active { background: var(--nav-hover); color: #fff; }
+.nav-item::after {
+  content: ''; position: absolute; left: 0.85rem; right: 0.85rem; bottom: 0;
+  height: 2px; background: var(--nav-accent); transform: scaleX(0);
+  transform-origin: left; transition: transform 0.2s;
+}
+.nav-item:hover::after, .nav-item.active::after { transform: scaleX(1); }
+.nav-back {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; padding: 0 0.6rem;
+  color: var(--nav-text);
+  background: transparent; border: none; cursor: pointer;
+  font-size: 1.1rem; transition: background 0.15s, color 0.15s;
+}
+.nav-back:hover { background: var(--nav-hover); color: #fff; }
+.nav-dropdown { position: relative; display: inline-flex; align-items: stretch; }
+.nav-dropdown > .nav-item { padding-right: 0.55rem; }
+.nav-dropdown > .nav-item .fa-caret-down { font-size: 0.6rem; margin-left: 0.2rem; opacity: 0.7; }
+.dropdown-menu {
+  display: none; position: absolute; top: 100%; left: 0;
+  min-width: 200px; background: var(--dropdown-bg);
+  border-radius: 8px; box-shadow: var(--dropdown-shadow);
+  padding: 0.4rem 0; z-index: 300; border: 1px solid var(--epf-border);
+  animation: fadeSlide 0.15s ease;
+}
+.nav-dropdown.open .dropdown-menu { display: block; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+.dropdown-menu a {
+  display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem;
+  color: var(--epf-text); text-decoration: none; font-size: 0.78rem;
+  font-weight: 500; transition: background 0.12s; white-space: nowrap;
+}
+.dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
+.dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
+
+.nav-actions {
+  margin-left: auto; align-self: center;
+  display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
+.nav-action-btn {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.5rem 0.95rem; border-radius: 20px;
+  border: 1px solid rgba(255,255,255,0.30);
+  background: rgba(255,255,255,0.08);
+  color: #e7eefb; font-family: inherit; font-size: 0.72rem;
+  font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+}
+.nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
+.nav-action-btn.export {
+  background: linear-gradient(135deg, #0f7a54 0%, #0c6a48 100%);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 3px 12px rgba(15,122,84,0.38);
+}
+.nav-action-btn.export:hover { filter: brightness(1.12); border-color: transparent; }
+
+/* ==================== TOPBAR ==================== */
+.topbar {
+  position: sticky; top: var(--nav-h); z-index: 100;
+  background: #ffffff; border-bottom: 1px solid var(--epf-border);
+  padding: 0.65rem 1.75rem;
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
+  box-shadow: 0 1px 2px rgba(26,79,138,0.04);
+}
+.topbar .brand {
+  font-weight: 700; font-size: 0.95rem; color: var(--epf-blue);
+  display: flex; align-items: center; gap: 0.6rem;
+  margin-right: 0.5rem; letter-spacing: -0.01em;
+}
+.topbar .brand .logo {
+  width: 32px; height: 32px; background: var(--epf-blue); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 0.95rem; font-weight: 800;
+}
+.btn {
+  background: #ffffff; border: 1px solid var(--epf-border);
+  padding: 0.42rem 0.9rem; border-radius: 5px; font-size: 0.78rem;
+  font-weight: 500; cursor: pointer; color: var(--epf-blue);
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
+}
+.btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
+.btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
+.btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
+.btn-danger { background: #dc2626; border: 1px solid #dc2626; color: #fff; }
+.btn-danger:hover { background: #b91c1c; border-color: #b91c1c; }
+.sync-badge {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
+  padding: 0.3rem 0.7rem; border-radius: 20px;
+  font-size: 0.68rem; font-weight: 600; color: var(--epf-muted);
+  white-space: nowrap;
+}
+.sync-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #9db8d2; transition: background 0.2s; }
+.sync-badge.ok .dot { background: #22c55e; }
+.sync-badge.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
+.sync-badge.err .dot { background: #ef4444; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(245,158,11,.7); }
+  70% { box-shadow: 0 0 0 7px rgba(245,158,11,0); }
+  100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
+}
+
+/* ==================== MAIN ==================== */
+.main-layout {
+  display: flex; flex-direction: column;
+  height: calc(100vh - 120px);
+  max-width: 1900px; margin: 0 auto;
+  padding: 0.85rem 1.75rem; gap: 0.75rem;
+}
+
+/* KPI */
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; flex-shrink: 0; }
+.kpi-card {
+  background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
+  padding: 10px 12px; box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; gap: 10px;
+  transition: transform .12s, box-shadow .15s;
+}
+.kpi-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.kpi-icon {
+  width: 38px; height: 38px; border-radius: 9px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.95rem; color: #fff;
+  background: linear-gradient(135deg, var(--kpi-c1, #4d9fff), var(--kpi-c2, #1a4f8a));
+  box-shadow: 0 3px 8px rgba(26,79,138,.18);
+}
+.kpi-body { min-width: 0; flex: 1; }
+.kpi-label {
+  font-size: 0.64rem; font-weight: 700; color: var(--epf-muted);
+  text-transform: uppercase; letter-spacing: 0.05em;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kpi-value {
+  font-size: 1.05rem; font-weight: 800; color: var(--epf-text);
+  font-variant-numeric: tabular-nums; line-height: 1.25;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kpi-sub { font-size: 0.62rem; color: var(--epf-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi-card.c-blue   { --kpi-c1: #4d9fff; --kpi-c2: #1a4f8a; }
+.kpi-card.c-green  { --kpi-c1: #34d399; --kpi-c2: #0f7a54; }
+.kpi-card.c-red    { --kpi-c1: #fb7185; --kpi-c2: #dc2626; }
+.kpi-card.c-purple { --kpi-c1: #a78bfa; --kpi-c2: #7c3aed; }
+.kpi-card.c-orange { --kpi-c1: #fbbf24; --kpi-c2: #ea580c; }
+
+/* Filter */
+.filter-row {
+  flex-shrink: 0; display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;
+  background: #fff; border: 1px solid var(--epf-border); border-radius: 8px;
+  padding: 0.55rem 0.75rem; box-shadow: var(--shadow-sm);
+}
+.search-box { position: relative; flex: 1 1 240px; min-width: 180px; max-width: 420px; }
+.search-box input {
+  width: 100%; padding: 0.5rem 0.75rem 0.5rem 2rem;
+  border: 1px solid var(--epf-border); border-radius: 6px;
+  font-size: 0.82rem; font-family: inherit; color: var(--epf-text);
+  background: #fff; transition: 0.15s;
+}
+.search-box input:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
+.search-box i { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--epf-muted); font-size: 0.82rem; }
+.btn-clear {
+  background: #fff; border: 1px solid var(--epf-border); color: var(--epf-muted);
+  padding: 0.42rem 0.7rem; border-radius: 5px; font-size: 0.72rem; font-weight: 600;
+  cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 0.3rem;
+  transition: .12s; white-space: nowrap;
+}
+.btn-clear:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
+.filter-stats { display: flex; gap: 0.55rem; align-items: center; margin-left: auto; font-size: 0.74rem; color: var(--epf-muted); white-space: nowrap; }
+.filter-stats strong { color: var(--epf-blue); font-weight: 800; }
+
+/* Table */
+.table-wrapper {
+  flex: 1; background: #ffffff; border: 1px solid var(--epf-border); border-radius: 10px;
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+  overflow: hidden; min-height: 0;
+}
+.table-scroll { flex: 1; overflow: auto; }
+.table-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+.table-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
+.table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; border: 2px solid #f1f5f9; }
+.table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+.data-table { border-collapse: separate; border-spacing: 0; font-size: 0.78rem; width: max-content; min-width: 100%; }
+.data-table th {
+  position: sticky; top: 0; z-index: 3; background: #f8fafc;
+  padding: 0.55rem 0.7rem; text-align: left; font-weight: 600; color: var(--epf-muted);
+  border-bottom: 1px solid var(--epf-border); white-space: nowrap; font-size: 0.72rem; letter-spacing: 0.02em;
+}
+.data-table th:first-child { padding-left: 1rem; }
+.data-table th:last-child { padding-right: 1rem; }
+.data-table td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--epf-border-soft); white-space: nowrap; color: var(--epf-text); }
+.data-table td:first-child { padding-left: 1rem; }
+.data-table td:last-child { padding-right: 1rem; }
+.data-table tbody tr:hover td { background: #f4f8fd; }
+.data-table .text-right { text-align: right; font-variant-numeric: tabular-nums; }
+.data-table .col-name { font-weight: 600; }
+.data-table td.wrap { white-space: normal; max-width: 420px; }
+.code-badge { display: inline-block; background: var(--epf-blue-soft); color: var(--epf-muted); padding: 1px 6px; border-radius: 3px; font-size: 0.7rem; font-weight: 700; font-family: 'SFMono-Regular', Consolas, monospace; }
+.placeholder { color: #a7b7c9; font-style: italic; font-size: 0.72rem; }
+.row-actions { display: inline-flex; gap: 4px; }
+.icon-btn {
+  border: none; background: transparent; cursor: pointer;
+  padding: 4px 7px; border-radius: 4px; color: var(--epf-muted);
+  font-size: 0.78rem; transition: .12s;
+}
+.icon-btn:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
+.icon-btn.danger:hover { background: #fef2f2; color: #dc2626; }
+.spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(26,79,138,0.2); border-top: 2px solid var(--epf-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; vertical-align: middle; }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  display: none; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(11,27,48,.55);
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 12px; width: 100%; max-width: 640px;
+  max-height: 92vh; display: flex; flex-direction: column;
+  box-shadow: 0 24px 60px rgba(11,27,48,.35);
+  animation: fadeSlide .18s ease;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .85rem 1.1rem; border-bottom: 1px solid var(--epf-border-soft);
+}
+.modal-head h3 { font-size: .92rem; color: var(--epf-blue); display: flex; align-items: center; gap: .45rem; }
+.modal-close {
+  border: none; background: transparent; font-size: 1.35rem; line-height: 1;
+  color: var(--epf-muted); cursor: pointer; padding: 0 .2rem; transition: color .12s;
+}
+.modal-close:hover { color: #dc2626; }
+.modal-body {
+  padding: .9rem 1.1rem; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .75rem;
+}
+.modal-foot {
+  display: flex; justify-content: flex-end; gap: .5rem;
+  padding: .75rem 1.1rem; border-top: 1px solid var(--epf-border-soft);
+  background: #fbfdff; border-radius: 0 0 12px 12px;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.form-grid .full { grid-column: 1 / -1; }
+.form-row { display: flex; flex-direction: column; gap: .35rem; }
+.form-row > label {
+  font-size: .72rem; font-weight: 700; color: var(--epf-muted);
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.form-row > label.req::after { content: ' *'; color: #dc2626; }
+.form-row input:not([type="checkbox"]):not([type="radio"]),
+.form-row select,
+.form-row textarea {
+  width: 100%; padding: .45rem .65rem;
+  border: 1px solid var(--epf-border); border-radius: 6px;
+  font-family: inherit; font-size: .85rem; color: var(--epf-text);
+  background: #fff; transition: border-color .15s, box-shadow .15s;
+}
+.form-row input:not([type="checkbox"]):not([type="radio"]):focus,
+.form-row select:focus,
+.form-row textarea:focus {
+  outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.10);
+}
+.form-row textarea { resize: vertical; min-height: 90px; }
+.form-row .hint { font-size: .66rem; color: var(--epf-muted); }
+.modal-tip {
+  font-size: .72rem; color: var(--epf-muted);
+  background: var(--epf-blue-soft); border-radius: 6px; padding: .45rem .6rem;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  body { overflow: auto; }
+  .main-layout { height: auto; padding: 1rem; }
+  .table-wrapper { height: 60vh; }
+  .filter-stats { margin-left: 0; width: 100%; justify-content: flex-end; }
+  .form-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .navbar { padding: 0 0.5rem; }
+  .navbar .nav-brand { padding-right: 0.6rem; margin-right: 0.25rem; }
+  .navbar .nav-brand .brand-text { display: none; }
+  .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
+  .nav-action-btn { padding: 0.48rem 0.68rem; }
+  .nav-action-btn span { display: none; }
+  .topbar { padding: 0.6rem 1rem; }
+}
+
+/* Print */
+@media print {
+  body { overflow: visible; background: #fff; }
+  .navbar, .topbar, .filter-row, .kpi-grid, .row-actions { display: none !important; }
+  .main-layout { height: auto; padding: 0; }
+  .table-wrapper { border: none; box-shadow: none; }
+  .table-scroll { overflow: visible; }
+  .data-table { font-size: 10px; }
+  .data-table th, .data-table td { padding: 4px 6px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+  <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
+  <div class="nav-links" id="navLinks">
+    <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
+
+    <div class="nav-dropdown" id="filesDropdown">
+      <button class="nav-item" data-dropdown-toggle="files">FILE <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="invoices.html">🧾 INVOICES</a>
+        <a href="daysum.html">📅 DAILY SUMMARY</a>
+        <a href="monthsum.html">📊 MONTHLY SUMMARY</a>
+        <div class="divider"></div>
+        <a href="sup.html">🏢 SUPPLIER</a>
+        <a href="tp.html">💳 TYPE PAYMENT</a>
+        <a href="te.html">📂 TYPE EXPENSES</a>
+        <a href="invcloudbase.html">🔗 INVOICES BACKUP URL</a>
+        <div class="divider"></div>
+        <a href="company.html">🏭 COMPANY DETAIL</a>
+      </div>
+    </div>
+
+    <a class="nav-item" href="invoices.html">INVOICES</a>
+    <a class="nav-item" href="daysum.html">DAILY SUMMARY</a>
+    <a class="nav-item" href="monthsum.html">MONTHLY SUMMARY</a>
+
+    <div class="nav-dropdown" id="settingDropdown">
+      <button class="nav-item active" data-dropdown-toggle="setting">SETTING <i class="fas fa-caret-down"></i></button>
+      <div class="dropdown-menu">
+        <a href="index.html">📝 Menu</a>
+        <div class="divider"></div>
+        <a href="sup.html">🏢 Supplier</a>
+        <a href="tp.html">💳 Type Payment</a>
+        <a href="te.html">📂 Type Expenses</a>
+        <a href="invcloudbase.html">🔗 Invoices Backup URL</a>
+      </div>
+    </div>
+
+    <a class="nav-item" href="company.html">COMPANY DETAIL</a>
+  </div>
+
+  <div class="nav-actions">
+    <button class="nav-action-btn" id="printBtn" type="button" title="打印类型列表">
+      <i class="fas fa-print"></i><span>PRINT</span>
+    </button>
+    <button class="nav-action-btn export" id="exportBtn" type="button" title="导出类型 Excel">
+      <i class="fas fa-file-export"></i><span>EXPORT</span>
+    </button>
+  </div>
+</nav>
+
+<!-- ================= TOPBAR ================= -->
+<div class="topbar">
+  <div class="brand"><div class="logo">T</div> Type Expenses · 类型管理</div>
+  <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
+  <span style="font-size:0.78rem;color:var(--epf-muted);">数据源：TYPEEXP sheet</span>
+
+  <span style="flex:1;"></span>
+
+  <span class="sync-badge" id="syncBadge">
+    <span class="dot"></span><span id="syncBadgeText">Sedia</span>
+  </span>
+
+  <button class="btn" id="refreshBtn" type="button" title="刷新类型列表">
+    <i class="fas fa-sync-alt"></i>
+  </button>
+
+  <button class="btn btn-success" id="addBtn" type="button">
+    <i class="fas fa-plus"></i> 新增 TypeExp
+  </button>
+</div>
+
+<!-- ================= MAIN ================= -->
+<div class="main-layout">
+
+  <div class="kpi-grid" id="kpiGrid"></div>
+
+  <div class="filter-row">
+    <div class="search-box">
+      <i class="fas fa-search"></i>
+      <input type="text" id="searchInput" placeholder="搜索 No. / TypeExp / Remark…">
+    </div>
+
+    <button class="btn-clear" type="button" id="clearFilterBtn">
+      <i class="fas fa-eraser"></i> 清除
+    </button>
+
+    <div class="filter-stats">
+      <span><i class="fas fa-list"></i> 共 <strong id="totalCount">0</strong> 个类型</span>
+      <span style="color:#cbd5e1;">|</span>
+      <span>显示 <strong id="shownCount">0</strong></span>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <div class="table-scroll">
+      <table class="data-table">
+        <thead id="dataTableHead"></thead>
+        <tbody id="dataTableBody">
+          <tr><td style="text-align:center;padding:2rem;color:#94a3b8;">加载中...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ================= TYPEEXP MODAL ================= -->
+<div class="modal-overlay" id="typeExpModal">
+  <div class="modal">
+    <form id="typeExpForm" autocomplete="off">
+      <div class="modal-head">
+        <h3><i class="fas fa-folder-open"></i> <span id="modalTitle">新增 TypeExp</span></h3>
+        <button class="modal-close" type="button" data-close="typeExpModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-tip">
+          资料将保存到 <strong>TYPEEXP</strong> sheet。TypeExp 名称必须唯一。
+        </div>
+
+        <div class="form-grid">
+          <div class="form-row full">
+            <label class="req" for="fTypeExp">TypeExp / 类型名称</label>
+            <input type="text" id="fTypeExp" placeholder="如 Office Supplies" required>
+          </div>
+
+          <div class="form-row full">
+            <label for="fRemark">Remark / 备注</label>
+            <textarea id="fRemark" placeholder="备注（可选）"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-close="typeExpModal">取消</button>
+        <button class="btn btn-success" type="submit" id="saveBtn">
+          <i class="fas fa-save"></i> 保存
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   配置
+   ============================================================ */
+// 与 sup.html 使用同一个 Apps Script Web App URL
+// 为空 → Demo 模式（localStorage）
+const API_URL = 'https://script.google.com/macros/s/AKfycbzby1rNnFVJ_SPfKz4tcVSBqBPAoGDktoLOwgcYFHRN6CF-TgP3cJ3uEvBv_mdHrMHW/exec';
+
+const TYPEEXP_HEADERS = ['No.', 'TypeExp', 'Remark'];
+const TYPEEXP_LABELS = {
+  'No.': 'No.',
+  'TypeExp': '类型名称',
+  'Remark': '备注'
+};
+
+/* ============================================================
+   状态
+   ============================================================ */
+let allRows = [];
+let filteredRows = [];
+let editingNo = null;
+let searchTerm = '';
+let searchTimer = null;
+
+/* ============================================================
+   工具
+   ============================================================ */
+const $ = id => document.getElementById(id);
+const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeStr = v => String(v ?? '').trim();
+
+function setBadge(state, text) {
+  const b = $('syncBadge'), t = $('syncBadgeText');
+  if (!b || !t) return;
+  b.className = 'sync-badge ' + (state || '');
+  t.textContent = text;
+}
+
+/* ============================================================
+   API 封装（Demo / 真实）
+   ============================================================ */
+function demoKey(k) { return 'te_demo_' + k; }
+function demoLoad(key, fallback) {
+  try {
+    const raw = localStorage.getItem(demoKey(key));
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) { return fallback; }
+}
+function demoSave(key, val) {
+  try { localStorage.setItem(demoKey(key), JSON.stringify(val)); } catch (e) {}
+}
+
+async function apiGet(params) {
+  const url = new URL(API_URL);
+  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+  url.searchParams.set('_t', Date.now());
+  const res = await fetch(url.toString());
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+async function apiPost(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+/* ============================================================
+   加载 TYPEEXP
+   ============================================================ */
+async function loadTypeExp() {
+  setBadge('busy', '加载 TYPEEXP 中...');
+  $('dataTableBody').innerHTML =
+    `<tr><td colspan="${TYPEEXP_HEADERS.length + 1}" style="text-align:center;padding:2rem;">
+      <span class="spinner"></span> 加载中...</td></tr>`;
+
+  try {
+    let rows;
+    if (!API_URL) {
+      rows = demoLoad('types', []);
+      await new Promise(r => setTimeout(r, 200));
+    } else {
+      const json = await apiGet({ action: 'getTypeExp' });
+      if (json.status !== 'success') throw new Error(json.message || '读取失败');
+      rows = Array.isArray(json.data) ? json.data : [];
+    }
+
+    allRows = rows.map(r => ({
+      'No.': r['No.'] ?? r.No ?? '',
+      'TypeExp': safeStr(r.TypeExp ?? r.typeexp ?? r.TypeExp ?? ''),
+      'Remark': safeStr(r.Remark ?? r.remark ?? '')
+    })).filter(r => r.TypeExp);
+
+    applyFilter();
+    setBadge('ok', `已加载 ${allRows.length} 个类型`);
+  } catch (err) {
+    console.error('Load TYPEEXP error:', err);
+    setBadge('err', '加载失败');
+    $('dataTableBody').innerHTML =
+      `<tr><td colspan="${TYPEEXP_HEADERS.length + 1}" style="text-align:center;padding:2rem;color:#ef4444;">
+        加载失败：${esc(err.message || err)}<br><br>
+        <button class="btn" onclick="loadTypeExp()">🔄 重试</button>
+      </td></tr>`;
+  }
+}
+
+/* ============================================================
+   筛选
+   ============================================================ */
+function rowMatchesSearch(row, q) {
+  if (!q) return true;
+  return [
+    row['No.'], row['TypeExp'], row['Remark']
+  ].some(v => String(v ?? '').toLowerCase().includes(q));
+}
+
+function applyFilter() {
+  let rows = [...allRows];
+  if (searchTerm) rows = rows.filter(r => rowMatchesSearch(r, searchTerm));
+  rows.sort((a, b) => num(a['No.']) - num(b['No.']));
+  filteredRows = rows;
+  renderKpi();
+  renderTable();
+}
+
+/* ============================================================
+   KPI
+   ============================================================ */
+function renderKpi() {
+  const grid = $('kpiGrid');
+  if (!grid) return;
+  const total = allRows.length;
+  const withRemark = allRows.filter(r => r['Remark']).length;
+  const withoutRemark = total - withRemark;
+
+  grid.innerHTML = `
+    <div class="kpi-card c-blue">
+      <div class="kpi-icon"><i class="fas fa-folder-open"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">类型总数</div>
+        <div class="kpi-value">${total} 个</div>
+        <div class="kpi-sub">TYPEEXP 全部记录</div>
+      </div>
+    </div>
+    <div class="kpi-card c-green">
+      <div class="kpi-icon"><i class="fas fa-comment-dots"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">有备注</div>
+        <div class="kpi-value">${withRemark} 个</div>
+        <div class="kpi-sub">Remark 已填写</div>
+      </div>
+    </div>
+    <div class="kpi-card c-orange">
+      <div class="kpi-icon"><i class="fas fa-comment-slash"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">无备注</div>
+        <div class="kpi-value">${withoutRemark} 个</div>
+        <div class="kpi-sub">Remark 为空</div>
+      </div>
+    </div>
+    <div class="kpi-card c-purple">
+      <div class="kpi-icon"><i class="fas fa-database"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">数据源</div>
+        <div class="kpi-value">TYPEEXP</div>
+        <div class="kpi-sub">Google Sheet</div>
+      </div>
+    </div>
+  `;
+}
+
+/* ============================================================
+   表格
+   ============================================================ */
+function renderTableHead() {
+  const thead = $('dataTableHead');
+  let html = '<tr>';
+  TYPEEXP_HEADERS.forEach(h => {
+    html += `<th>${esc(TYPEEXP_LABELS[h] || h)}</th>`;
+  });
+  html += '<th style="text-align:center;">操作</th></tr>';
+  thead.innerHTML = html;
+}
+
+function renderTable() {
+  const tbody = $('dataTableBody');
+  if (!tbody) return;
+  $('totalCount').textContent = allRows.length;
+  $('shownCount').textContent = filteredRows.length;
+
+  if (filteredRows.length === 0) {
+    const msg = allRows.length === 0
+      ? '暂无 TypeExp 记录，点击右上角「新增 TypeExp」开始录入。'
+      : '没有匹配的结果，试试调整搜索关键词。';
+    tbody.innerHTML = `<tr><td colspan="${TYPEEXP_HEADERS.length + 1}" style="text-align:center;padding:2rem;color:#94a3b8;">${esc(msg)}</td></tr>`;
+    return;
+  }
+
+  let html = '';
+  filteredRows.forEach(r => {
+    html += `<tr>
+      <td><span class="code-badge">${esc(r['No.'])}</span></td>
+      <td class="col-name">${esc(r['TypeExp'])}</td>
+      <td class="wrap">${esc(r['Remark']) || '<span class="placeholder">-</span>'}</td>
+      <td style="text-align:center;">
+        <div class="row-actions">
+          <button class="icon-btn" title="编辑" onclick="openEditModal('${esc(r['No.'])}')"><i class="fas fa-pen"></i></button>
+          <button class="icon-btn danger" title="删除" onclick="confirmDelete('${esc(r['No.'])}')"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+}
+
+/* ============================================================
+   Modal
+   ============================================================ */
+function openAddModal() {
+  editingNo = null;
+  $('modalTitle').textContent = '新增 TypeExp';
+  $('typeExpForm').reset();
+  $('typeExpModal').classList.add('open');
+  setTimeout(() => $('fTypeExp').focus(), 50);
+}
+
+function openEditModal(no) {
+  const row = allRows.find(r => String(r['No.']) === String(no));
+  if (!row) return;
+  editingNo = row['No.'];
+  $('modalTitle').textContent = '编辑 TypeExp #' + row['No.'];
+  $('fTypeExp').value = row['TypeExp'] || '';
+  $('fRemark').value = row['Remark'] || '';
+  $('typeExpModal').classList.add('open');
+}
+
+function closeModal(id) {
+  const el = $(id);
+  if (el) el.classList.remove('open');
+}
+
+function collectForm() {
+  return {
+    'TypeExp': $('fTypeExp').value.trim(),
+    'Remark': $('fRemark').value.trim()
+  };
+}
+
+/* ============================================================
+   保存 / 删除
+   ============================================================ */
+async function handleSave(e) {
+  e.preventDefault();
+  const data = collectForm();
+  if (!data['TypeExp']) { alert('请填写 TypeExp 类型名称'); return; }
+
+  const btn = $('saveBtn');
+  btn.disabled = true;
+  const oldHtml = btn.innerHTML;
+  btn.innerHTML = '<span class="spinner"></span> 保存中...';
+
+  try {
+    if (!API_URL) {
+      const rows = demoLoad('types', []);
+      if (editingNo === null) {
+        const maxNo = rows.reduce((m, r) => Math.max(m, num(r['No.'])), 0);
+        data['No.'] = maxNo + 1;
+        rows.push(data);
+      } else {
+        const idx = rows.findIndex(r => String(r['No.']) === String(editingNo));
+        if (idx >= 0) rows[idx] = { ...rows[idx], ...data };
+      }
+      demoSave('types', rows);
+      await new Promise(r => setTimeout(r, 200));
+    } else {
+      const payload = editingNo === null
+        ? { action: 'addTypeExp', data }
+        : { action: 'updateTypeExp', no: editingNo, data };
+      const json = await apiPost(payload);
+      if (json.status !== 'success') throw new Error(json.message || '保存失败');
+    }
+
+    closeModal('typeExpModal');
+    await loadTypeExp();
+    setBadge('ok', '已保存');
+  } catch (err) {
+    console.error(err);
+    alert('保存失败：' + (err.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+
+async function confirmDelete(no) {
+  const row = allRows.find(r => String(r['No.']) === String(no));
+  const name = row ? row['TypeExp'] : '#' + no;
+  if (!confirm(`确定删除 TypeExp「${name}」吗？此操作不可撤销。`)) return;
+  try {
+    if (!API_URL) {
+      const rows = demoLoad('types', []).filter(r => String(r['No.']) !== String(no));
+      demoSave('types', rows);
+    } else {
+      const json = await apiPost({ action: 'deleteTypeExp', no });
+      if (json.status !== 'success') throw new Error(json.message || '删除失败');
+    }
+    await loadTypeExp();
+    setBadge('ok', '已删除 #' + no);
+  } catch (err) {
+    console.error(err);
+    alert('删除失败：' + (err.message || err));
+  }
+}
+
+/* ============================================================
+   导出 / 打印
+   ============================================================ */
+function doExport() {
+  if (!filteredRows.length) { alert('没有可导出的数据'); return; }
+  if (typeof XLSX === 'undefined') { alert('Excel 库未加载，请检查网络'); return; }
+
+  const aoa = [TYPEEXP_HEADERS];
+  filteredRows.forEach(r => aoa.push(TYPEEXP_HEADERS.map(h => r[h] ?? '')));
+
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'TYPEEXP');
+  XLSX.writeFile(wb, `TypeExp_${new Date().toISOString().slice(0,10)}.xlsx`);
+}
+
+function doPrint() {
+  if (!filteredRows.length) { alert('没有可打印的数据'); return; }
+  window.print();
+}
+
+/* ============================================================
+   Navbar / 事件绑定
+   ============================================================ */
+function initNavbar() {
+  const backBtn = $('backBtn');
+  if (backBtn) backBtn.addEventListener('click', e => { e.preventDefault(); window.history.back(); });
+
+  document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
+    toggle.addEventListener('click', e => {
+      e.stopPropagation();
+      const id = toggle.getAttribute('data-dropdown-toggle');
+      document.querySelectorAll('.nav-dropdown.open').forEach(dd => {
+        if (dd.id !== id + 'Dropdown') dd.classList.remove('open');
+      });
+      const wrapper = toggle.closest('.nav-dropdown');
+      if (wrapper) wrapper.classList.toggle('open');
+    });
+  });
+
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.nav-dropdown'))
+      document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape')
+      document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
+  });
+}
+
+function initFilters() {
+  const si = $('searchInput');
+  if (si) si.addEventListener('input', e => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchTerm = e.target.value.trim().toLowerCase();
+      applyFilter();
+    }, 180);
+  });
+
+  const clearBtn = $('clearFilterBtn');
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    searchTerm = '';
+    if (si) si.value = '';
+    applyFilter();
+  });
+}
+
+function initTopbar() {
+  const refresh = $('refreshBtn');
+  if (refresh) refresh.addEventListener('click', async () => {
+    await loadTypeExp();
+  });
+
+  const add = $('addBtn');
+  if (add) add.addEventListener('click', openAddModal);
+
+  const form = $('typeExpForm');
+  if (form) form.addEventListener('submit', handleSave);
+}
+
+function initModalClose() {
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => closeModal(btn.dataset.close));
+  });
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+}
+
+function initActions() {
+  const p = $('printBtn');  if (p) p.addEventListener('click', doPrint);
+  const x = $('exportBtn'); if (x) x.addEventListener('click', doExport);
+}
+
+/* ============================================================
+   启动
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', async () => {
+  initNavbar();
+  initFilters();
+  initTopbar();
+  initModalClose();
+  initActions();
+  renderTableHead();
+
+  if (!API_URL) setBadge('', 'Demo 模式 · 数据存于浏览器');
+
+  await loadTypeExp();
+});
+
+/* 供内联 onclick 使用 */
+window.openEditModal = openEditModal;
+window.confirmDelete = confirmDelete;
+window.loadTypeExp = loadTypeExp;
+</script>
+</body>
+</html>
