@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Company · 公司信息管理</title>
+<title>Company Detail · 公司详细资料</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-/* ==================== 基础样式 (与 setupURL.html 保持一致) ==================== */
+/* ==================== 基础 (复用 setupURL 风格) ==================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
@@ -25,9 +25,10 @@ body {
   background: var(--epf-bg); color: var(--epf-text);
   min-height: 100vh; line-height: 1.5; font-size: 14px;
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* NAVBAR & TOPBAR (复用 setupURL 样式) */
+/* ==================== NAVBAR (完全复用) ==================== */
 .navbar {
   position: sticky; top: 0; z-index: 200;
   display: flex; align-items: stretch; flex-wrap: wrap;
@@ -96,7 +97,11 @@ body {
 }
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
-.nav-actions { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+.nav-actions {
+  margin-left: auto; align-self: center;
+  display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
+}
 .nav-action-btn {
   display: inline-flex; align-items: center; gap: 0.4rem;
   padding: 0.5rem 0.95rem; border-radius: 20px;
@@ -109,234 +114,173 @@ body {
 }
 .nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
 
-.topbar {
-  position: sticky; top: var(--nav-h); z-index: 100;
-  background: #ffffff; border-bottom: 1px solid var(--epf-border);
-  padding: 0.65rem 1.75rem;
-  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;
-  box-shadow: 0 1px 2px rgba(26,79,138,0.04);
+/* ==================== MAIN CONTENT ==================== */
+.main-container {
+  max-width: 1200px; margin: 1.5rem auto; padding: 0 1.5rem;
 }
-.topbar .brand {
-  font-weight: 700; font-size: 0.95rem; color: var(--epf-blue);
-  display: flex; align-items: center; gap: 0.6rem;
-  margin-right: 0.5rem; letter-spacing: -0.01em;
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem;
 }
-.topbar .brand .logo {
-  width: 32px; height: 32px; background: var(--epf-blue); border-radius: 6px;
-  display: flex; align-items: center; justify-content: center;
-  color: #fff; font-size: 0.95rem; font-weight: 800;
+.page-title {
+  font-size: 1.5rem; font-weight: 800; color: var(--epf-blue);
+  display: flex; align-items: center; gap: 0.75rem;
 }
-.btn {
-  background: #ffffff; border: 1px solid var(--epf-border);
-  padding: 0.42rem 0.9rem; border-radius: 5px; font-size: 0.78rem;
-  font-weight: 500; cursor: pointer; color: var(--epf-blue);
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
-}
-.btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
-.btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
-.btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
-.sync-badge {
-  display: inline-flex; align-items: center; gap: 0.35rem;
-  background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
-  padding: 0.3rem 0.7rem; border-radius: 20px;
-  font-size: 0.68rem; font-weight: 600; color: var(--epf-muted);
-  white-space: nowrap;
-}
-.sync-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: #9db8d2; transition: background 0.2s; }
-.sync-badge.ok .dot { background: #22c55e; }
-.sync-badge.busy .dot { background: #f59e0b; animation: pulse 1s infinite; }
-.sync-badge.err .dot { background: #ef4444; }
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(245,158,11,.7); }
-  70% { box-shadow: 0 0 0 7px rgba(245,158,11,0); }
-  100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); }
-}
-.api-url-btn {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.42rem 0.8rem; border-radius: 20px;
-  border: 1px solid var(--epf-border); background: #fff;
-  font-family: inherit; font-size: 0.72rem; font-weight: 600;
-  color: var(--epf-muted); cursor: pointer;
-  transition: all 0.15s; max-width: 320px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-.api-url-btn:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
+.page-title i { font-size: 1.25rem; }
 
-/* 页面布局 */
-.form-page { max-width: 1200px; margin: 0 auto; padding: 1.25rem 1.75rem 2rem; }
+/* Form Card */
 .form-card {
   background: #fff; border: 1px solid var(--epf-border); border-radius: 12px;
-  padding: 1.5rem 1.75rem; box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-sm); padding: 2rem;
 }
-.form-title { font-size: 1.05rem; font-weight: 800; color: var(--epf-blue); margin-bottom: 1rem; display: flex; align-items: center; gap: .5rem; }
-.form-section { padding: 1.1rem 0; border-top: 1px dashed var(--epf-border-soft); }
-.form-section:first-of-type { border-top: none; padding-top: 0; }
+.form-section {
+  margin-bottom: 2rem; padding-bottom: 1.5rem;
+  border-bottom: 1px dashed var(--epf-border);
+}
+.form-section:last-child { border-bottom: none; margin-bottom: 0; }
 .section-title {
-  font-size: .78rem; font-weight: 800; color: var(--epf-muted);
-  text-transform: uppercase; letter-spacing: .06em;
-  margin-bottom: .75rem; display: flex; align-items: center; gap: .4rem;
+  font-size: 1.1rem; font-weight: 700; color: var(--epf-text);
+  margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;
 }
-.section-title .count-badge {
-  background: var(--epf-blue-light); color: var(--epf-blue);
-  border-radius: 10px; padding: 1px 7px; font-size: .66rem; font-weight: 800;
-}
-.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-.form-grid .full { grid-column: 1 / -1; }
-.form-row { display: flex; flex-direction: column; gap: .35rem; }
-.form-row > label {
-  font-size: .72rem; font-weight: 700; color: var(--epf-muted);
-  text-transform: uppercase; letter-spacing: .05em;
-}
-.form-row > label.req::after { content: ' *'; color: #dc2626; }
-.form-row input:not([type="checkbox"]):not([type="radio"]),
-.form-row select,
-.form-row textarea {
-  width: 100%; padding: .5rem .7rem;
-  border: 1px solid var(--epf-border); border-radius: 6px;
-  font-family: inherit; font-size: .85rem; color: var(--epf-text);
-  background: #fff; transition: border-color .15s, box-shadow .15s;
-}
-.form-row input:focus, .form-row select:focus, .form-row textarea:focus {
-  outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.10);
-}
-.form-row textarea { resize: vertical; min-height: 70px; }
+.section-title i { color: var(--epf-blue); }
 
-/* 动态字段列表 */
-.dynamic-list { display: flex; flex-direction: column; gap: .45rem; }
-.dynamic-row { display: flex; align-items: center; gap: .5rem; }
-.dynamic-row input {
-  flex: 1; padding: .5rem .7rem;
+.form-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+.form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.form-group.full-width { grid-column: 1 / -1; }
+.form-label {
+  font-size: 0.85rem; font-weight: 600; color: var(--epf-muted);
+  text-transform: uppercase; letter-spacing: 0.03em;
+}
+.form-input, .form-textarea {
+  width: 100%; padding: 0.6rem 0.8rem;
   border: 1px solid var(--epf-border); border-radius: 6px;
-  font-family: inherit; font-size: .85rem; color: var(--epf-text);
-  background: #fff;
+  font-size: 0.9rem; font-family: inherit; color: var(--epf-text);
+  transition: border-color 0.15s, box-shadow 0.15s;
 }
-.dynamic-row .remove-btn {
-  width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--epf-border);
-  background: #fff; color: var(--epf-muted); cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  font-size: .8rem; transition: .12s; flex-shrink: 0;
+.form-input:focus, .form-textarea:focus {
+  outline: none; border-color: var(--epf-blue);
+  box-shadow: 0 0 0 3px rgba(26,79,138,0.1);
 }
-.dynamic-row .remove-btn:hover { background: #fef2f2; border-color: #fecaca; color: #dc2626; }
-.add-btn {
-  display: inline-flex; align-items: center; gap: .35rem;
-  background: var(--epf-blue-soft); border: 1px solid var(--epf-border);
-  color: var(--epf-blue); padding: .35rem .8rem;
-  border-radius: 6px; font-size: .74rem; font-weight: 700;
-  cursor: pointer; font-family: inherit; transition: .12s; white-space: nowrap;
-}
-.add-btn:hover { background: var(--epf-blue-light); border-color: #b8cfe8; }
+.form-textarea { resize: vertical; min-height: 80px; }
 
-/* 上传区 (通用) */
-.upload-area { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; }
-.upload-thumb {
-  width: 130px; height: 130px; border: 1px solid var(--epf-border); border-radius: 8px;
-  overflow: hidden; position: relative; cursor: pointer; background: #f8fafc;
-  transition: transform .12s, box-shadow .15s;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  text-align: center; padding: 5px;
+/* Dynamic List Items */
+.dynamic-list { display: flex; flex-direction: column; gap: 0.75rem; }
+.dynamic-item {
+  display: flex; gap: 0.75rem; align-items: center;
+  background: var(--epf-bg); padding: 0.75rem; border-radius: 8px;
+  border: 1px solid var(--epf-border-soft);
 }
-.upload-thumb:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
-.upload-thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
-.upload-thumb .file-icon { font-size: 2.5rem; color: var(--epf-blue); margin-bottom: 5px; }
-.upload-thumb .file-name { font-size: 0.7rem; color: var(--epf-text); word-break: break-all; z-index: 1; }
-.upload-thumb .remove-x {
-  position: absolute; top: 4px; right: 4px;
-  width: 24px; height: 24px; border-radius: 50%;
-  background: rgba(0,0,0,.65); color: #fff; border: none;
-  cursor: pointer; font-size: 12px; line-height: 1;
-  display: flex; align-items: center; justify-content: center; z-index: 2;
+.dynamic-item input { flex: 1; }
+.btn-icon {
+  width: 36px; height: 36px; border-radius: 6px; border: none;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: 0.15s; font-size: 0.9rem;
 }
-.upload-thumb .remove-x:hover { background: #dc2626; }
-.upload-thumb .badge-count {
-  position: absolute; bottom: 6px; right: 6px;
-  background: rgba(0,0,0,.75); color: #fff;
-  font-size: .66rem; padding: 2px 8px; border-radius: 10px; font-weight: 800; z-index: 2;
-}
-.upload-add {
-  width: 130px; height: 130px;
+.btn-add { background: var(--epf-blue-light); color: var(--epf-blue); }
+.btn-add:hover { background: var(--epf-blue); color: #fff; }
+.btn-remove { background: #fee2e2; color: #dc2626; }
+.btn-remove:hover { background: #dc2626; color: #fff; }
+
+/* File Upload & Preview */
+.upload-area {
   border: 2px dashed var(--epf-border); border-radius: 8px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  gap: .35rem; cursor: pointer; color: var(--epf-muted);
-  font-size: .72rem; font-weight: 700; transition: .15s; background: #fff;
+  padding: 1.5rem; text-align: center; cursor: pointer;
+  transition: 0.15s; background: #fafafa;
+  position: relative; overflow: hidden;
 }
-.upload-add:hover { border-color: var(--epf-blue); color: var(--epf-blue); background: var(--epf-blue-soft); }
-.upload-loading { opacity: .55; pointer-events: none; }
+.upload-area:hover { border-color: var(--epf-blue); background: var(--epf-blue-soft); }
+.upload-area input[type="file"] {
+  position: absolute; inset: 0; opacity: 0; cursor: pointer;
+}
+.upload-icon { font-size: 2rem; color: var(--epf-muted); margin-bottom: 0.5rem; }
+.upload-text { font-size: 0.85rem; color: var(--epf-muted); }
+.upload-hint { font-size: 0.75rem; color: #94a3b8; margin-top: 0.25rem; }
 
-/* 底部保存栏 */
-.save-bar {
-  display: flex; justify-content: flex-end; gap: .5rem;
-  padding-top: 1.25rem; margin-top: .5rem;
-  border-top: 1px solid var(--epf-border-soft);
+.preview-container {
+  margin-top: 1rem; display: flex; gap: 1rem; flex-wrap: wrap;
 }
-.spinner {
-  display: inline-block; width: 16px; height: 16px;
-  border: 2px solid rgba(26,79,138,0.2); border-top: 2px solid var(--epf-blue);
-  border-radius: 50%; animation: spin 0.8s linear infinite;
-  margin-right: 6px; vertical-align: middle;
+.preview-item {
+  position: relative; width: 100px; height: 100px;
+  border: 1px solid var(--epf-border); border-radius: 8px;
+  overflow: hidden; background: #fff; cursor: pointer;
+  box-shadow: var(--shadow-sm); transition: transform 0.15s;
 }
-@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-
-/* 预览弹窗 */
+.preview-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.preview-item img, .preview-item iframe {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.preview-item .file-icon {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-size: 2.5rem; color: var(--epf-muted); background: #f1f5f9;
+}
 .preview-overlay {
-  position: fixed; inset: 0; background: rgba(11,27,48,.9);
-  z-index: 900; display: none; align-items: center; justify-content: center;
+  position: absolute; inset: 0; background: rgba(0,0,0,0.5);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; transition: opacity 0.15s;
+}
+.preview-item:hover .preview-overlay { opacity: 1; }
+.preview-overlay i { color: #fff; font-size: 1.5rem; }
+
+/* Buttons */
+.btn-primary {
+  background: var(--epf-blue); color: #fff; border: none;
+  padding: 0.75rem 1.5rem; border-radius: 6px; font-weight: 600;
+  cursor: pointer; font-size: 0.9rem; display: inline-flex; align-items: center; gap: 0.5rem;
+  transition: 0.15s;
+}
+.btn-primary:hover { background: #133a66; transform: translateY(-1px); }
+.btn-primary:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+/* Modal for Viewing Files */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgba(11,27,48,0.9); backdrop-filter: blur(4px);
+  display: none; align-items: center; justify-content: center;
   padding: 2rem;
 }
-.preview-overlay.open { display: flex; }
-.preview-box { position: relative; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; }
-.preview-content-wrap { 
-  position: relative; max-width: 92vw; max-height: 76vh; 
-  background: #fff; border-radius: 8px; overflow: hidden; 
-  box-shadow: 0 20px 60px rgba(0,0,0,.4); 
-  display: flex; align-items: center; justify-content: center;
+.modal-overlay.open { display: flex; }
+.modal-content {
+  background: #fff; border-radius: 12px; max-width: 90vw; max-height: 90vh;
+  display: flex; flex-direction: column; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.5);
 }
-.preview-content-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.preview-content-wrap .pdf-placeholder { padding: 2rem; text-align: center; color: var(--epf-muted); }
-.preview-nav {
-  position: absolute; top: 50%; transform: translateY(-50%);
-  background: rgba(0,0,0,.55); color: #fff; border: none;
-  width: 44px; height: 44px; border-radius: 50%;
-  cursor: pointer; font-size: 1.1rem;
-  display: flex; align-items: center; justify-content: center;
-  transition: background .15s; z-index: 10;
+.modal-header {
+  padding: 1rem 1.5rem; border-bottom: 1px solid var(--epf-border);
+  display: flex; justify-content: space-between; align-items: center;
 }
-.preview-nav:hover { background: rgba(0,0,0,.85); }
-.preview-nav.prev { left: 12px; }
-.preview-nav.next { right: 12px; }
-.preview-close {
-  position: absolute; top: -44px; right: 0;
-  background: rgba(255,255,255,.15); border: none; color: #fff;
-  width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
-  font-size: 1.4rem; line-height: 1;
+.modal-body {
+  padding: 1.5rem; overflow-y: auto; display: flex; align-items: center; justify-content: center;
+  background: #f8fafc; min-height: 300px;
 }
-.preview-info { color: #e7eefb; font-size: .82rem; margin-top: .75rem; font-weight: 700; }
-.preview-actions { display: flex; gap: .5rem; margin-top: .6rem; }
-.preview-actions button {
-  padding: .4rem .8rem; background: rgba(255,255,255,.15); color: #fff;
-  border: 1px solid rgba(255,255,255,.3); border-radius: 6px;
-  font-size: .74rem; font-weight: 700; cursor: pointer;
+.modal-footer {
+  padding: 1rem 1.5rem; border-top: 1px solid var(--epf-border);
+  display: flex; justify-content: flex-end; gap: 0.75rem;
 }
-.preview-actions button:hover { background: rgba(255,255,255,.25); }
+.viewer-img { max-width: 100%; max-height: 70vh; object-fit: contain; }
+.viewer-pdf { width: 100%; height: 600px; border: none; }
+.viewer-placeholder {
+  text-align: center; color: var(--epf-muted);
+  display: flex; flex-direction: column; align-items: center; gap: 1rem;
+}
+.viewer-placeholder i { font-size: 4rem; color: var(--epf-blue); }
 
-/* 右键菜单 */
-.ctx-menu {
-  position: fixed; z-index: 1000; background: #fff; border-radius: 8px;
-  box-shadow: 0 12px 36px rgba(11,27,48,.3); padding: .35rem 0;
-  min-width: 200px; display: none; border: 1px solid var(--epf-border);
+/* Spinner */
+.spinner {
+  display: inline-block; width: 16px; height: 16px;
+  border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+  border-radius: 50%; animation: spin 0.8s linear infinite;
 }
-.ctx-menu.open { display: block; }
-.ctx-menu button {
-  display: flex; width: 100%; align-items: center; gap: .55rem;
-  padding: .55rem 1rem; border: none; background: transparent;
-  text-align: left; font-family: inherit; font-size: .8rem;
-  color: var(--epf-text); cursor: pointer;
-}
-.ctx-menu button:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-@media (max-width: 900px) {
+/* Responsive */
+@media (max-width: 768px) {
+  .navbar { padding: 0 0.5rem; }
+  .nav-item span { display: none; }
+  .main-container { padding: 0 1rem; }
   .form-grid { grid-template-columns: 1fr; }
-  .form-page { padding: 1rem; }
 }
 </style>
 </head>
@@ -369,7 +313,7 @@ body {
     <a class="nav-item" href="monthsum.html">MONTHLY SUMMARY</a>
 
     <div class="nav-dropdown" id="settingDropdown">
-      <button class="nav-item active" data-dropdown-toggle="setting">SETTING <i class="fas fa-caret-down"></i></button>
+      <button class="nav-item" data-dropdown-toggle="setting">SETTING <i class="fas fa-caret-down"></i></button>
       <div class="dropdown-menu">
         <a href="index.html">📝 Menu</a>
         <div class="divider"></div>
@@ -381,605 +325,193 @@ body {
       </div>
     </div>
 
-    <a class="nav-item" href="company.html">COMPANY DETAIL</a>
+    <a class="nav-item active" href="company.html">COMPANY DETAIL</a>
   </div>
 
   <div class="nav-actions">
-    <button class="nav-action-btn" id="reloadBtn" type="button" title="重新加载">
-      <i class="fas fa-sync-alt"></i><span>RELOAD</span>
-    </button>
-    <button class="nav-action-btn" id="saveTopBtn" type="button" title="保存">
-      <i class="fas fa-save"></i><span>SAVE</span>
-    </button>
+    <!-- Actions can be added here if needed -->
   </div>
 </nav>
 
-<!-- ================= TOPBAR ================= -->
-<div class="topbar">
-  <div class="brand"><div class="logo">C</div> Company · 公司信息管理</div>
-  <span style="width:1px;height:22px;background:var(--epf-border);margin:0 6px;"></span>
-  <span style="font-size:0.78rem;color:var(--epf-muted);">数据源：COMPANY sheet</span>
-
-  <span style="flex:1;"></span>
-
-  <button class="api-url-btn" id="apiUrlBtn" type="button" title="当前 API URL（点击复制）">
-    <i class="fas fa-plug"></i><span id="apiUrlLabel">API: —</span>
-  </button>
-
-  <span class="sync-badge" id="syncBadge">
-    <span class="dot"></span><span id="syncBadgeText">Sedia</span>
-  </span>
-
-  <button class="btn" id="refreshBtn" type="button" title="重新加载">
-    <i class="fas fa-sync-alt"></i>
-  </button>
-
-  <button class="btn btn-success" id="saveBtnTop" type="button">
-    <i class="fas fa-save"></i> 保存
-  </button>
-</div>
-
 <!-- ================= MAIN ================= -->
-<div class="form-page">
-  <div class="form-card">
-    <div class="form-title"><i class="fas fa-building"></i> Company Information · 公司详细信息</div>
-
-    <!-- 基本信息 -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-info-circle"></i> 基本信息</div>
-      <div class="form-grid">
-        <div class="form-row">
-          <label for="fSituation">Situation / 状态</label>
-          <select id="fSituation">
-            <option value="Active">Active · 启用</option>
-            <option value="Inactive">Inactive · 停用</option>
-            <option value="Draft">Draft · 草稿</option>
-          </select>
-        </div>
-        <div class="form-row">
-          <label for="fCode">Code / 编号</label>
-          <input type="text" id="fCode" placeholder="如 COMP-001">
-        </div>
-        <div class="form-row full">
-          <label class="req" for="fKedaiName">Kedai Name / 店铺名</label>
-          <input type="text" id="fKedaiName" placeholder="如 GIN HYA SDN BHD">
-        </div>
-        <div class="form-row full">
-          <label for="fAddress">Address / 地址</label>
-          <input type="text" id="fAddress" placeholder="主店地址">
-        </div>
-        <div class="form-row full">
-          <label for="fRemark">Remark / 备注</label>
-          <textarea id="fRemark" rows="2" placeholder="备注（可选）"></textarea>
-        </div>
-      </div>
-    </div>
-
-    <!-- Logo 上传 -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-image"></i> Logo <span class="count-badge" id="logoCount">0</span></div>
-      <div class="upload-area" id="logoArea"></div>
-    </div>
-
-    <!-- Corp 上传 -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-file-signature"></i> Corp · 公司文件 (PDF/Docs) <span class="count-badge" id="corpCount">0</span></div>
-      <div class="upload-area" id="corpArea"></div>
-    </div>
-
-    <!-- Sijil 上传 -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-certificate"></i> Sijil · 证书/执照 <span class="count-badge" id="sijilCount">0</span></div>
-      <div class="upload-area" id="sijilArea"></div>
-    </div>
-
-    <!-- Electric Accnt -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-bolt"></i> Electric Accnt · 电费账号</div>
-      <div class="dynamic-list" id="electricList"></div>
-      <div style="margin-top:.55rem;">
-        <button type="button" class="add-btn" onclick="addDynamic('electric')"><i class="fas fa-plus"></i> 添加 Electric Accnt</button>
-      </div>
-    </div>
-
-    <!-- Address01 -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-map-marker-alt"></i> Address01 · 附属地址 1</div>
-      <div class="dynamic-list" id="address01List"></div>
-      <div style="margin-top:.55rem;">
-        <button type="button" class="add-btn" onclick="addDynamic('address01')"><i class="fas fa-plus"></i> 添加 Address01</button>
-      </div>
-    </div>
-
-    <!-- Water Accnt -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-tint"></i> Water Accnt · 水费账号</div>
-      <div class="dynamic-list" id="waterList"></div>
-      <div style="margin-top:.55rem;">
-        <button type="button" class="add-btn" onclick="addDynamic('water')"><i class="fas fa-plus"></i> 添加 Water Accnt</button>
-      </div>
-    </div>
-
-    <!-- Address02 -->
-    <div class="form-section">
-      <div class="section-title"><i class="fas fa-map-marker-alt"></i> Address02 · 附属地址 2</div>
-      <div class="dynamic-list" id="address02List"></div>
-      <div style="margin-top:.55rem;">
-        <button type="button" class="add-btn" onclick="addDynamic('address02')"><i class="fas fa-plus"></i> 添加 Address02</button>
-      </div>
-    </div>
-
-    <!-- 保存 -->
-    <div class="save-bar">
-      <button type="button" class="btn" id="cancelBtn">取消 / 重新加载</button>
-      <button type="button" class="btn btn-success" id="saveBtn">
-        <i class="fas fa-save"></i> 保存到 COMPANY sheet
-      </button>
-    </div>
+<div class="main-container">
+  <div class="page-header">
+    <div class="page-title"><i class="fas fa-building"></i> Company Detail · 公司详细资料</div>
+    <button class="btn-primary" id="saveBtn" type="button">
+      <i class="fas fa-save"></i> 保存资料
+    </button>
   </div>
-</div>
 
-<!-- ================= 预览弹窗 ================= -->
-<div class="preview-overlay" id="previewOverlay">
-  <div class="preview-box">
-    <button class="preview-close" type="button" onclick="closePreview()">&times;</button>
-    <div class="preview-content-wrap" id="previewContentWrap">
-      <!-- 内容由 JS 动态生成 -->
-    </div>
-    <button class="preview-nav prev" type="button" id="prevBtn" onclick="previewPrev()"><i class="fas fa-chevron-left"></i></button>
-    <button class="preview-nav next" type="button" id="nextBtn" onclick="previewNext()"><i class="fas fa-chevron-right"></i></button>
+  <form id="companyForm" class="form-card">
     
-    <div class="preview-info" id="previewInfo">1 / 1</div>
-    <div class="preview-actions">
-      <button type="button" onclick="copyPreviewUrl()"><i class="fas fa-copy"></i> 复制链接</button>
-      <button type="button" onclick="downloadPreview()"><i class="fas fa-download"></i> 下载</button>
-      <button type="button" onclick="openPreviewInNewTab()"><i class="fas fa-external-link-alt"></i> 新标签打开</button>
+    <!-- Section 1: Basic Info -->
+    <div class="form-section">
+      <div class="section-title"><i class="fas fa-info-circle"></i> Basic Information · 基本信息</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Situation / 状态</label>
+          <input type="text" name="situation" class="form-input" placeholder="Active / Inactive">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Kedai Name / 店名</label>
+          <input type="text" name="kedai name" class="form-input" placeholder="Company Name">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Code / 代码</label>
+          <input type="text" name="code" class="form-input" placeholder="Company Code">
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">Address / 地址 (Main)</label>
+          <textarea name="address" class="form-textarea" placeholder="Main Office Address"></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label class="form-label">Remark / 备注</label>
+          <textarea name="Remark" class="form-textarea" placeholder="Additional notes..."></textarea>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <!-- Section 2: Documents (Logo, Corp, Sijil) -->
+    <div class="form-section">
+      <div class="section-title"><i class="fas fa-file-upload"></i> Documents & Logo · 文件与标志</div>
+      <div class="form-grid">
+        
+        <!-- Logo -->
+        <div class="form-group">
+          <label class="form-label">Company Logo</label>
+          <div class="upload-area" id="dropZoneLogo">
+            <input type="file" id="fileLogo" accept="image/*,.pdf,.doc,.docx">
+            <div class="upload-icon"><i class="fas fa-image"></i></div>
+            <div class="upload-text">Click to upload Logo</div>
+            <div class="upload-hint">Supports Image, PDF, Docs</div>
+          </div>
+          <div class="preview-container" id="previewLogo"></div>
+          <input type="hidden" name="logo" id="urlLogo">
+        </div>
+
+        <!-- Corp Docs -->
+        <div class="form-group">
+          <label class="form-label">Corp Documents (SSM etc.)</label>
+          <div class="dynamic-list" id="listCorp">
+            <!-- Dynamic items will go here -->
+          </div>
+          <button type="button" class="btn-icon btn-add" onclick="addDynamicField('listCorp', 'corp')" title="Add More">
+            <i class="fas fa-plus"></i>
+          </button>
+          <input type="hidden" name="corp" id="urlCorp">
+        </div>
+
+        <!-- Sijil Docs -->
+        <div class="form-group">
+          <label class="form-label">Sijil / Certificates</label>
+          <div class="dynamic-list" id="listSijil">
+            <!-- Dynamic items will go here -->
+          </div>
+          <button type="button" class="btn-icon btn-add" onclick="addDynamicField('listSijil', 'sijil')" title="Add More">
+            <i class="fas fa-plus"></i>
+          </button>
+          <input type="hidden" name="sijil" id="urlSijil">
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Section 3: Accounts & Addresses -->
+    <div class="form-section">
+      <div class="section-title"><i class="fas fa-plug"></i> Utility Accounts · 水电账户</div>
+      <div class="form-grid">
+        
+        <!-- Electric -->
+        <div class="form-group full-width">
+          <label class="form-label">Electric Account Numbers</label>
+          <div class="dynamic-list" id="listElectric">
+            <!-- Default 1 item -->
+          </div>
+          <button type="button" class="btn-icon btn-add" onclick="addTextInput('listElectric')" title="Add Account">
+            <i class="fas fa-plus"></i>
+          </button>
+          <input type="hidden" name="Electric Accnt" id="valElectric">
+        </div>
+
+        <!-- Electric Address -->
+        <div class="form-group full-width">
+          <label class="form-label">Electric Billing Addresses</label>
+          <div class="dynamic-list" id="listAddr01">
+             <!-- Default 1 item -->
+          </div>
+          <button type="button" class="btn-icon btn-add" onclick="addTextInput('listAddr01')" title="Add Address">
+            <i class="fas fa-plus"></i>
+          </button>
+          <input type="hidden" name="Address01" id="valAddr01">
+        </div>
+
+        <!-- Water -->
+        <div class="form-group full-width">
+          <label class="form-label">Water Account Numbers</label>
+          <div class="dynamic-list" id="listWater">
+             <!-- Default 1 item -->
+          </div>
+          <button type="button" class="btn-icon btn-add" onclick="addTextInput('listWater')" title="Add Account">
+            <i class="fas fa-plus"></i>
+          </button>
+          <input type="hidden" name="Water Accnt" id="valWater">
+        </div>
+
+        <!-- Water Address -->
+        <div class="form-group full-width">
+          <label class="form-label">Water Billing Addresses</label>
+          <div class="dynamic-list" id="listAddr02">
+             <!-- Default 1 item -->
+          </div>
+          <button type="button" class="btn-icon btn-add" onclick="addTextInput('listAddr02')" title="Add Address">
+            <i class="fas fa-plus"></i>
+          </button>
+          <input type="hidden" name="Address02" id="valAddr02">
+        </div>
+
+      </div>
+    </div>
+
+  </form>
 </div>
 
-<!-- ================= 右键/长按菜单 ================= -->
-<div class="ctx-menu" id="ctxMenu">
-  <button type="button" onclick="copyPreviewUrl()"><i class="fas fa-copy"></i> 复制链接</button>
-  <button type="button" onclick="downloadPreview()"><i class="fas fa-download"></i> 下载文件</button>
-  <button type="button" onclick="openPreviewInNewTab()"><i class="fas fa-external-link-alt"></i> 新标签打开</button>
+<!-- ================= VIEWER MODAL ================= -->
+<div class="modal-overlay" id="viewerModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 id="viewerTitle">File Viewer</h3>
+      <button class="btn-icon btn-remove" onclick="closeViewer()" style="background:transparent; color:var(--epf-muted);"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body" id="viewerBody">
+      <!-- Content injected via JS -->
+    </div>
+    <div class="modal-footer">
+      <button class="btn-primary" id="downloadBtn" type="button"><i class="fas fa-download"></i> Download</button>
+      <button class="btn-primary" style="background:var(--epf-muted);" onclick="copyLink()"><i class="fas fa-link"></i> Copy URL</button>
+    </div>
+  </div>
 </div>
 
 <script>
 /* ============================================================
-   配置
+   CONFIG & STATE
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxNu22p7kvt9eCWgiYxyXQw23sannbJtUsvgP6he2wsYBSx0zcl75iFFxIOY41z0aEkdg/exec';
-const MULTI_SEP = ', '; 
+// IMPORTANT: Replace with your deployed Google Apps Script Web App URL
+const API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec'; 
+
+let currentViewUrl = '';
 
 /* ============================================================
-   状态
+   INITIALIZATION
    ============================================================ */
-let logoUrls = [];
-let corpUrls = [];
-let sijilUrls = [];
-let electricItems = [''];
-let address01Items = [''];
-let waterItems = [''];
-let address02Items = [''];
+document.addEventListener('DOMContentLoaded', () => {
+  initNavbar();
+  initDynamicFields();
+  loadData();
+});
 
-let previewList = [];
-let previewIndex = 0;
-let previewLabel = '';
-let isSaving = false;
-let pressTimer = null;
-
-/* ============================================================
-   工具
-   ============================================================ */
-const $ = id => document.getElementById(id);
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const parseList = s => String(s || '').split(MULTI_SEP).map(x => x.trim()).filter(Boolean);
-
-function setBadge(state, text) {
-  const b = $('syncBadge'), t = $('syncBadgeText');
-  if (!b || !t) return;
-  b.className = 'sync-badge ' + (state || '');
-  t.textContent = text;
-}
-
-function refreshApiUrlLabel() {
-  const btn = $('apiUrlBtn'), label = $('apiUrlLabel');
-  if (!btn || !label) return;
-  const short = API_URL.length > 42 ? API_URL.slice(0, 20) + '…' + API_URL.slice(-18) : API_URL;
-  label.textContent = 'API: ' + short;
-  btn.title = API_URL;
-}
-
-function copyApiUrl() {
-  try { navigator.clipboard && navigator.clipboard.writeText(API_URL); } catch (e) {}
-  alert('API URL:\n\n' + API_URL);
-}
-
-/* ============================================================
-   API
-   ============================================================ */
-async function apiPost(payload) {
-  const res = await fetch(API_URL, {
-    method: 'POST',
-    body: JSON.stringify(payload)
-  });
-  const json = await res.json();
-  if (json.status !== 'success') throw new Error(json.message || 'Operation failed');
-  return json;
-}
-
-async function apiGet(params) {
-  const url = new URL(API_URL);
-  Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
-  url.searchParams.set('_t', Date.now());
-  const res = await fetch(url.toString());
-  const json = await res.json();
-  if (json.status !== 'success') throw new Error(json.message || 'Fetch failed');
-  return json;
-}
-
-/* ============================================================
-   上传逻辑 (通过 GAS 中转)
-   ============================================================ */
-async function uploadFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const base64 = reader.result.split(',')[1];
-      try {
-        setBadge('busy', '上传中...');
-        const res = await apiPost({
-          action: 'uploadFile',
-          fileName: file.name,
-          mimeType: file.type,
-          base64: base64
-        });
-        resolve(res.url);
-      } catch (err) {
-        reject(err);
-      }
-    };
-    reader.onerror = () => reject(new Error('File read error'));
-    reader.readAsDataURL(file);
-  });
-}
-
-/* ============================================================
-   上传区渲染
-   ============================================================ */
-function getUploadList(key) {
-  if (key === 'logo') return logoUrls;
-  if (key === 'corp') return corpUrls;
-  if (key === 'sijil') return sijilUrls;
-  return [];
-}
-
-function renderUploadArea(key) {
-  const areaId = key + 'Area';
-  const countId = key + 'Count';
-  const area = $(areaId);
-  if (!area) return;
-  const list = getUploadList(key);
-  if ($(countId)) $(countId).textContent = list.length;
-
-  let html = '';
-  if (list.length > 0) {
-    const firstUrl = list[0];
-    const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(firstUrl);
-    
-    html += `
-      <div class="upload-thumb" onclick="openPreview('${key}', 0)" title="点击预览全部">
-        ${isImg 
-          ? `<img src="${esc(firstUrl)}" alt="preview" />` 
-          : `<i class="fas fa-file-alt file-icon"></i><div class="file-name">${esc(firstUrl.split('/').pop())}</div>`
-        }
-        ${list.length > 1 ? `<span class="badge-count">${list.length} 个</span>` : ''}
-        <button class="remove-x" type="button" onclick="removeUpload(event,'${key}',0)" title="删除">&times;</button>
-      </div>`;
-  }
-  html += `
-    <div class="upload-add" onclick="pickFiles('${key}')">
-      <i class="fas fa-cloud-upload-alt"></i>
-      <span>上传文件</span>
-    </div>`;
-  area.innerHTML = html;
-}
-
-function pickFiles(key) {
-  const input = document.createElement('input');
-  input.type = 'file';
-  input.multiple = true;
-  // 允许所有文件，不再限制 image/*
-  input.accept = '*/*'; 
-  input.onchange = () => handleFilesPicked(key, input.files);
-  input.click();
-}
-
-async function handleFilesPicked(key, files) {
-  if (!files || !files.length) return;
-  const list = getUploadList(key);
-  const area = $(key + 'Area');
-  if (area) area.classList.add('upload-loading');
-
-  try {
-    for (const f of files) {
-      const url = await uploadFile(f);
-      if (url) list.push(url);
-    }
-    renderUploadArea(key);
-    setBadge('ok', '上传完成');
-  } catch (err) {
-    console.error(err);
-    alert('上传失败：' + (err.message || err));
-    setBadge('err', '上传失败');
-  } finally {
-    if (area) area.classList.remove('upload-loading');
-  }
-}
-
-function removeUpload(ev, key, index) {
-  ev.stopPropagation();
-  const list = getUploadList(key);
-  if (index < 0 || index >= list.length) return;
-  if (!confirm('确定删除吗？')) return;
-  list.splice(index, 1);
-  renderUploadArea(key);
-}
-
-/* ============================================================
-   动态输入列表
-   ============================================================ */
-function getDynamicList(key) {
-  if (key === 'electric') return electricItems;
-  if (key === 'address01') return address01Items;
-  if (key === 'water') return waterItems;
-  if (key === 'address02') return address02Items;
-  return [];
-}
-
-function renderDynamic(key) {
-  const container = $(key + 'List');
-  if (!container) return;
-  const list = getDynamicList(key);
-  let html = '';
-  list.forEach((v, i) => {
-    html += `
-      <div class="dynamic-row">
-        <input type="text" value="${esc(v)}" oninput="updateDynamic('${key}',${i},this.value)" placeholder="输入内容" />
-        <button type="button" class="remove-btn" onclick="removeDynamic('${key}',${i})" title="删除"><i class="fas fa-trash"></i></button>
-      </div>`;
-  });
-  container.innerHTML = html;
-}
-
-function updateDynamic(key, index, value) {
-  const list = getDynamicList(key);
-  if (index >= 0 && index < list.length) list[index] = value;
-}
-
-function addDynamic(key) {
-  const list = getDynamicList(key);
-  list.push('');
-  renderDynamic(key);
-}
-
-function removeDynamic(key, index) {
-  const list = getDynamicList(key);
-  if (list.length <= 1) {
-    if (!confirm('至少保留一行，是否清空该行？')) return;
-    list[0] = '';
-    renderDynamic(key);
-    return;
-  }
-  list.splice(index, 1);
-  renderDynamic(key);
-}
-
-/* ============================================================
-   加载与保存
-   ============================================================ */
-async function loadCompany() {
-  setBadge('busy', '加载 COMPANY...');
-  try {
-    const json = await apiGet({ action: 'getCompany' });
-    fillForm(json.data || {});
-    setBadge('ok', '已加载');
-  } catch (err) {
-    console.error(err);
-    setBadge('err', '加载失败');
-    alert('读取 COMPANY 失败：' + (err.message || err));
-  }
-}
-
-function fillForm(data) {
-  $('fSituation').value = data['situation'] || 'Active';
-  $('fCode').value = data['code'] || '';
-  $('fKedaiName').value = data['kedai name'] || '';
-  $('fAddress').value = data['address'] || '';
-  $('fRemark').value = data['Remark'] || '';
-
-  logoUrls = parseList(data['logo']);
-  corpUrls = parseList(data['corp']);
-  sijilUrls = parseList(data['sijil']);
-
-  electricItems = parseList(data['Electric Accnt']); if (!electricItems.length) electricItems = [''];
-  address01Items = parseList(data['Address01']); if (!address01Items.length) address01Items = [''];
-  waterItems = parseList(data['Water Accnt']); if (!waterItems.length) waterItems = [''];
-  address02Items = parseList(data['Address02']); if (!address02Items.length) address02Items = [''];
-
-  renderUploadArea('logo');
-  renderUploadArea('corp');
-  renderUploadArea('sijil');
-  renderDynamic('electric');
-  renderDynamic('address01');
-  renderDynamic('water');
-  renderDynamic('address02');
-}
-
-async function saveCompany() {
-  if (isSaving) return;
-  isSaving = true;
-
-  const payload = {
-    action: 'saveCompany',
-    'situation': $('fSituation').value.trim(),
-    'code': $('fCode').value.trim(),
-    'kedai name': $('fKedaiName').value.trim(),
-    'address': $('fAddress').value.trim(),
-    'Remark': $('fRemark').value.trim(),
-    'logo': logoUrls.join(MULTI_SEP),
-    'corp': corpUrls.join(MULTI_SEP),
-    'sijil': sijilUrls.join(MULTI_SEP),
-    'Electric Accnt': electricItems.map(v => v.trim()).filter(Boolean).join(MULTI_SEP),
-    'Address01': address01Items.map(v => v.trim()).filter(Boolean).join(MULTI_SEP),
-    'Water Accnt': waterItems.map(v => v.trim()).filter(Boolean).join(MULTI_SEP),
-    'Address02': address02Items.map(v => v.trim()).filter(Boolean).join(MULTI_SEP)
-  };
-
-  const btn1 = $('saveBtn'), btn2 = $('saveBtnTop'), btn3 = $('saveTopBtn');
-  const oldHtml1 = btn1.innerHTML;
-  btn1.disabled = true;
-  btn1.innerHTML = '<span class="spinner"></span> 保存中...';
-  setBadge('busy', '保存中...');
-
-  try {
-    await apiPost(payload);
-    setBadge('ok', '已保存');
-    alert('✅ 已保存到 COMPANY sheet');
-  } catch (err) {
-    console.error(err);
-    setBadge('err', '保存失败');
-    alert('保存失败：' + (err.message || err));
-  } finally {
-    isSaving = false;
-    btn1.disabled = false;
-    btn1.innerHTML = oldHtml1;
-  }
-}
-
-/* ============================================================
-   预览弹窗
-   ============================================================ */
-function openPreview(key, index) {
-  const list = getUploadList(key);
-  if (!list.length) return;
-  previewList = list;
-  previewIndex = Math.max(0, Math.min(index, list.length - 1));
-  previewLabel = key.toUpperCase();
-  $('previewOverlay').classList.add('open');
-  renderPreview();
-}
-
-function renderPreview() {
-  if (!previewList.length) return;
-  const url = previewList[previewIndex];
-  const wrap = $('previewContentWrap');
-  const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
-  
-  if (isImg) {
-    wrap.innerHTML = `<img src="${esc(url)}" alt="preview" />`;
-  } else {
-    wrap.innerHTML = `
-      <div class="pdf-placeholder">
-        <i class="fas fa-file-alt" style="font-size: 4rem; color: var(--epf-blue); margin-bottom: 1rem;"></i>
-        <div style="font-size: 1.2rem; font-weight: bold;">${esc(url.split('/').pop())}</div>
-        <div style="margin-top: 0.5rem; color: var(--epf-muted);">不支持在线预览，请下载查看</div>
-      </div>`;
-  }
-
-  $('previewInfo').textContent = `${previewLabel} · ${previewIndex + 1} / ${previewList.length}`;
-  $('prevBtn').disabled = previewIndex <= 0;
-  $('nextBtn').disabled = previewIndex >= previewList.length - 1;
-}
-
-function previewPrev() {
-  if (previewIndex > 0) { previewIndex--; renderPreview(); }
-}
-function previewNext() {
-  if (previewIndex < previewList.length - 1) { previewIndex++; renderPreview(); }
-}
-function closePreview() {
-  $('previewOverlay').classList.remove('open');
-  closeCtxMenu();
-}
-function currentPreviewUrl() {
-  return previewList[previewIndex] || '';
-}
-function copyPreviewUrl() {
-  const url = currentPreviewUrl();
-  if (!url) return;
-  try { navigator.clipboard && navigator.clipboard.writeText(url); } catch (e) {}
-  alert('已复制链接：\n' + url);
-  closeCtxMenu();
-}
-function downloadPreview() {
-  const url = currentPreviewUrl();
-  if (!url) return;
-  window.open(url, '_blank');
-  closeCtxMenu();
-}
-function openPreviewInNewTab() {
-  const url = currentPreviewUrl();
-  if (!url) return;
-  window.open(url, '_blank', 'noopener');
-  closeCtxMenu();
-}
-
-/* 右键 / 长按菜单 */
-function showCtxMenu(x, y) {
-  const menu = $('ctxMenu');
-  menu.style.left = Math.min(x, window.innerWidth - 220) + 'px';
-  menu.style.top = Math.min(y, window.innerHeight - 160) + 'px';
-  menu.classList.add('open');
-}
-function closeCtxMenu() {
-  $('ctxMenu').classList.remove('open');
-}
-
-function initPreviewEvents() {
-  const overlay = $('previewOverlay');
-  const wrap = $('previewContentWrap');
-  const menu = $('ctxMenu');
-
-  overlay.addEventListener('click', e => {
-    if (e.target === overlay) closePreview();
-  });
-
-  document.addEventListener('keydown', e => {
-    if (!overlay.classList.contains('open')) return;
-    if (e.key === 'Escape') closePreview();
-    else if (e.key === 'ArrowLeft') previewPrev();
-    else if (e.key === 'ArrowRight') previewNext();
-  });
-
-  wrap.addEventListener('contextmenu', e => {
-    if (!overlay.classList.contains('open')) return;
-    e.preventDefault();
-    showCtxMenu(e.clientX, e.clientY);
-  });
-
-  wrap.addEventListener('touchstart', e => {
-    pressTimer = setTimeout(() => {
-      const t = e.touches[0];
-      showCtxMenu(t.clientX, t.clientY);
-    }, 600);
-  }, { passive: true });
-  wrap.addEventListener('touchend', () => clearTimeout(pressTimer));
-  wrap.addEventListener('touchmove', () => clearTimeout(pressTimer));
-
-  document.addEventListener('click', e => {
-    if (!menu.contains(e.target)) closeCtxMenu();
-  });
-}
-
-/* ============================================================
-   Navbar / 事件
-   ============================================================ */
 function initNavbar() {
-  const backBtn = $('backBtn');
-  if (backBtn) backBtn.addEventListener('click', e => { e.preventDefault(); window.history.back(); });
-
+  // Dropdown logic
   document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
     toggle.addEventListener('click', e => {
       e.stopPropagation();
@@ -991,46 +523,372 @@ function initNavbar() {
       if (wrapper) wrapper.classList.toggle('open');
     });
   });
-
   document.addEventListener('click', e => {
     if (!e.target.closest('.nav-dropdown'))
       document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
   });
-}
-
-function initActions() {
-  const apiBtn = $('apiUrlBtn');
-  if (apiBtn) apiBtn.addEventListener('click', copyApiUrl);
-
-  ['refreshBtn', 'cancelBtn', 'reloadBtn'].forEach(id => {
-    const el = $(id);
-    if (el) el.addEventListener('click', loadCompany);
-  });
-
-  ['saveBtn', 'saveBtnTop', 'saveTopBtn'].forEach(id => {
-    const el = $(id);
-    if (el) el.addEventListener('click', saveCompany);
-  });
+  
+  // Back button
+  const backBtn = document.getElementById('backBtn');
+  if(backBtn) backBtn.addEventListener('click', () => window.history.back());
 }
 
 /* ============================================================
-   启动
+   DYNAMIC FIELDS LOGIC
    ============================================================ */
-document.addEventListener('DOMContentLoaded', async () => {
-  initNavbar();
-  initActions();
-  initPreviewEvents();
-  refreshApiUrlLabel();
+function initDynamicFields() {
+  // Initialize with 1 empty field for accounts/addresses
+  addTextInput('listElectric');
+  addTextInput('listAddr01');
+  addTextInput('listWater');
+  addTextInput('listAddr02');
+  
+  // Initialize 1 upload slot for Corp and Sijil
+  addDynamicField('listCorp', 'corp');
+  addDynamicField('listSijil', 'sijil');
 
-  renderUploadArea('logo');
-  renderUploadArea('corp');
-  renderUploadArea('sijil');
-  renderDynamic('electric');
-  renderDynamic('address01');
-  renderDynamic('water');
-  renderDynamic('address02');
+  // File Input Listeners
+  document.getElementById('fileLogo').addEventListener('change', (e) => handleFileSelect(e, 'logo', 'previewLogo', 'urlLogo'));
+}
 
-  await loadCompany();
+function addTextInput(containerId) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.innerHTML = `
+    <input type="text" class="form-input dyn-input" placeholder="Enter value...">
+    <button type="button" class="btn-icon btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+  `;
+  container.appendChild(div);
+}
+
+function addDynamicField(containerId, type) {
+  const container = document.getElementById(containerId);
+  const div = document.createElement('div');
+  div.className = 'dynamic-item';
+  div.style.flexDirection = 'column';
+  div.style.alignItems = 'stretch';
+  
+  const uniqueId = Date.now() + Math.random().toString(36).substr(2, 5);
+  
+  div.innerHTML = `
+    <div style="display:flex; gap:0.5rem; align-items:center;">
+      <div class="upload-area" style="padding:0.5rem; flex:1;">
+        <input type="file" class="dyn-file-input" data-target-preview="preview-${uniqueId}" data-target-url="url-${uniqueId}" data-group-type="${type}">
+        <div style="font-size:0.8rem; color:var(--epf-muted);"><i class="fas fa-cloud-upload-alt"></i> Upload File</div>
+      </div>
+      <button type="button" class="btn-icon btn-remove" onclick="removeDynamicItem(this, '${type}', 'url-${uniqueId}')"><i class="fas fa-trash"></i></button>
+    </div>
+    <div class="preview-container" id="preview-${uniqueId}"></div>
+    <input type="hidden" id="url-${uniqueId}" class="dyn-url-input" data-group-type="${type}">
+  `;
+  
+  container.appendChild(div);
+  
+  // Attach listener to the new file input
+  const fileInput = div.querySelector('.dyn-file-input');
+  fileInput.addEventListener('change', (e) => {
+    const previewId = fileInput.dataset.targetPreview;
+    const urlId = fileInput.dataset.targetUrl;
+    handleFileSelect(e, type, previewId, urlId);
+  });
+}
+
+function removeDynamicItem(btn, type, urlId) {
+  // Clear the hidden URL value before removing
+  document.getElementById(urlId).value = '';
+  btn.closest('.dynamic-item').remove();
+}
+
+/* ============================================================
+   FILE UPLOAD LOGIC (BASE64 -> GAS -> ZeroStorage)
+   ============================================================ */
+async function handleFileSelect(event, groupType, previewContainerId, hiddenInputId) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const previewContainer = document.getElementById(previewContainerId);
+  const hiddenInput = document.getElementById(hiddenInputId);
+  
+  // Show loading state
+  previewContainer.innerHTML = `<div style="color:var(--epf-blue); font-size:0.8rem;"><i class="fas fa-spinner fa-spin"></i> Uploading...</div>`;
+
+  try {
+    // 1. Convert to Base64
+    const base64 = await toBase64(file);
+    // Remove prefix (data:image/png;base64,)
+    const cleanBase64 = base64.split(',')[1];
+
+    // 2. Send to GAS
+    const formData = new FormData();
+    formData.append('action', 'uploadToZeroStorage');
+    formData.append('fileName', file.name);
+    formData.append('mimeType', file.type);
+    formData.append('fileData', cleanBase64);
+
+    const response = await fetch(API_URL, {
+      method: 'POST',
+      body: formData
+    });
+    
+    const result = await response.json();
+    
+    if (result.status === 'success') {
+      const url = result.url;
+      hiddenInput.value = url; // Save URL to hidden input
+      
+      // Render Preview
+      renderPreview(previewContainer, url, file.type, file.name);
+    } else {
+      throw new Error(result.message || 'Upload failed');
+    }
+  } catch (err) {
+    console.error(err);
+    alert('Upload Failed: ' + err.message);
+    previewContainer.innerHTML = `<div style="color:red; font-size:0.8rem;">Error</div>`;
+  }
+}
+
+function toBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = error => reject(error);
+  });
+}
+
+function renderPreview(container, url, mimeType, fileName) {
+  container.innerHTML = '';
+  const div = document.createElement('div');
+  div.className = 'preview-item';
+  div.onclick = () => openViewer(url, mimeType, fileName);
+  
+  let content = '';
+  if (mimeType.startsWith('image/')) {
+    content = `<img src="${url}" alt="Preview">`;
+  } else {
+    content = `<div class="file-icon"><i class="fas fa-file-alt"></i></div>`;
+  }
+  
+  div.innerHTML = `
+    ${content}
+    <div class="preview-overlay"><i class="fas fa-eye"></i></div>
+  `;
+  container.appendChild(div);
+}
+
+/* ============================================================
+   DATA SAVE & LOAD
+   ============================================================ */
+async function loadData() {
+  try {
+    const res = await fetch(`${API_URL}?action=getCompanyData`);
+    const json = await res.json();
+    if (json.status === 'success' && json.data) {
+      populateForm(json.data);
+    }
+  } catch (e) {
+    console.error('Load error', e);
+  }
+}
+
+function populateForm(data) {
+  // Simple inputs
+  ['situation', 'kedai name', 'code', 'address', 'Remark'].forEach(key => {
+    const el = document.querySelector(`[name="${key}"]`);
+    if (el && data[key]) el.value = data[key];
+  });
+
+  // Logo
+  if (data.logo) {
+    document.getElementById('urlLogo').value = data.logo;
+    renderPreview(document.getElementById('previewLogo'), data.logo, 'image/png', 'Logo');
+  }
+
+  // Dynamic Text Inputs (Comma separated in Sheet)
+  populateDynamicText('listElectric', data['Electric Accnt']);
+  populateDynamicText('listAddr01', data['Address01']);
+  populateDynamicText('listWater', data['Water Accnt']);
+  populateDynamicText('listAddr02', data['Address02']);
+
+  // Dynamic File Inputs (Comma separated URLs in Sheet)
+  populateDynamicFiles('listCorp', data.corp, 'corp');
+  populateDynamicFiles('listSijil', data.sijil, 'sijil');
+}
+
+function populateDynamicText(containerId, csvData) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = ''; // Clear defaults
+  if (!csvData) {
+    addTextInput(containerId); // Add one empty if no data
+    return;
+  }
+  const values = csvData.split(',').map(s => s.trim()).filter(s => s);
+  values.forEach(val => {
+    const div = document.createElement('div');
+    div.className = 'dynamic-item';
+    div.innerHTML = `
+      <input type="text" class="form-input dyn-input" value="${val}">
+      <button type="button" class="btn-icon btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function populateDynamicFiles(containerId, csvUrls, type) {
+  const container = document.getElementById(containerId);
+  container.innerHTML = ''; // Clear defaults
+  if (!csvUrls) {
+    addDynamicField(containerId, type);
+    return;
+  }
+  const urls = csvUrls.split(',').map(s => s.trim()).filter(s => s);
+  urls.forEach(url => {
+    // Create a dummy dynamic item structure
+    const uniqueId = Date.now() + Math.random().toString(36).substr(2, 5);
+    const div = document.createElement('div');
+    div.className = 'dynamic-item';
+    div.style.flexDirection = 'column';
+    div.style.alignItems = 'stretch';
+    
+    div.innerHTML = `
+      <div style="display:flex; gap:0.5rem; align-items:center;">
+        <div class="upload-area" style="padding:0.5rem; flex:1; border-style:solid; border-color:var(--epf-blue-light);">
+           <div style="font-size:0.8rem; color:var(--epf-blue);"><i class="fas fa-check"></i> Loaded</div>
+        </div>
+        <button type="button" class="btn-icon btn-remove" onclick="removeDynamicItem(this, '${type}', 'url-${uniqueId}')"><i class="fas fa-trash"></i></button>
+      </div>
+      <div class="preview-container" id="preview-${uniqueId}"></div>
+      <input type="hidden" id="url-${uniqueId}" class="dyn-url-input" value="${url}" data-group-type="${type}">
+    `;
+    container.appendChild(div);
+    
+    // Render preview for existing URL
+    renderPreview(document.getElementById(`preview-${uniqueId}`), url, 'image/png', 'File');
+  });
+}
+
+document.getElementById('saveBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('saveBtn');
+  const originalText = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span> Saving...`;
+
+  try {
+    const formData = new FormData();
+    formData.append('action', 'saveCompanyData');
+
+    // 1. Static Fields
+    ['situation', 'logo', 'kedai name', 'code', 'address', 'Remark'].forEach(key => {
+      const el = document.querySelector(`[name="${key}"]`);
+      if (el) formData.append(key, el.value);
+    });
+
+    // 2. Dynamic Text Fields (Join with comma)
+    formData.append('Electric Accnt', getDynamicValues('listElectric'));
+    formData.append('Address01', getDynamicValues('listAddr01'));
+    formData.append('Water Accnt', getDynamicValues('listWater'));
+    formData.append('Address02', getDynamicValues('listAddr02'));
+
+    // 3. Dynamic File Fields (Join URLs with comma)
+    formData.append('corp', getDynamicUrls('corp'));
+    formData.append('sijil', getDynamicUrls('sijil'));
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: formData
+    });
+    const json = await res.json();
+    
+    if (json.status === 'success') {
+      alert('Saved Successfully!');
+    } else {
+      throw new Error(json.message);
+    }
+  } catch (e) {
+    alert('Save Failed: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = originalText;
+  }
+});
+
+function getDynamicValues(containerId) {
+  const container = document.getElementById(containerId);
+  const inputs = container.querySelectorAll('.dyn-input');
+  const values = [];
+  inputs.forEach(input => {
+    if (input.value.trim()) values.push(input.value.trim());
+  });
+  return values.join(', ');
+}
+
+function getDynamicUrls(type) {
+  const inputs = document.querySelectorAll(`.dyn-url-input[data-group-type="${type}"]`);
+  const urls = [];
+  inputs.forEach(input => {
+    if (input.value.trim()) urls.push(input.value.trim());
+  });
+  return urls.join(', ');
+}
+
+/* ============================================================
+   VIEWER MODAL
+   ============================================================ */
+function openViewer(url, mimeType, fileName) {
+  currentViewUrl = url;
+  const modal = document.getElementById('viewerModal');
+  const body = document.getElementById('viewerBody');
+  const title = document.getElementById('viewerTitle');
+  
+  title.textContent = fileName || 'File Viewer';
+  body.innerHTML = '';
+
+  if (mimeType.startsWith('image/')) {
+    body.innerHTML = `<img src="${url}" class="viewer-img">`;
+  } else if (mimeType === 'application/pdf') {
+    body.innerHTML = `<iframe src="${url}" class="viewer-pdf"></iframe>`;
+  } else {
+    body.innerHTML = `
+      <div class="viewer-placeholder">
+        <i class="fas fa-file-alt"></i>
+        <p>This file type cannot be previewed directly.</p>
+        <a href="${url}" target="_blank" class="btn-primary">Open in New Tab</a>
+      </div>
+    `;
+  }
+  
+  modal.classList.add('open');
+}
+
+function closeViewer() {
+  document.getElementById('viewerModal').classList.remove('open');
+  document.getElementById('viewerBody').innerHTML = '';
+}
+
+function copyLink() {
+  if (currentViewUrl) {
+    navigator.clipboard.writeText(currentViewUrl).then(() => {
+      alert('URL copied to clipboard!');
+    });
+  }
+}
+
+document.getElementById('downloadBtn').addEventListener('click', () => {
+  if (currentViewUrl) {
+    const a = document.createElement('a');
+    a.href = currentViewUrl;
+    a.download = '';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+});
+
+// Close modal on outside click
+document.getElementById('viewerModal').addEventListener('click', (e) => {
+  if (e.target.id === 'viewerModal') closeViewer();
 });
 </script>
 </body>
