@@ -6,7 +6,7 @@
 <title>Company · 公司信息管理</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-/* ==================== 基础（与 setupURL.html 相同） ==================== */
+/* ==================== 基础样式 (与 setupURL.html 保持一致) ==================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
@@ -27,7 +27,7 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* NAVBAR */
+/* NAVBAR & TOPBAR (复用 setupURL 样式) */
 .navbar {
   position: sticky; top: 0; z-index: 200;
   display: flex; align-items: stretch; flex-wrap: wrap;
@@ -109,7 +109,6 @@ body {
 }
 .nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
 
-/* TOPBAR */
 .topbar {
   position: sticky; top: var(--nav-h); z-index: 100;
   background: #ffffff; border-bottom: 1px solid var(--epf-border);
@@ -137,8 +136,6 @@ body {
 .btn:hover { background: var(--epf-blue-soft); border-color: #b8cfe8; }
 .btn-success { background: #0f7a54; border: 1px solid #0f7a54; color: #fff; }
 .btn-success:hover { background: #0c6a48; border-color: #0c6a48; }
-.btn-danger { background: #dc2626; border: 1px solid #dc2626; color: #fff; }
-.btn-danger:hover { background: #b91c1c; border-color: #b91c1c; }
 .sync-badge {
   display: inline-flex; align-items: center; gap: 0.35rem;
   background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
@@ -165,8 +162,6 @@ body {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .api-url-btn:hover { border-color: var(--epf-blue); color: var(--epf-blue); }
-.api-url-btn i { font-size: 0.7rem; }
-.api-url-btn span { overflow: hidden; text-overflow: ellipsis; }
 
 /* 页面布局 */
 .form-page { max-width: 1200px; margin: 0 auto; padding: 1.25rem 1.75rem 2rem; }
@@ -188,7 +183,6 @@ body {
 }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .form-grid .full { grid-column: 1 / -1; }
-.form-grid .third { grid-column: span 1; }
 .form-row { display: flex; flex-direction: column; gap: .35rem; }
 .form-row > label {
   font-size: .72rem; font-weight: 700; color: var(--epf-muted);
@@ -207,18 +201,16 @@ body {
   outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.10);
 }
 .form-row textarea { resize: vertical; min-height: 70px; }
-.form-row .hint { font-size: .66rem; color: var(--epf-muted); }
 
-/* 动态字段 */
+/* 动态字段列表 */
 .dynamic-list { display: flex; flex-direction: column; gap: .45rem; }
 .dynamic-row { display: flex; align-items: center; gap: .5rem; }
 .dynamic-row input {
   flex: 1; padding: .5rem .7rem;
   border: 1px solid var(--epf-border); border-radius: 6px;
   font-family: inherit; font-size: .85rem; color: var(--epf-text);
-  background: #fff; transition: border-color .15s, box-shadow .15s;
+  background: #fff;
 }
-.dynamic-row input:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.10); }
 .dynamic-row .remove-btn {
   width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--epf-border);
   background: #fff; color: var(--epf-muted); cursor: pointer;
@@ -235,27 +227,31 @@ body {
 }
 .add-btn:hover { background: var(--epf-blue-light); border-color: #b8cfe8; }
 
-/* 上传区 */
+/* 上传区 (通用) */
 .upload-area { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; }
 .upload-thumb {
   width: 130px; height: 130px; border: 1px solid var(--epf-border); border-radius: 8px;
   overflow: hidden; position: relative; cursor: pointer; background: #f8fafc;
   transition: transform .12s, box-shadow .15s;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 5px;
 }
 .upload-thumb:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
-.upload-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.upload-thumb img { width: 100%; height: 100%; object-fit: cover; position: absolute; inset: 0; }
+.upload-thumb .file-icon { font-size: 2.5rem; color: var(--epf-blue); margin-bottom: 5px; }
+.upload-thumb .file-name { font-size: 0.7rem; color: var(--epf-text); word-break: break-all; z-index: 1; }
 .upload-thumb .remove-x {
   position: absolute; top: 4px; right: 4px;
   width: 24px; height: 24px; border-radius: 50%;
   background: rgba(0,0,0,.65); color: #fff; border: none;
   cursor: pointer; font-size: 12px; line-height: 1;
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: center; z-index: 2;
 }
 .upload-thumb .remove-x:hover { background: #dc2626; }
 .upload-thumb .badge-count {
   position: absolute; bottom: 6px; right: 6px;
   background: rgba(0,0,0,.75); color: #fff;
-  font-size: .66rem; padding: 2px 8px; border-radius: 10px; font-weight: 800;
+  font-size: .66rem; padding: 2px 8px; border-radius: 10px; font-weight: 800; z-index: 2;
 }
 .upload-add {
   width: 130px; height: 130px;
@@ -265,7 +261,6 @@ body {
   font-size: .72rem; font-weight: 700; transition: .15s; background: #fff;
 }
 .upload-add:hover { border-color: var(--epf-blue); color: var(--epf-blue); background: var(--epf-blue-soft); }
-.upload-add i { font-size: 1.3rem; }
 .upload-loading { opacity: .55; pointer-events: none; }
 
 /* 底部保存栏 */
@@ -290,38 +285,41 @@ body {
 }
 .preview-overlay.open { display: flex; }
 .preview-box { position: relative; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; }
-.preview-img-wrap { position: relative; max-width: 92vw; max-height: 76vh; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.4); }
-.preview-img-wrap img { max-width: 92vw; max-height: 76vh; object-fit: contain; display: block; }
+.preview-content-wrap { 
+  position: relative; max-width: 92vw; max-height: 76vh; 
+  background: #fff; border-radius: 8px; overflow: hidden; 
+  box-shadow: 0 20px 60px rgba(0,0,0,.4); 
+  display: flex; align-items: center; justify-content: center;
+}
+.preview-content-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.preview-content-wrap .pdf-placeholder { padding: 2rem; text-align: center; color: var(--epf-muted); }
 .preview-nav {
   position: absolute; top: 50%; transform: translateY(-50%);
   background: rgba(0,0,0,.55); color: #fff; border: none;
   width: 44px; height: 44px; border-radius: 50%;
   cursor: pointer; font-size: 1.1rem;
   display: flex; align-items: center; justify-content: center;
-  transition: background .15s;
+  transition: background .15s; z-index: 10;
 }
 .preview-nav:hover { background: rgba(0,0,0,.85); }
 .preview-nav.prev { left: 12px; }
 .preview-nav.next { right: 12px; }
-.preview-nav:disabled { opacity: .25; cursor: not-allowed; }
 .preview-close {
   position: absolute; top: -44px; right: 0;
   background: rgba(255,255,255,.15); border: none; color: #fff;
   width: 36px; height: 36px; border-radius: 8px; cursor: pointer;
   font-size: 1.4rem; line-height: 1;
 }
-.preview-close:hover { background: rgba(255,255,255,.3); }
-.preview-info { color: #e7eefb; font-size: .82rem; margin-top: .75rem; font-weight: 700; letter-spacing: .03em; }
-.preview-actions { display: flex; gap: .5rem; margin-top: .6rem; flex-wrap: wrap; justify-content: center; }
+.preview-info { color: #e7eefb; font-size: .82rem; margin-top: .75rem; font-weight: 700; }
+.preview-actions { display: flex; gap: .5rem; margin-top: .6rem; }
 .preview-actions button {
   padding: .4rem .8rem; background: rgba(255,255,255,.15); color: #fff;
   border: 1px solid rgba(255,255,255,.3); border-radius: 6px;
-  font-size: .74rem; font-weight: 700; cursor: pointer; font-family: inherit;
-  display: inline-flex; align-items: center; gap: .35rem; transition: .12s;
+  font-size: .74rem; font-weight: 700; cursor: pointer;
 }
 .preview-actions button:hover { background: rgba(255,255,255,.25); }
 
-/* 右键 / 长按菜单 */
+/* 右键菜单 */
 .ctx-menu {
   position: fixed; z-index: 1000; background: #fff; border-radius: 8px;
   box-shadow: 0 12px 36px rgba(11,27,48,.3); padding: .35rem 0;
@@ -332,25 +330,13 @@ body {
   display: flex; width: 100%; align-items: center; gap: .55rem;
   padding: .55rem 1rem; border: none; background: transparent;
   text-align: left; font-family: inherit; font-size: .8rem;
-  color: var(--epf-text); cursor: pointer; font-weight: 500;
+  color: var(--epf-text); cursor: pointer;
 }
 .ctx-menu button:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 
 @media (max-width: 900px) {
   .form-grid { grid-template-columns: 1fr; }
   .form-page { padding: 1rem; }
-  .form-card { padding: 1.1rem; }
-}
-@media (max-width: 768px) {
-  .navbar { padding: 0 0.5rem; }
-  .navbar .nav-brand { padding-right: 0.6rem; margin-right: 0.25rem; }
-  .navbar .nav-brand .brand-text { display: none; }
-  .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
-  .nav-action-btn { padding: 0.48rem 0.68rem; }
-  .nav-action-btn span { display: none; }
-  .topbar { padding: 0.6rem 1rem; }
-  .api-url-btn { max-width: 100%; }
-  .upload-thumb, .upload-add { width: 100px; height: 100px; }
 }
 </style>
 </head>
@@ -383,7 +369,7 @@ body {
     <a class="nav-item" href="monthsum.html">MONTHLY SUMMARY</a>
 
     <div class="nav-dropdown" id="settingDropdown">
-      <button class="nav-item" data-dropdown-toggle="setting">SETTING <i class="fas fa-caret-down"></i></button>
+      <button class="nav-item active" data-dropdown-toggle="setting">SETTING <i class="fas fa-caret-down"></i></button>
       <div class="dropdown-menu">
         <a href="index.html">📝 Menu</a>
         <div class="divider"></div>
@@ -395,7 +381,7 @@ body {
       </div>
     </div>
 
-    <a class="nav-item active" href="company.html">COMPANY DETAIL</a>
+    <a class="nav-item" href="company.html">COMPANY DETAIL</a>
   </div>
 
   <div class="nav-actions">
@@ -448,7 +434,6 @@ body {
             <option value="Active">Active · 启用</option>
             <option value="Inactive">Inactive · 停用</option>
             <option value="Draft">Draft · 草稿</option>
-            <option value="Archived">Archived · 归档</option>
           </select>
         </div>
         <div class="form-row">
@@ -474,14 +459,11 @@ body {
     <div class="form-section">
       <div class="section-title"><i class="fas fa-image"></i> Logo <span class="count-badge" id="logoCount">0</span></div>
       <div class="upload-area" id="logoArea"></div>
-      <span class="hint" style="display:block;margin-top:.5rem;font-size:.68rem;color:var(--epf-muted);">
-        点击缩略图可预览全部（弹窗内左右切换）；右键 / 长按可复制链接或下载。
-      </span>
     </div>
 
     <!-- Corp 上传 -->
     <div class="form-section">
-      <div class="section-title"><i class="fas fa-file-signature"></i> Corp · 公司文件 <span class="count-badge" id="corpCount">0</span></div>
+      <div class="section-title"><i class="fas fa-file-signature"></i> Corp · 公司文件 (PDF/Docs) <span class="count-badge" id="corpCount">0</span></div>
       <div class="upload-area" id="corpArea"></div>
     </div>
 
@@ -541,11 +523,12 @@ body {
 <div class="preview-overlay" id="previewOverlay">
   <div class="preview-box">
     <button class="preview-close" type="button" onclick="closePreview()">&times;</button>
-    <div class="preview-img-wrap" id="previewImgWrap">
-      <img id="previewImg" src="" alt="preview">
-      <button class="preview-nav prev" type="button" id="prevBtn" onclick="previewPrev()"><i class="fas fa-chevron-left"></i></button>
-      <button class="preview-nav next" type="button" id="nextBtn" onclick="previewNext()"><i class="fas fa-chevron-right"></i></button>
+    <div class="preview-content-wrap" id="previewContentWrap">
+      <!-- 内容由 JS 动态生成 -->
     </div>
+    <button class="preview-nav prev" type="button" id="prevBtn" onclick="previewPrev()"><i class="fas fa-chevron-left"></i></button>
+    <button class="preview-nav next" type="button" id="nextBtn" onclick="previewNext()"><i class="fas fa-chevron-right"></i></button>
+    
     <div class="preview-info" id="previewInfo">1 / 1</div>
     <div class="preview-actions">
       <button type="button" onclick="copyPreviewUrl()"><i class="fas fa-copy"></i> 复制链接</button>
@@ -558,7 +541,7 @@ body {
 <!-- ================= 右键/长按菜单 ================= -->
 <div class="ctx-menu" id="ctxMenu">
   <button type="button" onclick="copyPreviewUrl()"><i class="fas fa-copy"></i> 复制链接</button>
-  <button type="button" onclick="downloadPreview()"><i class="fas fa-download"></i> 下载图片</button>
+  <button type="button" onclick="downloadPreview()"><i class="fas fa-download"></i> 下载文件</button>
   <button type="button" onclick="openPreviewInNewTab()"><i class="fas fa-external-link-alt"></i> 新标签打开</button>
 </div>
 
@@ -566,16 +549,8 @@ body {
 /* ============================================================
    配置
    ============================================================ */
-// 与 sup.html / te.html / tp.html / invcloudbase.html / setupURL.html 使用同一个 Web App URL
 const API_URL = 'https://script.google.com/macros/s/AKfycbxNu22p7kvt9eCWgiYxyXQw23sannbJtUsvgP6he2wsYBSx0zcl75iFFxIOY41z0aEkdg/exec';
-
-// ★ ZeroStorage 上传配置 —— 请按您实际的 ZeroStorage 服务确认以下 endpoint
-//   常见形态：POST multipart/form-data，字段名 "file"，Authorization: Bearer <API_KEY>
-//   响应需包含 url 字段（或 data.url / link / path）
-const ZERO_STORAGE_UPLOAD_URL = 'https://zerostorage.io/api/upload'; // TODO: 确认实际端点
-const ZERO_STORAGE_API_KEY = 'sk_FMKRSoFMjsr33QLtoanariyPwtCPwofZ';
-
-const MULTI_SEP = ', '; // 多值分隔符
+const MULTI_SEP = ', '; 
 
 /* ============================================================
    状态
@@ -591,7 +566,6 @@ let address02Items = [''];
 let previewList = [];
 let previewIndex = 0;
 let previewLabel = '';
-
 let isSaving = false;
 let pressTimer = null;
 
@@ -600,7 +574,6 @@ let pressTimer = null;
    ============================================================ */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const safeStr = v => String(v ?? '').trim();
 const parseList = s => String(s || '').split(MULTI_SEP).map(x => x.trim()).filter(Boolean);
 
 function setBadge(state, text) {
@@ -613,11 +586,9 @@ function setBadge(state, text) {
 function refreshApiUrlLabel() {
   const btn = $('apiUrlBtn'), label = $('apiUrlLabel');
   if (!btn || !label) return;
-  const short = API_URL.length > 42
-    ? API_URL.slice(0, 20) + '…' + API_URL.slice(-18)
-    : API_URL;
+  const short = API_URL.length > 42 ? API_URL.slice(0, 20) + '…' + API_URL.slice(-18) : API_URL;
   label.textContent = 'API: ' + short;
-  btn.title = API_URL + '\n\n(点击复制)';
+  btn.title = API_URL;
 }
 
 function copyApiUrl() {
@@ -628,57 +599,50 @@ function copyApiUrl() {
 /* ============================================================
    API
    ============================================================ */
+async function apiPost(payload) {
+  const res = await fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  });
+  const json = await res.json();
+  if (json.status !== 'success') throw new Error(json.message || 'Operation failed');
+  return json;
+}
+
 async function apiGet(params) {
   const url = new URL(API_URL);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
   url.searchParams.set('_t', Date.now());
-  const res = await fetch(url.toString(), { redirect: 'follow' });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  const text = await res.text();
-  try { return JSON.parse(text); }
-  catch (e) { throw new Error('Invalid JSON response: ' + text.slice(0, 200)); }
+  const res = await fetch(url.toString());
+  const json = await res.json();
+  if (json.status !== 'success') throw new Error(json.message || 'Fetch failed');
+  return json;
 }
 
 /* ============================================================
-   上传文件到 ZeroStorage
+   上传逻辑 (通过 GAS 中转)
    ============================================================ */
 async function uploadFile(file) {
-  const fd = new FormData();
-  fd.append('file', file);
-
-  const res = await fetch(ZERO_STORAGE_UPLOAD_URL, {
-    method: 'POST',
-    headers: { 'Authorization': 'Bearer ' + ZERO_STORAGE_API_KEY },
-    body: fd
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const base64 = reader.result.split(',')[1];
+      try {
+        setBadge('busy', '上传中...');
+        const res = await apiPost({
+          action: 'uploadFile',
+          fileName: file.name,
+          mimeType: file.type,
+          base64: base64
+        });
+        resolve(res.url);
+      } catch (err) {
+        reject(err);
+      }
+    };
+    reader.onerror = () => reject(new Error('File read error'));
+    reader.readAsDataURL(file);
   });
-
-  if (!res.ok) {
-    let detail = '';
-    try { detail = (await res.text()).slice(0, 200); } catch (e) {}
-    throw new Error('上传失败 HTTP ' + res.status + (detail ? ' · ' + detail : ''));
-  }
-
-  const ct = (res.headers.get('content-type') || '').toLowerCase();
-  if (ct.includes('application/json')) {
-    const json = await res.json();
-    return (
-      json.url ||
-      (json.data && json.data.url) ||
-      (json.data && json.data.link) ||
-      json.link || json.path || ''
-    );
-  }
-  const text = await res.text();
-  try {
-    const json = JSON.parse(text);
-    return (
-      json.url ||
-      (json.data && json.data.url) ||
-      (json.data && json.data.link) ||
-      json.link || json.path || ''
-    );
-  } catch (e) {}
-  return text.trim();
 }
 
 /* ============================================================
@@ -701,11 +665,17 @@ function renderUploadArea(key) {
 
   let html = '';
   if (list.length > 0) {
+    const firstUrl = list[0];
+    const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(firstUrl);
+    
     html += `
       <div class="upload-thumb" onclick="openPreview('${key}', 0)" title="点击预览全部">
-        <img src="${esc(list[0])}" alt="preview" />
-        ${list.length > 1 ? `<span class="badge-count">${list.length} 张</span>` : ''}
-        <button class="remove-x" type="button" onclick="removeUpload(event,'${key}',0)" title="删除第一张">&times;</button>
+        ${isImg 
+          ? `<img src="${esc(firstUrl)}" alt="preview" />` 
+          : `<i class="fas fa-file-alt file-icon"></i><div class="file-name">${esc(firstUrl.split('/').pop())}</div>`
+        }
+        ${list.length > 1 ? `<span class="badge-count">${list.length} 个</span>` : ''}
+        <button class="remove-x" type="button" onclick="removeUpload(event,'${key}',0)" title="删除">&times;</button>
       </div>`;
   }
   html += `
@@ -720,7 +690,8 @@ function pickFiles(key) {
   const input = document.createElement('input');
   input.type = 'file';
   input.multiple = true;
-  input.accept = 'image/*';
+  // 允许所有文件，不再限制 image/*
+  input.accept = '*/*'; 
   input.onchange = () => handleFilesPicked(key, input.files);
   input.click();
 }
@@ -730,7 +701,6 @@ async function handleFilesPicked(key, files) {
   const list = getUploadList(key);
   const area = $(key + 'Area');
   if (area) area.classList.add('upload-loading');
-  setBadge('busy', '上传中...');
 
   try {
     for (const f of files) {
@@ -752,7 +722,7 @@ function removeUpload(ev, key, index) {
   ev.stopPropagation();
   const list = getUploadList(key);
   if (index < 0 || index >= list.length) return;
-  if (!confirm('确定删除这张图片吗？')) return;
+  if (!confirm('确定删除吗？')) return;
   list.splice(index, 1);
   renderUploadArea(key);
 }
@@ -807,13 +777,12 @@ function removeDynamic(key, index) {
 }
 
 /* ============================================================
-   加载
+   加载与保存
    ============================================================ */
 async function loadCompany() {
   setBadge('busy', '加载 COMPANY...');
   try {
     const json = await apiGet({ action: 'getCompany' });
-    if (json.status !== 'success') throw new Error(json.message || '读取失败');
     fillForm(json.data || {});
     setBadge('ok', '已加载');
   } catch (err) {
@@ -848,9 +817,6 @@ function fillForm(data) {
   renderDynamic('address02');
 }
 
-/* ============================================================
-   保存
-   ============================================================ */
 async function saveCompany() {
   if (isSaving) return;
   isSaving = true;
@@ -878,8 +844,7 @@ async function saveCompany() {
   setBadge('busy', '保存中...');
 
   try {
-    const json = await apiGet(payload);
-    if (json.status !== 'success') throw new Error(json.message || '保存失败');
+    await apiPost(payload);
     setBadge('ok', '已保存');
     alert('✅ 已保存到 COMPANY sheet');
   } catch (err) {
@@ -909,7 +874,20 @@ function openPreview(key, index) {
 function renderPreview() {
   if (!previewList.length) return;
   const url = previewList[previewIndex];
-  $('previewImg').src = url;
+  const wrap = $('previewContentWrap');
+  const isImg = /\.(jpg|jpeg|png|gif|webp)$/i.test(url);
+  
+  if (isImg) {
+    wrap.innerHTML = `<img src="${esc(url)}" alt="preview" />`;
+  } else {
+    wrap.innerHTML = `
+      <div class="pdf-placeholder">
+        <i class="fas fa-file-alt" style="font-size: 4rem; color: var(--epf-blue); margin-bottom: 1rem;"></i>
+        <div style="font-size: 1.2rem; font-weight: bold;">${esc(url.split('/').pop())}</div>
+        <div style="margin-top: 0.5rem; color: var(--epf-muted);">不支持在线预览，请下载查看</div>
+      </div>`;
+  }
+
   $('previewInfo').textContent = `${previewLabel} · ${previewIndex + 1} / ${previewList.length}`;
   $('prevBtn').disabled = previewIndex <= 0;
   $('nextBtn').disabled = previewIndex >= previewList.length - 1;
@@ -938,14 +916,7 @@ function copyPreviewUrl() {
 function downloadPreview() {
   const url = currentPreviewUrl();
   if (!url) return;
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = url.split('/').pop().split('?')[0] || 'image';
-  a.target = '_blank';
-  a.rel = 'noopener';
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
+  window.open(url, '_blank');
   closeCtxMenu();
 }
 function openPreviewInNewTab() {
@@ -968,15 +939,13 @@ function closeCtxMenu() {
 
 function initPreviewEvents() {
   const overlay = $('previewOverlay');
-  const wrap = $('previewImgWrap');
+  const wrap = $('previewContentWrap');
   const menu = $('ctxMenu');
 
-  // 点击背景关闭
   overlay.addEventListener('click', e => {
     if (e.target === overlay) closePreview();
   });
 
-  // 键盘切换
   document.addEventListener('keydown', e => {
     if (!overlay.classList.contains('open')) return;
     if (e.key === 'Escape') closePreview();
@@ -984,14 +953,12 @@ function initPreviewEvents() {
     else if (e.key === 'ArrowRight') previewNext();
   });
 
-  // 右键
   wrap.addEventListener('contextmenu', e => {
     if (!overlay.classList.contains('open')) return;
     e.preventDefault();
     showCtxMenu(e.clientX, e.clientY);
   });
 
-  // 长按（移动端）
   wrap.addEventListener('touchstart', e => {
     pressTimer = setTimeout(() => {
       const t = e.touches[0];
@@ -1001,7 +968,6 @@ function initPreviewEvents() {
   wrap.addEventListener('touchend', () => clearTimeout(pressTimer));
   wrap.addEventListener('touchmove', () => clearTimeout(pressTimer));
 
-  // 点击菜单外关闭
   document.addEventListener('click', e => {
     if (!menu.contains(e.target)) closeCtxMenu();
   });
@@ -1030,10 +996,6 @@ function initNavbar() {
     if (!e.target.closest('.nav-dropdown'))
       document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
   });
-  document.addEventListener('keydown', e => {
-    if (e.key === 'Escape')
-      document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
-  });
 }
 
 function initActions() {
@@ -1060,7 +1022,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   initPreviewEvents();
   refreshApiUrlLabel();
 
-  // 先渲染空结构
   renderUploadArea('logo');
   renderUploadArea('corp');
   renderUploadArea('sijil');
