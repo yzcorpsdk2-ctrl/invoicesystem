@@ -99,27 +99,29 @@ body {
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
 
-.nav-actions {
+/* ✅ MENU 跳转按钮（与 24lindungan.html 一致） */
+.nav-chat {
   margin-left: auto; align-self: center;
-  display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap;
-}
-.nav-action-btn {
-  display: inline-flex; align-items: center; gap: 0.4rem;
-  padding: 0.5rem 0.95rem; border-radius: 20px;
-  border: 1px solid rgba(255,255,255,0.30);
-  background: rgba(255,255,255,0.08);
-  color: #e7eefb; font-family: inherit; font-size: 0.72rem;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 1rem; border: none; border-radius: 20px;
+  background: linear-gradient(135deg, #2f7fe0 0%, #1a4f8a 100%);
+  color: #fff; font-family: inherit; font-size: 0.73rem;
   font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   cursor: pointer; white-space: nowrap;
-  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
+  box-shadow: 0 3px 12px rgba(47,127,224,0.4);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+  text-decoration: none;
 }
-.nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
-.nav-action-btn.export {
-  background: linear-gradient(135deg, #0f7a54 0%, #0c6a48 100%);
-  border-color: transparent; color: #fff;
-  box-shadow: 0 3px 12px rgba(15,122,84,0.38);
+.nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.nav-chat .pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: #6ef0a8;
+  box-shadow: 0 0 0 0 rgba(110,240,168,0.75); animation: navPulse 2s infinite;
 }
-.nav-action-btn.export:hover { filter: brightness(1.12); border-color: transparent; }
+@keyframes navPulse {
+  0% { box-shadow: 0 0 0 0 rgba(110,240,168,0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(110,240,168,0); }
+  100% { box-shadow: 0 0 0 0 rgba(110,240,168,0); }
+}
 
 /* ==================== TOPBAR ==================== */
 .topbar {
@@ -324,17 +326,16 @@ body {
 }
 .form-row > label.req::after { content: ' *'; color: #dc2626; }
 
-/* ★ 修复了 input 样式污染，排除了 checkbox 和 radio */
-.form-row input:not([type="checkbox"]):not([type="radio"]), 
-.form-row select, 
+.form-row input:not([type="checkbox"]):not([type="radio"]),
+.form-row select,
 .form-row textarea {
   width: 100%; padding: .45rem .65rem;
   border: 1px solid var(--epf-border); border-radius: 6px;
   font-family: inherit; font-size: .85rem; color: var(--epf-text);
   background: #fff; transition: border-color .15s, box-shadow .15s;
 }
-.form-row input:not([type="checkbox"]):not([type="radio"]):focus, 
-.form-row select:focus, 
+.form-row input:not([type="checkbox"]):not([type="radio"]):focus,
+.form-row select:focus,
 .form-row textarea:focus {
   outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,.10);
 }
@@ -377,28 +378,23 @@ body {
 .ms-panel input[type=text]:focus { border-color: var(--epf-blue); }
 .ms-list { max-height: 200px; overflow-y: auto; }
 
-/* ★ 优化了多选选项的布局，防止被长文字挤压 */
 .ms-item {
-  display: flex; align-items: flex-start; gap: .55rem; 
-  padding: .4rem .45rem; border-radius: 4px; 
+  display: flex; align-items: flex-start; gap: .55rem;
+  padding: .4rem .45rem; border-radius: 4px;
   font-size: .8rem; cursor: pointer; user-select: none;
   line-height: 1.35;
 }
 .ms-item:hover { background: var(--epf-blue-soft); }
-
-/* ★ 强制固定复选框样式，防止变宽 */
 .ms-item input[type=checkbox] {
   width: auto !important;
   padding: 0 !important;
   margin: 2px 0 0 0 !important;
-  accent-color: var(--epf-blue); 
+  accent-color: var(--epf-blue);
   cursor: pointer;
   flex-shrink: 0;
 }
-
-/* ★ 文字区域包裹层，让长文本正常换行 */
-.ms-item .ms-text-wrap { 
-  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; 
+.ms-item .ms-text-wrap {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px;
 }
 .ms-item .ms-label { word-break: break-word; }
 .ms-item .ms-remark { font-size: 0.66rem; color: var(--epf-muted); word-break: break-word; }
@@ -424,8 +420,8 @@ body {
   .navbar .nav-brand { padding-right: 0.6rem; margin-right: 0.25rem; }
   .navbar .nav-brand .brand-text { display: none; }
   .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
-  .nav-action-btn { padding: 0.48rem 0.68rem; }
-  .nav-action-btn span { display: none; }
+  /* ✅ MENU 按钮手机端缩小（与 24lindungan.html 一致） */
+  .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
   .topbar { padding: 0.6rem 1rem; }
 }
 
@@ -486,14 +482,10 @@ body {
     <a class="nav-item" href="company.html">COMPANY DETAIL</a>
   </div>
 
-  <div class="nav-actions">
-    <button class="nav-action-btn" id="printBtn" type="button" title="打印供应商列表">
-      <i class="fas fa-print"></i><span>PRINT</span>
-    </button>
-    <button class="nav-action-btn export" id="exportBtn" type="button" title="导出供应商 Excel">
-      <i class="fas fa-file-export"></i><span>EXPORT</span>
-    </button>
-  </div>
+  <!-- ✅ 新增：MENU 跳转按钮（与 24lindungan.html 一致） -->
+  <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
+    <span class="pulse"></span> 🍽️ MENU
+  </a>
 </nav>
 
 <!-- ================= TOPBAR ================= -->
@@ -637,8 +629,6 @@ body {
 /* ============================================================
    配置
    ============================================================ */
-// TODO: 填入你的 Google Apps Script Web App URL
-// 为空 → Demo 模式（localStorage）
 const API_URL = 'https://script.google.com/macros/s/AKfycbzby1rNnFVJ_SPfKz4tcVSBqBPAoGDktoLOwgcYFHRN6CF-TgP3cJ3uEvBv_mdHrMHW/exec';
 
 const SUPDATA_HEADERS = [
@@ -658,7 +648,6 @@ const SUPDATA_LABELS = {
   'Remark':'备注'
 };
 
-// Demo 默认类型（TYPEEXP 为空时的回退）
 const DEMO_TYPES = ['Expenses','Furnish','Office Supplies','Transport','Utilities'];
 
 /* ============================================================
@@ -666,8 +655,8 @@ const DEMO_TYPES = ['Expenses','Furnish','Office Supplies','Transport','Utilitie
    ============================================================ */
 let allRows = [];
 let filteredRows = [];
-let typeStockOptions = [];       // [{No., TypeExp, Remark}]
-let selectedTypeStock = new Set();// 编辑时的临时选择
+let typeStockOptions = [];
+let selectedTypeStock = new Set();
 let editingNo = null;
 let searchTerm = '';
 let searchTimer = null;
@@ -691,7 +680,7 @@ function splitTypes(str) {
 }
 
 /* ============================================================
-   API 封装（Demo / 真实）
+   API 封装
    ============================================================ */
 function demoKey(k) { return 'sup_demo_' + k; }
 function demoLoad(key, fallback) {
@@ -723,7 +712,7 @@ async function apiPost(payload) {
 }
 
 /* ============================================================
-   加载类型 + 供应商
+   加载
    ============================================================ */
 async function loadTypes() {
   try {
@@ -771,7 +760,7 @@ async function loadSuppliers() {
       'Company Name': safeStr(r['Company Name'] ?? r.CompanyName ?? r.company),
       'No.Tel01': safeStr(r['No.Tel01'] ?? r.Tel01 ?? r.tel01),
       'No.Tel02': safeStr(r['No.Tel02'] ?? r.Tel02 ?? r.tel02),
-      'TypeStock': safeStr(r.TypeStock ?? r.typestock ?? r.TypeStock ?? ''),
+      'TypeStock': safeStr(r.TypeStock ?? r.typestock ?? ''),
       'Address': safeStr(r.Address ?? r.address),
       'Corp': safeStr(r.Corp ?? r.corp),
       'Sign': safeStr(r.Sign ?? r.sign),
@@ -930,7 +919,6 @@ function renderTypeStockPanel(filter) {
     list.innerHTML = '<div class="ms-empty">无可用 TypeExp（请先在 TYPEEXP sheet 添加）</div>';
     return;
   }
-  // ★ 修复了 HTML 结构：把文字和备注放进包裹层，防止复选框和文字混排崩塌
   list.innerHTML = filtered.map(o => `
     <label class="ms-item">
       <input type="checkbox" value="${esc(o.TypeExp)}" ${selectedTypeStock.has(o.TypeExp) ? 'checked' : ''} onchange="msToggle(this)">
@@ -1055,7 +1043,6 @@ async function handleSave(e) {
 
   try {
     if (!API_URL) {
-      // Demo
       const rows = demoLoad('list', []);
       if (editingNo === null) {
         const maxNo = rows.reduce((m, r) => Math.max(m, num(r['No.'])), 0);
@@ -1108,7 +1095,7 @@ async function confirmDelete(no) {
 }
 
 /* ============================================================
-   导出 / 打印
+   导出 / 打印（✅ 按钮已移除，函数保留供未来扩展）
    ============================================================ */
 function doExport() {
   if (!filteredRows.length) { alert('没有可导出的数据'); return; }
@@ -1224,9 +1211,10 @@ function initModalClose() {
   });
 }
 
+/* ✅ 原 initActions 里 print/export 按钮已从 HTML 移除，函数保留但不再绑定 */
 function initActions() {
-  const p = $('printBtn');  if (p) p.addEventListener('click', doPrint);
-  const x = $('exportBtn'); if (x) x.addEventListener('click', doExport);
+  // const p = $('printBtn');  if (p) p.addEventListener('click', doPrint);
+  // const x = $('exportBtn'); if (x) x.addEventListener('click', doExport);
 }
 
 /* ============================================================
