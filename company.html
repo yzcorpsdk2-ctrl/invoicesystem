@@ -6,7 +6,6 @@
 <title>Company Detail · 公司详细资料</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
 <style>
-/* ==================== 基础样式 (EPF Style) ==================== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --epf-blue: #1a4f8a; --epf-blue-light: #e8f0fa; --epf-blue-soft: #f4f8fd;
@@ -19,7 +18,6 @@
 }
 body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); color: var(--epf-text); min-height: 100vh; overflow-x: hidden; }
 
-/* Navbar & Dropdowns */
 .navbar { position: sticky; top: 0; z-index: 200; display: flex; align-items: stretch; flex-wrap: wrap; background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%); padding: 0 1rem; min-height: var(--nav-h); box-shadow: 0 2px 12px rgba(0,0,0,0.25); border-bottom: 1px solid rgba(77,159,255,0.18); }
 .navbar .nav-brand { display: flex; align-items: center; gap: 0.55rem; color: #fff; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; padding-right: 1.1rem; margin-right: 0.5rem; border-right: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
 .navbar .nav-brand .logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #4d9fff, #1a4f8a); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem; font-weight: 800; }
@@ -38,7 +36,6 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
 .nav-actions { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
 
-/* Main Content & Profile Card */
 .main-container { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
 .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
 .page-title { font-size: 1.5rem; font-weight: 800; color: var(--epf-blue); display: flex; align-items: center; gap: 0.75rem; }
@@ -75,7 +72,6 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 .empty-state { text-align: center; padding: 4rem 2rem; color: var(--epf-muted); }
 .empty-state i { font-size: 3rem; margin-bottom: 1rem; color: var(--epf-border); }
 
-/* Modal Form */
 .modal-overlay { position: fixed; inset: 0; z-index: 1000; background: rgba(11,27,48,0.6); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 1rem; }
 .modal-overlay.open { display: flex; }
 .modal-content { background: #fff; border-radius: 12px; width: 100%; max-width: 750px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.4); animation: fadeSlide 0.2s ease; }
@@ -111,25 +107,17 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 .upload-area:hover { border-color: var(--epf-blue); background: var(--epf-blue-soft); }
 .upload-area input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .preview-container { margin-top: 0.75rem; display: flex; gap: 0.75rem; flex-wrap: wrap; }
-.preview-item { position: relative; width: 80px; height: 80px; border: 1px solid var(--epf-border); border-radius: 6px; overflow: hidden; background: #fff; cursor: pointer; box-shadow: var(--shadow-sm); transition: transform 0.15s; }
-.preview-item:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
-.preview-item img { width: 100%; height: 100%; object-fit: cover; }
-.preview-item .file-icon { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 2rem; color: var(--epf-muted); background: #f1f5f9; }
-.preview-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; }
-.preview-item:hover .preview-overlay { opacity: 1; }
-.preview-overlay i { color: #fff; font-size: 1.2rem; }
 
-/* Viewer Modal */
-.viewer-overlay { position: fixed; inset: 0; z-index: 1100; background: rgba(11,27,48,0.9); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 2rem; }
-.viewer-overlay.open { display: flex; }
-.viewer-content { background: #fff; border-radius: 12px; max-width: 90vw; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
-.viewer-header { padding: 0.8rem 1.2rem; border-bottom: 1px solid var(--epf-border); display: flex; justify-content: space-between; align-items: center; }
-.viewer-body { padding: 1.5rem; overflow-y: auto; display: flex; align-items: center; justify-content: center; background: #f8fafc; min-height: 300px; }
-.viewer-footer { padding: 0.8rem 1.2rem; border-top: 1px solid var(--epf-border); display: flex; justify-content: flex-end; gap: 0.5rem; }
-.viewer-img { max-width: 100%; max-height: 65vh; object-fit: contain; }
-.viewer-pdf { width: 100%; height: 550px; border: none; }
-.viewer-placeholder { text-align: center; color: var(--epf-muted); display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-.viewer-placeholder i { font-size: 3.5rem; color: var(--epf-blue); }
+/* ✅ 新增：附件链接样式（替代原图片预览） */
+.preview-link {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.45rem 0.7rem; background: var(--epf-blue-soft);
+  border-radius: 6px; border: 1px solid var(--epf-border);
+  font-size: 0.82rem; max-width: 100%;
+}
+.preview-link a { color: var(--epf-blue); text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; }
+.preview-link a:hover { text-decoration: underline; }
+.loaded-link-row { display: flex; align-items: center; gap: 0.5rem; flex: 1; }
 
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -147,7 +135,6 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 </head>
 <body>
 
-<!-- NAVBAR -->
 <nav class="navbar">
   <div class="nav-brand"><span class="logo">G</span><span class="brand-text">GIN_Hya</span></div>
   <div class="nav-links" id="navLinks">
@@ -187,7 +174,6 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
   <div class="nav-actions"></div>
 </nav>
 
-<!-- MAIN CONTENT -->
 <div class="main-container">
   <div class="page-header">
     <div class="page-title"><i class="fas fa-building"></i> Company Detail · 公司详细资料</div>
@@ -246,7 +232,6 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
   </div>
 </div>
 
-<!-- EDIT/ADD MODAL -->
 <div class="modal-overlay" id="formModal">
   <div class="modal-content">
     <div class="modal-header">
@@ -302,25 +287,21 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
               <label class="form-label">Electric Account Numbers</label>
               <div class="dynamic-list" id="listElectric"></div>
               <button type="button" class="btn-icon btn-add" onclick="addTextInput('listElectric')" style="margin-top:0.5rem;"><i class="fas fa-plus"></i></button>
-              <input type="hidden" name="Electric Accnt" id="valElectric">
             </div>
             <div class="form-group full-width">
               <label class="form-label">Electric Billing Addresses</label>
               <div class="dynamic-list" id="listAddr01"></div>
               <button type="button" class="btn-icon btn-add" onclick="addTextInput('listAddr01')" style="margin-top:0.5rem;"><i class="fas fa-plus"></i></button>
-              <input type="hidden" name="Address01" id="valAddr01">
             </div>
             <div class="form-group full-width">
               <label class="form-label">Water Account Numbers</label>
               <div class="dynamic-list" id="listWater"></div>
               <button type="button" class="btn-icon btn-add" onclick="addTextInput('listWater')" style="margin-top:0.5rem;"><i class="fas fa-plus"></i></button>
-              <input type="hidden" name="Water Accnt" id="valWater">
             </div>
             <div class="form-group full-width">
               <label class="form-label">Water Billing Addresses</label>
               <div class="dynamic-list" id="listAddr02"></div>
               <button type="button" class="btn-icon btn-add" onclick="addTextInput('listAddr02')" style="margin-top:0.5rem;"><i class="fas fa-plus"></i></button>
-              <input type="hidden" name="Address02" id="valAddr02">
             </div>
           </div>
         </div>
@@ -333,27 +314,11 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
   </div>
 </div>
 
-<!-- FILE VIEWER MODAL -->
-<div class="viewer-overlay" id="viewerModal">
-  <div class="viewer-content">
-    <div class="viewer-header">
-      <h3 id="viewerTitle" style="font-size:1rem;color:var(--epf-blue);">File Viewer</h3>
-      <button class="modal-close" onclick="closeViewer()">&times;</button>
-    </div>
-    <div class="viewer-body" id="viewerBody"></div>
-    <div class="viewer-footer">
-      <button class="btn-primary" id="downloadBtn" type="button" style="padding:0.4rem 0.8rem;font-size:0.8rem;"><i class="fas fa-download"></i> Download</button>
-      <button class="btn-primary" onclick="copyLink()" style="background:var(--epf-muted);padding:0.4rem 0.8rem;font-size:0.8rem;"><i class="fas fa-link"></i> Copy URL</button>
-    </div>
-  </div>
-</div>
-
 <script>
 /* ============================================================
    CONFIG
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxcEC7nuKkF0AJRxJ7XodZ9aJDzkjmEGlYG-YhW-zWVq54kwxTuL8i5kbhfEPN6VCD7tw/exec'; // ⚠️ 替换为你的 Web App URL
-let currentViewUrl = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxcEC7nuKkF0AJRxJ7XodZ9aJDzkjmEGlYG-YhW-zWVq54kwxTuL8i5kbhfEPN6VCD7tw/exec';
 let isEditMode = false;
 
 /* ============================================================
@@ -366,6 +331,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('addNewBtn').addEventListener('click', openAddModal);
   document.getElementById('editBtn').addEventListener('click', openEditModal);
   document.getElementById('saveBtn').addEventListener('click', handleSave);
+
+  /* ✅ 修复：Logo 上传事件（原来完全没绑定） */
+  document.getElementById('fileLogo').addEventListener('change', function(e) {
+    handleFileSelect(e, 'logo', 'previewLogo', 'urlLogo', 'mimeLogo');
+  });
 });
 
 function initNavbar() {
@@ -386,6 +356,16 @@ function initNavbar() {
   });
   const backBtn = document.getElementById('backBtn');
   if(backBtn) backBtn.addEventListener('click', () => window.history.back());
+}
+
+/* ============================================================
+   ✅ 工具函数
+   ============================================================ */
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
 /* ============================================================
@@ -417,7 +397,7 @@ function renderProfileCard(data) {
 
   const logoEl = document.getElementById('cardLogo');
   if (data.logo) {
-    logoEl.innerHTML = `<img src="${data.logo}" alt="Logo">`;
+    logoEl.innerHTML = `<img src="${escapeHtml(data.logo)}" alt="Logo">`;
   } else {
     logoEl.innerHTML = '<i class="fas fa-building"></i>';
   }
@@ -442,7 +422,7 @@ function renderProfileCard(data) {
   const renderTags = (csv, containerId) => {
     const el = document.getElementById(containerId);
     if (!csv || !csv.trim()) { el.innerHTML = '<span style="color:var(--epf-muted);font-size:0.82rem;">—</span>'; return; }
-    el.innerHTML = csv.split(',').map(s => s.trim()).filter(s=>s).map(v => `<span class="tag">${v}</span>`).join('');
+    el.innerHTML = csv.split(',').map(s => s.trim()).filter(s=>s).map(v => `<span class="tag">${escapeHtml(v)}</span>`).join('');
   };
 
   renderTags(data['Electric Accnt'], 'cardElectricAccnt');
@@ -450,22 +430,17 @@ function renderProfileCard(data) {
   renderTags(data['Water Accnt'], 'cardWaterAccnt');
   renderTags(data['Address02'], 'cardAddr02');
 
+  /* ✅ 修复：附件改为直接链接（新窗口打开），与 Take Leave 一致 */
   const renderDocLinks = (csv, containerId) => {
     const el = document.getElementById(containerId);
     if (!csv || !csv.trim()) { el.innerHTML = '<span style="color:var(--epf-muted);font-size:0.82rem;">—</span>'; return; }
     el.innerHTML = csv.split(',').map(s => s.trim()).filter(s=>s).map((url, i) =>
-      `<a href="#" class="doc-link" onclick="openViewer('${url}','${inferMime(url)}','Doc ${i+1}');return false;"><i class="fas fa-file-alt"></i> Doc ${i+1}</a>`
+      `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" class="doc-link" title="${escapeHtml(url)}"><i class="fas fa-paperclip"></i> 附件 ${i+1}</a>`
     ).join(' &nbsp;|&nbsp; ');
   };
 
   renderDocLinks(data.corp, 'cardCorp');
   renderDocLinks(data.sijil, 'cardSijil');
-}
-
-function inferMime(url) {
-  if (!url) return 'application/octet-stream';
-  if (url.includes('ibb.co') || url.match(/\.(jpeg|jpg|gif|png|webp|bmp)$/i)) return 'image/jpeg';
-  return 'application/octet-stream';
 }
 
 /* ============================================================
@@ -478,6 +453,7 @@ function openAddModal() {
   document.getElementById('previewLogo').innerHTML = '';
   document.getElementById('urlLogo').value = '';
   document.getElementById('mimeLogo').value = '';
+  document.getElementById('fileLogo').value = '';
 
   ['listCorp','listSijil'].forEach(id => { document.getElementById(id).innerHTML = ''; });
   ['listElectric','listAddr01','listWater','listAddr02'].forEach(id => { document.getElementById(id).innerHTML = ''; });
@@ -516,8 +492,9 @@ function populateFormModal(data) {
 
   document.getElementById('previewLogo').innerHTML = '';
   document.getElementById('urlLogo').value = data.logo || '';
-  document.getElementById('mimeLogo').value = data.logo_mime || inferMime(data.logo);
-  if (data.logo) renderPreview(document.getElementById('previewLogo'), data.logo, inferMime(data.logo), 'Logo');
+  document.getElementById('mimeLogo').value = data.logo_mime || '';
+  document.getElementById('fileLogo').value = '';
+  if (data.logo) renderPreview(document.getElementById('previewLogo'), data.logo, 'Logo');
 
   ['listElectric','listAddr01','listWater','listAddr02'].forEach(id => { document.getElementById(id).innerHTML = ''; });
   populateDynamicText('listElectric', data['Electric Accnt']);
@@ -569,9 +546,10 @@ function addDynamicField(containerId, type) {
 }
 
 function removeDynItem(btn, urlId) {
-  document.getElementById(urlId).value = '';
-  const mimeId = urlId.replace('url-','mime-');
-  const m = document.getElementById(mimeId); if(m) m.value = '';
+  const el = document.getElementById(urlId);
+  if (el) el.value = '';
+  const m = document.getElementById(urlId.replace('url-','mime-'));
+  if (m) m.value = '';
   btn.closest('.dynamic-item').remove();
 }
 
@@ -580,37 +558,39 @@ function populateDynamicText(cid, csv) {
   if (!csv || !csv.trim()) { addTextInput(cid); return; }
   csv.split(',').map(s=>s.trim()).filter(s=>s).forEach(v => {
     const d = document.createElement('div'); d.className='dynamic-item';
-    d.innerHTML = `<input type="text" class="form-input dyn-input" value="${v}"><button type="button" class="btn-icon btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>`;
+    d.innerHTML = `<input type="text" class="form-input dyn-input" value="${escapeHtml(v)}"><button type="button" class="btn-icon btn-remove" onclick="this.parentElement.remove()"><i class="fas fa-trash"></i></button>`;
     c.appendChild(d);
   });
 }
 
+/* ✅ 已加载附件：改为链接展示 + 删除按钮 */
 function populateDynamicFiles(cid, csv, type) {
   const c = document.getElementById(cid);
   if (!csv || !csv.trim()) { addDynamicField(cid, type); return; }
-  csv.split(',').map(s=>s.trim()).filter(s=>s).forEach(url => {
+  csv.split(',').map(s=>s.trim()).filter(s=>s).forEach((url, idx) => {
     const uid = Date.now()+Math.random().toString(36).substr(2,5);
-    const mime = inferMime(url);
     const d = document.createElement('div'); d.className='dynamic-item';
     d.style.flexDirection='column'; d.style.alignItems='stretch';
     d.innerHTML = `
       <div style="display:flex;gap:0.5rem;align-items:center;">
-        <div class="upload-area" style="padding:0.4rem;flex:1;border-style:solid;border-color:var(--epf-blue-light);">
-          <div style="font-size:0.78rem;color:var(--epf-blue);"><i class="fas fa-check"></i> Loaded</div>
+        <div class="loaded-link-row">
+          <div class="preview-link">
+            <a href="${escapeHtml(url)}" target="_blank" rel="noopener" title="${escapeHtml(url)}">
+              <i class="fas fa-paperclip"></i> 附件 ${idx + 1}
+            </a>
+          </div>
         </div>
         <button type="button" class="btn-icon btn-remove" onclick="removeDynItem(this,'url-${uid}')"><i class="fas fa-trash"></i></button>
       </div>
-      <div class="preview-container" id="preview-${uid}"></div>
-      <input type="hidden" id="url-${uid}" class="dyn-url-input" value="${url}" data-type="${type}">
-      <input type="hidden" id="mime-${uid}" class="dyn-mime-input" value="${mime}" data-type="${type}">
+      <input type="hidden" id="url-${uid}" class="dyn-url-input" value="${escapeHtml(url)}" data-type="${type}">
+      <input type="hidden" id="mime-${uid}" class="dyn-mime-input" value="" data-type="${type}">
     `;
     c.appendChild(d);
-    renderPreview(document.getElementById(`preview-${uid}`), url, mime, 'File');
   });
 }
 
 /* ============================================================
-   FILE UPLOAD (Pure ImgBB Only)
+   ✅ FILE UPLOAD — JSON POST（与 Take Leave 一致，彻底避开 FormData 解析问题）
    ============================================================ */
 async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
   const file = event.target.files[0];
@@ -627,25 +607,32 @@ async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
 
   try {
     const b64 = await toBase64(file);
-    const fd = new FormData();
-    fd.append('action', 'uploadFile');
-    fd.append('fileName', file.name);
-    fd.append('mimeType', file.type);
-    fd.append('fileData', b64.split(',')[1]);
+    const payload = {
+      action: 'uploadFile',
+      fileName: file.name,
+      mimeType: file.type,
+      fileData: b64.split(',')[1]   // 去掉 data:image/...;base64, 前缀
+    };
 
-    const res = await fetch(API_URL, { method: 'POST', body: fd });
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      /* ✅ 关键：Content-Type 默认 application/json（GAS 会放进 postData.contents） */
+      body: JSON.stringify(payload)
+    });
     const json = await res.json();
 
-    if (json.status === 'success') {
+    if (json.status === 'success' && json.url) {
       document.getElementById(urlId).value = json.url;
-      if(mimeId) document.getElementById(mimeId).value = file.type;
-      renderPreview(pc, json.url, file.type, file.name);
+      if (mimeId) document.getElementById(mimeId).value = file.type;
+      /* ✅ 上传成功后直接显示链接（可点击新窗口查看） */
+      renderPreview(pc, json.url, file.name);
     } else {
-      throw new Error(json.message);
+      throw new Error(json.message || 'Unknown error');
     }
   } catch(err) {
     alert('Upload Failed: ' + err.message);
-    pc.innerHTML = `<div style="color:red;font-size:0.78rem;">Error</div>`;
+    pc.innerHTML = `<div style="color:red;font-size:0.78rem;"><i class="fas fa-exclamation-triangle"></i> Upload failed</div>`;
+    event.target.value = '';
   }
 }
 
@@ -656,20 +643,19 @@ function toBase64(file) {
   });
 }
 
-function renderPreview(container, url, mime, name) {
+/* ✅ 上传成功 / 已加载后：渲染为链接（不再用图片预览） */
+function renderPreview(container, url, name) {
   container.innerHTML = '';
-  const d = document.createElement('div'); d.className='preview-item';
-  d.dataset.mime = mime; d.dataset.url = url; d.dataset.name = name;
-  d.onclick = function(){ openViewer(this.dataset.url, this.dataset.mime, this.dataset.name); };
-
-  const isImg = mime && mime.startsWith('image/');
-  d.innerHTML = (isImg ? `<img src="${url}">` : `<div class="file-icon"><i class="fas fa-file-alt"></i></div>`) +
-    `<div class="preview-overlay"><i class="fas fa-eye"></i></div>`;
+  const d = document.createElement('div');
+  d.className = 'preview-link';
+  d.innerHTML = `<a href="${escapeHtml(url)}" target="_blank" rel="noopener" title="${escapeHtml(url)}">
+    <i class="fas fa-paperclip"></i> ${escapeHtml(name || '附件')}
+  </a>`;
   container.appendChild(d);
 }
 
 /* ============================================================
-   SAVE
+   ✅ SAVE — JSON POST
    ============================================================ */
 async function handleSave() {
   const form = document.getElementById('companyForm');
@@ -680,28 +666,45 @@ async function handleSave() {
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Saving...';
 
   try {
-    const fd = new FormData();
-    fd.append('action','saveCompanyData');
-    ['situation','logo','kedai name','code','address','Remark'].forEach(k => {
-      const el = form.querySelector(`[name="${k}"]`);
-      if(el) fd.append(k, el.value);
-    });
-    fd.append('Electric Accnt', getDynVals('listElectric'));
-    fd.append('Address01', getDynVals('listAddr01'));
-    fd.append('Water Accnt', getDynVals('listWater'));
-    fd.append('Address02', getDynVals('listAddr02'));
-    fd.append('corp', getDynUrls('corp'));
-    fd.append('sijil', getDynUrls('sijil'));
+    const getVal = (name) => {
+      const el = form.querySelector(`[name="${name}"]`);
+      return el ? el.value : '';
+    };
 
-    const res = await fetch(API_URL, { method:'POST', body: fd });
+    const payload = {
+      action: 'saveCompanyData',
+      'situation':   getVal('situation'),
+      'logo':        getVal('logo'),
+      'kedai name':  getVal('kedai name'),
+      'code':        getVal('code'),
+      'address':     getVal('address'),
+      'Remark':      getVal('Remark'),
+      'Electric Accnt': getDynVals('listElectric'),
+      'Address01':      getDynVals('listAddr01'),
+      'Water Accnt':    getDynVals('listWater'),
+      'Address02':      getDynVals('listAddr02'),
+      'corp':           getDynUrls('corp'),
+      'sijil':          getDynUrls('sijil')
+    };
+
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      body: JSON.stringify(payload)
+    });
     const json = await res.json();
+
     if (json.status === 'success') {
       closeFormModal();
       await loadData();
       alert(isEditMode ? 'Updated!' : 'Saved!');
-    } else throw new Error(json.message);
-  } catch(e) { alert('Save Failed: '+e.message); }
-  finally { btn.disabled=false; btn.innerHTML=orig; }
+    } else {
+      throw new Error(json.message || 'Unknown error');
+    }
+  } catch(e) {
+    alert('Save Failed: ' + e.message);
+  } finally {
+    btn.disabled = false; btn.innerHTML = orig;
+  }
 }
 
 function getDynVals(cid) {
@@ -712,21 +715,10 @@ function getDynUrls(type) {
 }
 
 /* ============================================================
-   VIEWER
+   ESC 关闭弹窗
    ============================================================ */
-function openViewer(url, mime, name) {
-  currentViewUrl = url;
-  document.getElementById('viewerTitle').textContent = name || 'File Viewer';
-  const body = document.getElementById('viewerBody'); body.innerHTML = '';
-  body.innerHTML = `<img src="${url}" class="viewer-img">`;
-  document.getElementById('viewerModal').classList.add('open');
-}
-function closeViewer() { document.getElementById('viewerModal').classList.remove('open'); document.getElementById('viewerBody').innerHTML=''; }
-function copyLink() { if(currentViewUrl){navigator.clipboard.writeText(currentViewUrl).then(()=>alert('Copied!'));} }
-document.getElementById('downloadBtn').addEventListener('click',()=>{if(currentViewUrl){const a=document.createElement('a');a.href=currentViewUrl;a.download='';document.body.appendChild(a);a.click();document.body.removeChild(a);}});
-document.getElementById('viewerModal').addEventListener('click',e=>{if(e.target.id==='viewerModal')closeViewer();});
-document.getElementById('formModal').addEventListener('click',e=>{if(e.target.id==='formModal')closeFormModal();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeFormModal();closeViewer();}});
+document.getElementById('formModal').addEventListener('click', e => { if (e.target.id === 'formModal') closeFormModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFormModal(); });
 </script>
 </body>
 </html>
