@@ -200,7 +200,7 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
       <p>暂无公司资料</p>
       <button class="btn-primary" onclick="openAddModal()"><i class="fas fa-plus"></i> 添加第一笔资料</button>
     </div>
-    
+
     <div class="profile-card" id="profileCard" style="display:none;">
       <div class="card-header">
         <div class="card-logo" id="cardLogo"><i class="fas fa-building"></i></div>
@@ -272,7 +272,6 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
             <div class="form-group">
               <label class="form-label">Company Logo</label>
               <div class="upload-area" id="dropZoneLogo">
-                <!-- ✅ 限制仅接受图片格式 -->
                 <input type="file" id="fileLogo" accept="image/*">
                 <div style="font-size:1.5rem;color:var(--epf-muted);margin-bottom:0.3rem;"><i class="fas fa-image"></i></div>
                 <div style="font-size:0.8rem;color:var(--epf-muted);">Click to upload Image (Max 5MB)</div>
@@ -363,7 +362,7 @@ let isEditMode = false;
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   loadData();
-  
+
   document.getElementById('addNewBtn').addEventListener('click', openAddModal);
   document.getElementById('editBtn').addEventListener('click', openEditModal);
   document.getElementById('saveBtn').addEventListener('click', handleSave);
@@ -415,17 +414,17 @@ function showEmptyState() {
 function renderProfileCard(data) {
   document.getElementById('emptyState').style.display = 'none';
   document.getElementById('profileCard').style.display = 'block';
-  
+
   const logoEl = document.getElementById('cardLogo');
   if (data.logo) {
     logoEl.innerHTML = `<img src="${data.logo}" alt="Logo">`;
   } else {
     logoEl.innerHTML = '<i class="fas fa-building"></i>';
   }
-  
+
   document.getElementById('cardName').textContent = data['kedai name'] || '—';
   document.getElementById('cardCode').textContent = 'CODE: ' + (data.code || '—');
-  
+
   const statusEl = document.getElementById('cardStatus');
   const sit = (data.situation || '').toLowerCase();
   if (sit.includes('active')) {
@@ -436,36 +435,35 @@ function renderProfileCard(data) {
     statusEl.textContent = data.situation || '—'; statusEl.className = 'status-badge';
     statusEl.style.background = 'var(--epf-blue-soft)'; statusEl.style.color = 'var(--epf-blue)';
   }
-  
+
   document.getElementById('cardAddress').textContent = data.address || '—';
   document.getElementById('cardRemark').textContent = data.Remark || '—';
-  
+
   const renderTags = (csv, containerId) => {
     const el = document.getElementById(containerId);
     if (!csv || !csv.trim()) { el.innerHTML = '<span style="color:var(--epf-muted);font-size:0.82rem;">—</span>'; return; }
     el.innerHTML = csv.split(',').map(s => s.trim()).filter(s=>s).map(v => `<span class="tag">${v}</span>`).join('');
   };
-  
+
   renderTags(data['Electric Accnt'], 'cardElectricAccnt');
   renderTags(data['Address01'], 'cardAddr01');
   renderTags(data['Water Accnt'], 'cardWaterAccnt');
   renderTags(data['Address02'], 'cardAddr02');
-  
+
   const renderDocLinks = (csv, containerId) => {
     const el = document.getElementById(containerId);
     if (!csv || !csv.trim()) { el.innerHTML = '<span style="color:var(--epf-muted);font-size:0.82rem;">—</span>'; return; }
-    el.innerHTML = csv.split(',').map(s => s.trim()).filter(s=>s).map((url, i) => 
+    el.innerHTML = csv.split(',').map(s => s.trim()).filter(s=>s).map((url, i) =>
       `<a href="#" class="doc-link" onclick="openViewer('${url}','${inferMime(url)}','Doc ${i+1}');return false;"><i class="fas fa-file-alt"></i> Doc ${i+1}</a>`
     ).join(' &nbsp;|&nbsp; ');
   };
-  
+
   renderDocLinks(data.corp, 'cardCorp');
   renderDocLinks(data.sijil, 'cardSijil');
 }
 
 function inferMime(url) {
   if (!url) return 'application/octet-stream';
-  // ImgBB 链接通常是图片
   if (url.includes('ibb.co') || url.match(/\.(jpeg|jpg|gif|png|webp|bmp)$/i)) return 'image/jpeg';
   return 'application/octet-stream';
 }
@@ -480,17 +478,17 @@ function openAddModal() {
   document.getElementById('previewLogo').innerHTML = '';
   document.getElementById('urlLogo').value = '';
   document.getElementById('mimeLogo').value = '';
-  
+
   ['listCorp','listSijil'].forEach(id => { document.getElementById(id).innerHTML = ''; });
   ['listElectric','listAddr01','listWater','listAddr02'].forEach(id => { document.getElementById(id).innerHTML = ''; });
-  
+
   addDynamicField('listCorp', 'corp');
   addDynamicField('listSijil', 'sijil');
   addTextInput('listElectric');
   addTextInput('listAddr01');
   addTextInput('listWater');
   addTextInput('listAddr02');
-  
+
   document.getElementById('formModal').classList.add('open');
 }
 
@@ -515,18 +513,18 @@ function populateFormModal(data) {
     const el = document.querySelector(`#companyForm [name="${key}"]`);
     if (el && data[key]) el.value = data[key];
   });
-  
+
   document.getElementById('previewLogo').innerHTML = '';
   document.getElementById('urlLogo').value = data.logo || '';
   document.getElementById('mimeLogo').value = data.logo_mime || inferMime(data.logo);
   if (data.logo) renderPreview(document.getElementById('previewLogo'), data.logo, inferMime(data.logo), 'Logo');
-  
+
   ['listElectric','listAddr01','listWater','listAddr02'].forEach(id => { document.getElementById(id).innerHTML = ''; });
   populateDynamicText('listElectric', data['Electric Accnt']);
   populateDynamicText('listAddr01', data['Address01']);
   populateDynamicText('listWater', data['Water Accnt']);
   populateDynamicText('listAddr02', data['Address02']);
-  
+
   ['listCorp','listSijil'].forEach(id => { document.getElementById(id).innerHTML = ''; });
   populateDynamicFiles('listCorp', data.corp, 'corp');
   populateDynamicFiles('listSijil', data.sijil, 'sijil');
@@ -550,11 +548,10 @@ function addDynamicField(containerId, type) {
   div.style.flexDirection = 'column';
   div.style.alignItems = 'stretch';
   const uniqueId = Date.now() + Math.random().toString(36).substr(2, 5);
-  
+
   div.innerHTML = `
     <div style="display:flex;gap:0.5rem;align-items:center;">
       <div class="upload-area" style="padding:0.4rem;flex:1;">
-        <!-- ✅ 限制仅接受图片格式 -->
         <input type="file" class="dyn-file-input" accept="image/*" data-preview="preview-${uniqueId}" data-url="url-${uniqueId}" data-mime="mime-${uniqueId}" data-type="${type}">
         <div style="font-size:0.78rem;color:var(--epf-muted);"><i class="fas fa-cloud-upload-alt"></i> Upload Image (Max 5MB)</div>
       </div>
@@ -565,7 +562,7 @@ function addDynamicField(containerId, type) {
     <input type="hidden" id="mime-${uniqueId}" class="dyn-mime-input" data-type="${type}">
   `;
   container.appendChild(div);
-  
+
   div.querySelector('.dyn-file-input').addEventListener('change', function(e) {
     handleFileSelect(e, type, this.dataset.preview, this.dataset.url, this.dataset.mime);
   });
@@ -619,7 +616,6 @@ async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
   const file = event.target.files[0];
   if (!file) return;
 
-  // 【关键】限制文件大小，防止 GAS Payload 超限
   if (file.size > 5 * 1024 * 1024) {
     alert('文件过大！请上传小于 5MB 的图片。');
     event.target.value = '';
@@ -635,16 +631,14 @@ async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
     fd.append('action', 'uploadFile');
     fd.append('fileName', file.name);
     fd.append('mimeType', file.type);
-    // 【关键】去掉 data:image/xxx;base64, 前缀，只传纯 Base64
-    fd.append('fileData', b64.split(',')[1]); 
-    
+    fd.append('fileData', b64.split(',')[1]);
+
     const res = await fetch(API_URL, { method: 'POST', body: fd });
     const json = await res.json();
-    
+
     if (json.status === 'success') {
       document.getElementById(urlId).value = json.url;
       if(mimeId) document.getElementById(mimeId).value = file.type;
-      // 使用实际返回的 MIME 类型进行预览渲染
       renderPreview(pc, json.url, file.type, file.name);
     } else {
       throw new Error(json.message);
@@ -667,8 +661,7 @@ function renderPreview(container, url, mime, name) {
   const d = document.createElement('div'); d.className='preview-item';
   d.dataset.mime = mime; d.dataset.url = url; d.dataset.name = name;
   d.onclick = function(){ openViewer(this.dataset.url, this.dataset.mime, this.dataset.name); };
-  
-  // 智能判断预览图标
+
   const isImg = mime && mime.startsWith('image/');
   d.innerHTML = (isImg ? `<img src="${url}">` : `<div class="file-icon"><i class="fas fa-file-alt"></i></div>`) +
     `<div class="preview-overlay"><i class="fas fa-eye"></i></div>`;
@@ -681,11 +674,11 @@ function renderPreview(container, url, mime, name) {
 async function handleSave() {
   const form = document.getElementById('companyForm');
   if (!form.checkValidity()) { form.reportValidity(); return; }
-  
+
   const btn = document.getElementById('saveBtn');
   const orig = btn.innerHTML;
   btn.disabled = true; btn.innerHTML = '<span class="spinner"></span> Saving...';
-  
+
   try {
     const fd = new FormData();
     fd.append('action','saveCompanyData');
@@ -699,7 +692,7 @@ async function handleSave() {
     fd.append('Address02', getDynVals('listAddr02'));
     fd.append('corp', getDynUrls('corp'));
     fd.append('sijil', getDynUrls('sijil'));
-    
+
     const res = await fetch(API_URL, { method:'POST', body: fd });
     const json = await res.json();
     if (json.status === 'success') {
@@ -725,10 +718,7 @@ function openViewer(url, mime, name) {
   currentViewUrl = url;
   document.getElementById('viewerTitle').textContent = name || 'File Viewer';
   const body = document.getElementById('viewerBody'); body.innerHTML = '';
-  
-  // 由于现在只有 ImgBB 图片链接，直接使用 img 标签展示
   body.innerHTML = `<img src="${url}" class="viewer-img">`;
-  
   document.getElementById('viewerModal').classList.add('open');
 }
 function closeViewer() { document.getElementById('viewerModal').classList.remove('open'); document.getElementById('viewerBody').innerHTML=''; }
