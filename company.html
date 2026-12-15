@@ -35,7 +35,30 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 .dropdown-menu a { display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; color: var(--epf-text); text-decoration: none; font-size: 0.78rem; font-weight: 500; transition: background 0.12s; white-space: nowrap; }
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
-.nav-actions { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+/* ✅ 新增：MENU 跳转按钮样式（与 24lindungan.html 一致） */
+.nav-chat {
+  margin-left: auto; align-self: center;
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  padding: 0.5rem 1rem; border: none; border-radius: 20px;
+  background: linear-gradient(135deg, #2f7fe0 0%, #1a4f8a 100%);
+  color: #fff; font-family: inherit; font-size: 0.73rem;
+  font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  cursor: pointer; white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(47,127,224,0.4);
+  transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+  text-decoration: none;
+}
+.nav-chat:hover { filter: brightness(1.12); transform: translateY(-1px); }
+.nav-chat .pulse {
+  width: 7px; height: 7px; border-radius: 50%; background: #6ef0a8;
+  box-shadow: 0 0 0 0 rgba(110,240,168,0.75); animation: pulse 2s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(110,240,168,0.7); }
+  70% { box-shadow: 0 0 0 7px rgba(110,240,168,0); }
+  100% { box-shadow: 0 0 0 0 rgba(110,240,168,0); }
+}
 
 .main-container { max-width: 1000px; margin: 2rem auto; padding: 0 1.5rem; }
 .page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.2rem; }
@@ -171,7 +194,12 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 
 @media (max-width: 768px) {
   .navbar { padding: 0 0.5rem; }
+  .navbar .nav-brand { padding-right: 0.6rem; margin-right: 0.25rem; }
+  .navbar .nav-brand .brand-text { display: none; }
   .nav-item span { display: none; }
+  .nav-item { padding: 0 0.6rem; font-size: 0.68rem; }
+  /* ✅ MENU 按钮手机端缩小（与 24lindungan.html 一致） */
+  .nav-chat { padding: 0.45rem 0.75rem; font-size: 0.66rem; }
   .main-container { padding: 0 1rem; }
   .card-header { flex-wrap: wrap; }
   .card-actions { margin-left: 0; width: 100%; justify-content: flex-end; margin-top: 0.5rem; }
@@ -221,7 +249,11 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
     </div>
     <a class="nav-item active" href="company.html">COMPANY DETAIL</a>
   </div>
-  <div class="nav-actions"></div>
+
+  <!-- ✅ 新增：MENU 跳转按钮（与 24lindungan.html 一致） -->
+  <a class="nav-chat" href="https://yzcorpsdk2-ctrl.github.io/menu/menu.html" target="_blank" title="前往 MENU">
+    <span class="pulse"></span> 🍽️ MENU
+  </a>
 </nav>
 
 <div class="main-container">
