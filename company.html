@@ -19,7 +19,7 @@
 }
 body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); color: var(--epf-text); min-height: 100vh; overflow-x: hidden; }
 
-/* Navbar & Dropdowns (保持不变) */
+/* Navbar & Dropdowns */
 .navbar { position: sticky; top: 0; z-index: 200; display: flex; align-items: stretch; flex-wrap: wrap; background: linear-gradient(90deg, var(--nav-bg-1) 0%, var(--nav-bg-2) 100%); padding: 0 1rem; min-height: var(--nav-h); box-shadow: 0 2px 12px rgba(0,0,0,0.25); border-bottom: 1px solid rgba(77,159,255,0.18); }
 .navbar .nav-brand { display: flex; align-items: center; gap: 0.55rem; color: #fff; font-weight: 800; font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; padding-right: 1.1rem; margin-right: 0.5rem; border-right: 1px solid rgba(255,255,255,0.12); white-space: nowrap; }
 .navbar .nav-brand .logo { width: 28px; height: 28px; border-radius: 7px; background: linear-gradient(135deg, #4d9fff, #1a4f8a); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.85rem; font-weight: 800; }
@@ -272,9 +272,10 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
             <div class="form-group">
               <label class="form-label">Company Logo</label>
               <div class="upload-area" id="dropZoneLogo">
-                <input type="file" id="fileLogo" accept="image/*,.pdf,.doc,.docx">
-                <div style="font-size:1.5rem;color:var(--epf-muted);margin-bottom:0.3rem;"><i class="fas fa-image"></i></div>
-                <div style="font-size:0.8rem;color:var(--epf-muted);">Click to upload Logo (Max 5MB)</div>
+                <!-- ✅ 移除 accept 限制，允许选择任意文件 -->
+                <input type="file" id="fileLogo">
+                <div style="font-size:1.5rem;color:var(--epf-muted);margin-bottom:0.3rem;"><i class="fas fa-cloud-upload-alt"></i></div>
+                <div style="font-size:0.8rem;color:var(--epf-muted);">Click to upload (Max 5MB)</div>
               </div>
               <div class="preview-container" id="previewLogo"></div>
               <input type="hidden" name="logo" id="urlLogo">
@@ -464,7 +465,9 @@ function renderProfileCard(data) {
 
 function inferMime(url) {
   if (!url) return 'application/octet-stream';
-  if (url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || url.includes('imgbb.com')) return 'image/jpeg';
+  // ImgBB 链接通常是图片
+  if (url.includes('ibb.co') || url.match(/\.(jpeg|jpg|gif|png|webp|bmp)$/i)) return 'image/jpeg';
+  // Drive 预览链接通常是文档或 PDF
   if (url.includes('drive.google.com') || url.endsWith('.pdf')) return 'application/pdf';
   return 'application/octet-stream';
 }
@@ -553,6 +556,7 @@ function addDynamicField(containerId, type) {
   div.innerHTML = `
     <div style="display:flex;gap:0.5rem;align-items:center;">
       <div class="upload-area" style="padding:0.4rem;flex:1;">
+        <!-- ✅ 移除 accept 限制 -->
         <input type="file" class="dyn-file-input" data-preview="preview-${uniqueId}" data-url="url-${uniqueId}" data-mime="mime-${uniqueId}" data-type="${type}">
         <div style="font-size:0.78rem;color:var(--epf-muted);"><i class="fas fa-cloud-upload-alt"></i> Upload (Max 5MB)</div>
       </div>
@@ -611,13 +615,13 @@ function populateDynamicFiles(cid, csv, type) {
 }
 
 /* ============================================================
-   FILE UPLOAD (Fixed: Size Limit + Clean Base64)
+   FILE UPLOAD (All to ImgBB with Drive Fallback)
    ============================================================ */
 async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
   const file = event.target.files[0];
   if (!file) return;
 
-  // 【关键修复】限制文件大小，防止 GAS 超时
+  // 【关键】限制文件大小，防止 GAS Payload 超限
   if (file.size > 5 * 1024 * 1024) {
     alert('文件过大！请上传小于 5MB 的文件。');
     event.target.value = '';
@@ -633,7 +637,7 @@ async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
     fd.append('action', 'uploadFile');
     fd.append('fileName', file.name);
     fd.append('mimeType', file.type);
-    // 【关键修复】去掉 data:image/xxx;base64, 前缀
+    // 【关键】去掉 data:image/xxx;base64, 前缀，只传纯 Base64
     fd.append('fileData', b64.split(',')[1]); 
     
     const res = await fetch(API_URL, { method: 'POST', body: fd });
@@ -642,6 +646,7 @@ async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
     if (json.status === 'success') {
       document.getElementById(urlId).value = json.url;
       if(mimeId) document.getElementById(mimeId).value = file.type;
+      // 使用实际返回的 MIME 类型进行预览渲染
       renderPreview(pc, json.url, file.type, file.name);
     } else {
       throw new Error(json.message);
@@ -664,7 +669,10 @@ function renderPreview(container, url, mime, name) {
   const d = document.createElement('div'); d.className='preview-item';
   d.dataset.mime = mime; d.dataset.url = url; d.dataset.name = name;
   d.onclick = function(){ openViewer(this.dataset.url, this.dataset.mime, this.dataset.name); };
-  d.innerHTML = (mime && mime.startsWith('image/') ? `<img src="${url}">` : `<div class="file-icon"><i class="fas fa-file-alt"></i></div>`) +
+  
+  // 智能判断预览图标
+  const isImg = mime && mime.startsWith('image/');
+  d.innerHTML = (isImg ? `<img src="${url}">` : `<div class="file-icon"><i class="fas fa-file-alt"></i></div>`) +
     `<div class="preview-overlay"><i class="fas fa-eye"></i></div>`;
   container.appendChild(d);
 }
@@ -721,7 +729,7 @@ function openViewer(url, mime, name) {
   const body = document.getElementById('viewerBody'); body.innerHTML = '';
   
   let displayUrl = url;
-  // 如果已经是 preview 链接则不转换，否则尝试转换
+  // 如果已经是 preview 链接则不转换，否则尝试转换 Drive 链接
   if (url.includes('drive.google.com/file/d/') && !url.includes('/preview')) {
     const fid = url.match(/\/d\/([^/]+)/);
     if(fid) displayUrl = `https://drive.google.com/file/d/${fid[1]}/preview`;
