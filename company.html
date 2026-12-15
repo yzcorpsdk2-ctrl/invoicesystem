@@ -272,10 +272,10 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
             <div class="form-group">
               <label class="form-label">Company Logo</label>
               <div class="upload-area" id="dropZoneLogo">
-                <!-- ✅ 移除 accept 限制，允许选择任意文件 -->
-                <input type="file" id="fileLogo">
-                <div style="font-size:1.5rem;color:var(--epf-muted);margin-bottom:0.3rem;"><i class="fas fa-cloud-upload-alt"></i></div>
-                <div style="font-size:0.8rem;color:var(--epf-muted);">Click to upload (Max 5MB)</div>
+                <!-- ✅ 限制仅接受图片格式 -->
+                <input type="file" id="fileLogo" accept="image/*">
+                <div style="font-size:1.5rem;color:var(--epf-muted);margin-bottom:0.3rem;"><i class="fas fa-image"></i></div>
+                <div style="font-size:0.8rem;color:var(--epf-muted);">Click to upload Image (Max 5MB)</div>
               </div>
               <div class="preview-container" id="previewLogo"></div>
               <input type="hidden" name="logo" id="urlLogo">
@@ -353,7 +353,7 @@ body { font-family: 'Segoe UI', Roboto, sans-serif; background: var(--epf-bg); c
 /* ============================================================
    CONFIG
    ============================================================ */
-const API_URL = 'https://script.google.com/macros/s/AKfycbxNu22p7kvt9eCWgiYxyXQw23sannbJtUsvgP6he2wsYBSx0zcl75iFFxIOY41z0aEkdg/exec'; // ⚠️ 替换为你的 Web App URL
+const API_URL = 'https://script.google.com/macros/s/YOUR_DEPLOYED_SCRIPT_ID/exec'; // ⚠️ 替换为你的 Web App URL
 let currentViewUrl = '';
 let isEditMode = false;
 
@@ -467,8 +467,6 @@ function inferMime(url) {
   if (!url) return 'application/octet-stream';
   // ImgBB 链接通常是图片
   if (url.includes('ibb.co') || url.match(/\.(jpeg|jpg|gif|png|webp|bmp)$/i)) return 'image/jpeg';
-  // Drive 预览链接通常是文档或 PDF
-  if (url.includes('drive.google.com') || url.endsWith('.pdf')) return 'application/pdf';
   return 'application/octet-stream';
 }
 
@@ -556,9 +554,9 @@ function addDynamicField(containerId, type) {
   div.innerHTML = `
     <div style="display:flex;gap:0.5rem;align-items:center;">
       <div class="upload-area" style="padding:0.4rem;flex:1;">
-        <!-- ✅ 移除 accept 限制 -->
-        <input type="file" class="dyn-file-input" data-preview="preview-${uniqueId}" data-url="url-${uniqueId}" data-mime="mime-${uniqueId}" data-type="${type}">
-        <div style="font-size:0.78rem;color:var(--epf-muted);"><i class="fas fa-cloud-upload-alt"></i> Upload (Max 5MB)</div>
+        <!-- ✅ 限制仅接受图片格式 -->
+        <input type="file" class="dyn-file-input" accept="image/*" data-preview="preview-${uniqueId}" data-url="url-${uniqueId}" data-mime="mime-${uniqueId}" data-type="${type}">
+        <div style="font-size:0.78rem;color:var(--epf-muted);"><i class="fas fa-cloud-upload-alt"></i> Upload Image (Max 5MB)</div>
       </div>
       <button type="button" class="btn-icon btn-remove" onclick="removeDynItem(this,'url-${uniqueId}')"><i class="fas fa-trash"></i></button>
     </div>
@@ -615,7 +613,7 @@ function populateDynamicFiles(cid, csv, type) {
 }
 
 /* ============================================================
-   FILE UPLOAD (All to ImgBB with Drive Fallback)
+   FILE UPLOAD (Pure ImgBB Only)
    ============================================================ */
 async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
   const file = event.target.files[0];
@@ -623,7 +621,7 @@ async function handleFileSelect(event, groupType, previewId, urlId, mimeId) {
 
   // 【关键】限制文件大小，防止 GAS Payload 超限
   if (file.size > 5 * 1024 * 1024) {
-    alert('文件过大！请上传小于 5MB 的文件。');
+    alert('文件过大！请上传小于 5MB 的图片。');
     event.target.value = '';
     return;
   }
@@ -728,16 +726,8 @@ function openViewer(url, mime, name) {
   document.getElementById('viewerTitle').textContent = name || 'File Viewer';
   const body = document.getElementById('viewerBody'); body.innerHTML = '';
   
-  let displayUrl = url;
-  // 如果已经是 preview 链接则不转换，否则尝试转换 Drive 链接
-  if (url.includes('drive.google.com/file/d/') && !url.includes('/preview')) {
-    const fid = url.match(/\/d\/([^/]+)/);
-    if(fid) displayUrl = `https://drive.google.com/file/d/${fid[1]}/preview`;
-  }
-
-  if (mime && mime.startsWith('image/')) body.innerHTML = `<img src="${displayUrl}" class="viewer-img">`;
-  else if (mime==='application/pdf'||url.includes('drive.google.com')) body.innerHTML = `<iframe src="${displayUrl}" class="viewer-pdf"></iframe>`;
-  else body.innerHTML = `<div class="viewer-placeholder"><i class="fas fa-file-alt"></i><p>Cannot preview directly</p><a href="${url}" target="_blank" class="btn-primary" style="font-size:0.8rem;padding:0.4rem 0.8rem;">Open in New Tab</a></div>`;
+  // 由于现在只有 ImgBB 图片链接，直接使用 img 标签展示
+  body.innerHTML = `<img src="${url}" class="viewer-img">`;
   
   document.getElementById('viewerModal').classList.add('open');
 }
