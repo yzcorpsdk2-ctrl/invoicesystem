@@ -387,6 +387,8 @@ body {
           </div>
           <div class="preview-container" id="previewLogo"></div>
           <input type="hidden" name="logo" id="urlLogo">
+          <!-- 新增：隐藏存储 Logo 的 MIME Type -->
+          <input type="hidden" id="mimeLogo"> 
         </div>
 
         <!-- Corp Docs -->
@@ -496,7 +498,6 @@ body {
 /* ============================================================
    CONFIG & STATE
    ============================================================ */
-// IMPORTANT: Replace with your deployed Google Apps Script Web App URL
 const API_URL = 'https://script.google.com/macros/s/AKfycbxNu22p7kvt9eCWgiYxyXQw23sannbJtUsvgP6he2wsYBSx0zcl75iFFxIOY41z0aEkdg/exec'; 
 
 let currentViewUrl = '';
@@ -511,7 +512,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function initNavbar() {
-  // Dropdown logic
   document.querySelectorAll('[data-dropdown-toggle]').forEach(toggle => {
     toggle.addEventListener('click', e => {
       e.stopPropagation();
@@ -528,7 +528,6 @@ function initNavbar() {
       document.querySelectorAll('.nav-dropdown.open').forEach(dd => dd.classList.remove('open'));
   });
   
-  // Back button
   const backBtn = document.getElementById('backBtn');
   if(backBtn) backBtn.addEventListener('click', () => window.history.back());
 }
@@ -537,18 +536,15 @@ function initNavbar() {
    DYNAMIC FIELDS LOGIC
    ============================================================ */
 function initDynamicFields() {
-  // Initialize with 1 empty field for accounts/addresses
   addTextInput('listElectric');
   addTextInput('listAddr01');
   addTextInput('listWater');
   addTextInput('listAddr02');
   
-  // Initialize 1 upload slot for Corp and Sijil
   addDynamicField('listCorp', 'corp');
   addDynamicField('listSijil', 'sijil');
 
-  // File Input Listeners
-  document.getElementById('fileLogo').addEventListener('change', (e) => handleFileSelect(e, 'logo', 'previewLogo', 'urlLogo'));
+  document.getElementById('fileLogo').addEventListener('change', (e) => handleFileSelect(e, 'logo', 'previewLogo', 'urlLogo', 'mimeLogo'));
 }
 
 function addTextInput(containerId) {
@@ -574,54 +570,56 @@ function addDynamicField(containerId, type) {
   div.innerHTML = `
     <div style="display:flex; gap:0.5rem; align-items:center;">
       <div class="upload-area" style="padding:0.5rem; flex:1;">
-        <input type="file" class="dyn-file-input" data-target-preview="preview-${uniqueId}" data-target-url="url-${uniqueId}" data-group-type="${type}">
+        <input type="file" class="dyn-file-input" data-target-preview="preview-${uniqueId}" data-target-url="url-${uniqueId}" data-target-mime="mime-${uniqueId}" data-group-type="${type}">
         <div style="font-size:0.8rem; color:var(--epf-muted);"><i class="fas fa-cloud-upload-alt"></i> Upload File</div>
       </div>
       <button type="button" class="btn-icon btn-remove" onclick="removeDynamicItem(this, '${type}', 'url-${uniqueId}')"><i class="fas fa-trash"></i></button>
     </div>
     <div class="preview-container" id="preview-${uniqueId}"></div>
     <input type="hidden" id="url-${uniqueId}" class="dyn-url-input" data-group-type="${type}">
+    <input type="hidden" id="mime-${uniqueId}" class="dyn-mime-input" data-group-type="${type}">
   `;
   
   container.appendChild(div);
   
-  // Attach listener to the new file input
   const fileInput = div.querySelector('.dyn-file-input');
   fileInput.addEventListener('change', (e) => {
     const previewId = fileInput.dataset.targetPreview;
     const urlId = fileInput.dataset.targetUrl;
-    handleFileSelect(e, type, previewId, urlId);
+    const mimeId = fileInput.dataset.targetMime;
+    handleFileSelect(e, type, previewId, urlId, mimeId);
   });
 }
 
 function removeDynamicItem(btn, type, urlId) {
-  // Clear the hidden URL value before removing
   document.getElementById(urlId).value = '';
+  // 同时清除对应的 MIME input
+  const mimeId = urlId.replace('url-', 'mime-');
+  const mimeEl = document.getElementById(mimeId);
+  if(mimeEl) mimeEl.value = '';
+  
   btn.closest('.dynamic-item').remove();
 }
 
 /* ============================================================
-   FILE UPLOAD LOGIC (BASE64 -> GAS -> ZeroStorage)
+   FILE UPLOAD LOGIC
    ============================================================ */
-async function handleFileSelect(event, groupType, previewContainerId, hiddenInputId) {
+async function handleFileSelect(event, groupType, previewContainerId, hiddenInputId, mimeInputId) {
   const file = event.target.files[0];
   if (!file) return;
 
   const previewContainer = document.getElementById(previewContainerId);
   const hiddenInput = document.getElementById(hiddenInputId);
+  const mimeInput = mimeInputId ? document.getElementById(mimeInputId) : null;
   
-  // Show loading state
-  previewContainer.innerHTML = `<div style="color:var(--epf-blue); font-size:0.8rem;"><i class="fas fa-spinner fa-spin"></i> Uploading...</div>`;
+  previewContainer.innerHTML = `<div style="color:var(--epf-blue); font-size:0.8rem;"><i class="fas fa-spinner fa-spin"></i> Uploading ${file.name}...</div>`;
 
   try {
-    // 1. Convert to Base64
     const base64 = await toBase64(file);
-    // Remove prefix (data:image/png;base64,)
     const cleanBase64 = base64.split(',')[1];
 
-    // 2. Send to GAS
     const formData = new FormData();
-    formData.append('action', 'uploadToZeroStorage');
+    formData.append('action', 'uploadFile'); 
     formData.append('fileName', file.name);
     formData.append('mimeType', file.type);
     formData.append('fileData', cleanBase64);
@@ -635,9 +633,11 @@ async function handleFileSelect(event, groupType, previewContainerId, hiddenInpu
     
     if (result.status === 'success') {
       const url = result.url;
-      hiddenInput.value = url; // Save URL to hidden input
+      hiddenInput.value = url; 
       
-      // Render Preview
+      // 保存 MIME Type 以便后续预览
+      if (mimeInput) mimeInput.value = file.type;
+      
       renderPreview(previewContainer, url, file.type, file.name);
     } else {
       throw new Error(result.message || 'Upload failed');
@@ -645,7 +645,7 @@ async function handleFileSelect(event, groupType, previewContainerId, hiddenInpu
   } catch (err) {
     console.error(err);
     alert('Upload Failed: ' + err.message);
-    previewContainer.innerHTML = `<div style="color:red; font-size:0.8rem;">Error</div>`;
+    previewContainer.innerHTML = `<div style="color:red; font-size:0.8rem;">Error: ${err.message}</div>`;
   }
 }
 
@@ -662,10 +662,17 @@ function renderPreview(container, url, mimeType, fileName) {
   container.innerHTML = '';
   const div = document.createElement('div');
   div.className = 'preview-item';
-  div.onclick = () => openViewer(url, mimeType, fileName);
+  // 将 mimeType 存在 dataset 中，点击时读取
+  div.dataset.mime = mimeType;
+  div.dataset.url = url;
+  div.dataset.name = fileName;
+  
+  div.onclick = function() { 
+    openViewer(this.dataset.url, this.dataset.mime, this.dataset.name); 
+  };
   
   let content = '';
-  if (mimeType.startsWith('image/')) {
+  if (mimeType && mimeType.startsWith('image/')) {
     content = `<img src="${url}" alt="Preview">`;
   } else {
     content = `<div class="file-icon"><i class="fas fa-file-alt"></i></div>`;
@@ -694,34 +701,39 @@ async function loadData() {
 }
 
 function populateForm(data) {
-  // Simple inputs
   ['situation', 'kedai name', 'code', 'address', 'Remark'].forEach(key => {
     const el = document.querySelector(`[name="${key}"]`);
     if (el && data[key]) el.value = data[key];
   });
 
-  // Logo
+  // Logo 处理
   if (data.logo) {
     document.getElementById('urlLogo').value = data.logo;
-    renderPreview(document.getElementById('previewLogo'), data.logo, 'image/png', 'Logo');
+    // 尝试从 URL 推断 MIME，或者默认为 image
+    let mime = data.logo_mime || 'image/png'; 
+    // 如果是 Drive 链接，尝试推断
+    if (data.logo.includes('drive.google.com')) {
+       // Drive 链接很难直接推断，这里假设用户存的是图片，或者你可以要求后端多存一个 mime 字段
+       // 暂时默认 image，如果预览失败用户可手动点下载
+    }
+    document.getElementById('mimeLogo').value = mime;
+    renderPreview(document.getElementById('previewLogo'), data.logo, mime, 'Logo');
   }
 
-  // Dynamic Text Inputs (Comma separated in Sheet)
   populateDynamicText('listElectric', data['Electric Accnt']);
   populateDynamicText('listAddr01', data['Address01']);
   populateDynamicText('listWater', data['Water Accnt']);
   populateDynamicText('listAddr02', data['Address02']);
 
-  // Dynamic File Inputs (Comma separated URLs in Sheet)
   populateDynamicFiles('listCorp', data.corp, 'corp');
   populateDynamicFiles('listSijil', data.sijil, 'sijil');
 }
 
 function populateDynamicText(containerId, csvData) {
   const container = document.getElementById(containerId);
-  container.innerHTML = ''; // Clear defaults
+  container.innerHTML = ''; 
   if (!csvData) {
-    addTextInput(containerId); // Add one empty if no data
+    addTextInput(containerId);
     return;
   }
   const values = csvData.split(',').map(s => s.trim()).filter(s => s);
@@ -738,19 +750,25 @@ function populateDynamicText(containerId, csvData) {
 
 function populateDynamicFiles(containerId, csvUrls, type) {
   const container = document.getElementById(containerId);
-  container.innerHTML = ''; // Clear defaults
+  container.innerHTML = ''; 
   if (!csvUrls) {
     addDynamicField(containerId, type);
     return;
   }
   const urls = csvUrls.split(',').map(s => s.trim()).filter(s => s);
+  
   urls.forEach(url => {
-    // Create a dummy dynamic item structure
     const uniqueId = Date.now() + Math.random().toString(36).substr(2, 5);
     const div = document.createElement('div');
     div.className = 'dynamic-item';
     div.style.flexDirection = 'column';
     div.style.alignItems = 'stretch';
+    
+    // 智能推断 MIME Type
+    let inferredMime = 'application/octet-stream';
+    if (url.match(/\.(jpeg|jpg|gif|png)$/i) || url.includes('imgbb.com')) inferredMime = 'image/jpeg';
+    else if (url.includes('drive.google.com')) inferredMime = 'application/pdf'; // Drive 存文档大概率是 PDF
+    else if (url.endsWith('.pdf')) inferredMime = 'application/pdf';
     
     div.innerHTML = `
       <div style="display:flex; gap:0.5rem; align-items:center;">
@@ -761,11 +779,11 @@ function populateDynamicFiles(containerId, csvUrls, type) {
       </div>
       <div class="preview-container" id="preview-${uniqueId}"></div>
       <input type="hidden" id="url-${uniqueId}" class="dyn-url-input" value="${url}" data-group-type="${type}">
+      <input type="hidden" id="mime-${uniqueId}" class="dyn-mime-input" value="${inferredMime}" data-group-type="${type}">
     `;
     container.appendChild(div);
     
-    // Render preview for existing URL
-    renderPreview(document.getElementById(`preview-${uniqueId}`), url, 'image/png', 'File');
+    renderPreview(document.getElementById(`preview-${uniqueId}`), url, inferredMime, 'File');
   });
 }
 
@@ -779,19 +797,16 @@ document.getElementById('saveBtn').addEventListener('click', async () => {
     const formData = new FormData();
     formData.append('action', 'saveCompanyData');
 
-    // 1. Static Fields
     ['situation', 'logo', 'kedai name', 'code', 'address', 'Remark'].forEach(key => {
       const el = document.querySelector(`[name="${key}"]`);
       if (el) formData.append(key, el.value);
     });
 
-    // 2. Dynamic Text Fields (Join with comma)
     formData.append('Electric Accnt', getDynamicValues('listElectric'));
     formData.append('Address01', getDynamicValues('listAddr01'));
     formData.append('Water Accnt', getDynamicValues('listWater'));
     formData.append('Address02', getDynamicValues('listAddr02'));
 
-    // 3. Dynamic File Fields (Join URLs with comma)
     formData.append('corp', getDynamicUrls('corp'));
     formData.append('sijil', getDynamicUrls('sijil'));
 
@@ -845,10 +860,18 @@ function openViewer(url, mimeType, fileName) {
   title.textContent = fileName || 'File Viewer';
   body.innerHTML = '';
 
-  if (mimeType.startsWith('image/')) {
-    body.innerHTML = `<img src="${url}" class="viewer-img">`;
-  } else if (mimeType === 'application/pdf') {
-    body.innerHTML = `<iframe src="${url}" class="viewer-pdf"></iframe>`;
+  // 处理 Google Drive 预览链接
+  let displayUrl = url;
+  if (url.includes('drive.google.com/file/d/')) {
+    const fileId = url.match(/\/d\/([^/]+)/)[1];
+    displayUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+  }
+
+  if (mimeType && mimeType.startsWith('image/')) {
+    body.innerHTML = `<img src="${displayUrl}" class="viewer-img">`;
+  } else if (mimeType === 'application/pdf' || url.includes('drive.google.com')) {
+    // Drive 链接通常都是文档/PDF，用 iframe 预览
+    body.innerHTML = `<iframe src="${displayUrl}" class="viewer-pdf"></iframe>`;
   } else {
     body.innerHTML = `
       <div class="viewer-placeholder">
@@ -886,7 +909,6 @@ document.getElementById('downloadBtn').addEventListener('click', () => {
   }
 });
 
-// Close modal on outside click
 document.getElementById('viewerModal').addEventListener('click', (e) => {
   if (e.target.id === 'viewerModal') closeViewer();
 });
