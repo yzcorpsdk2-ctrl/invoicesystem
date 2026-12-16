@@ -196,7 +196,7 @@ body {
 }
 
 /* KPI */
-.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; flex-shrink: 0; }
+.kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; flex-shrink: 0; }
 .kpi-card {
   background: #fff; border: 1px solid var(--epf-border); border-radius: 10px;
   padding: 10px 12px; box-shadow: var(--shadow-sm);
@@ -235,7 +235,7 @@ body {
   background: #fff; border: 1px solid var(--epf-border); border-radius: 8px;
   padding: 0.55rem 0.75rem; box-shadow: var(--shadow-sm);
 }
-.search-box { position: relative; flex: 1 1 240px; min-width: 180px; max-width: 360px; }
+.search-box { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 320px; }
 .search-box input {
   width: 100%; padding: 0.5rem 0.75rem 0.5rem 2rem;
   border: 1px solid var(--epf-border); border-radius: 6px;
@@ -244,6 +244,13 @@ body {
 }
 .search-box input:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
 .search-box i { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--epf-muted); font-size: 0.82rem; }
+.filter-selects { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.filter-selects select {
+  padding: 0.42rem 0.7rem; border: 1px solid var(--epf-border); border-radius: 5px;
+  font-family: inherit; font-size: 0.74rem; color: var(--epf-text);
+  background: #fff; max-width: 210px; cursor: pointer;
+}
+.filter-selects select:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .chips-label { font-size: 0.7rem; font-weight: 700; color: var(--epf-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 3px; white-space: nowrap; }
 .chip {
@@ -293,6 +300,7 @@ body {
 .status-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; }
 .status-badge.paid { background: #c6f6d5; color: #22543d; }
 .status-badge.unpaid { background: #fee2e2; color: #991b1b; }
+.status-badge.unknown { background: #fef3c7; color: #92400e; }
 .link-icon { color: var(--epf-blue); text-decoration: none; }
 .link-icon:hover { text-decoration: underline; }
 .placeholder { color: #a7b7c9; font-style: italic; font-size: 0.72rem; }
@@ -316,7 +324,7 @@ body {
 }
 .modal-overlay.open { display: flex; }
 .modal {
-  background: #fff; border-radius: 12px; width: 100%; max-width: 780px;
+  background: #fff; border-radius: 12px; width: 100%; max-width: 860px;
   max-height: 92vh; display: flex; flex-direction: column;
   box-shadow: 0 24px 60px rgba(11,27,48,.35);
   animation: fadeSlide .18s ease;
@@ -364,6 +372,45 @@ body {
   background: var(--epf-blue-soft); border-radius: 6px; padding: .45rem .6rem;
 }
 
+/* Combo */
+.combo { position: relative; }
+.combo-input-wrap { position: relative; display: flex; }
+.combo-input-wrap input { flex: 1; padding-right: 2rem; }
+.combo-toggle {
+  position: absolute; right: 1px; top: 1px; bottom: 1px; width: 32px;
+  border: none; background: #f8fafc; border-left: 1px solid var(--epf-border-soft);
+  border-radius: 0 6px 6px 0; cursor: pointer; color: var(--epf-muted);
+}
+.combo-toggle:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
+.combo-menu {
+  display: none; position: absolute; left: 0; right: 0; top: calc(100% + 3px);
+  max-height: 220px; overflow-y: auto; background: #fff;
+  border: 1px solid var(--epf-border); border-radius: 8px;
+  box-shadow: var(--dropdown-shadow); z-index: 600; padding: 4px;
+}
+.combo.open .combo-menu { display: block; }
+.combo-item {
+  padding: 6px 8px; border-radius: 5px; font-size: .8rem;
+  cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.combo-item:hover, .combo-item.active { background: var(--epf-blue-soft); color: var(--epf-blue); }
+.combo-empty { padding: 8px; color: var(--epf-muted); font-size: .78rem; text-align: center; }
+
+/* Upload */
+.upload-box { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.attachment-list { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
+.attachment-item {
+  display: flex; align-items: center; gap: 6px;
+  background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
+  border-radius: 6px; padding: 5px 8px; font-size: .74rem;
+}
+.attachment-item a {
+  color: var(--epf-blue); text-decoration: none; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; flex: 1;
+}
+.attachment-item .remove-attach { border: none; background: transparent; color: #dc2626; cursor: pointer; }
+.uploading { color: #f59e0b; font-size: .72rem; }
+
 /* Responsive */
 @media (max-width: 900px) {
   body { overflow: auto; }
@@ -404,7 +451,6 @@ body {
   <div class="nav-links" id="navLinks">
     <button class="nav-back" id="backBtn" title="Kembali">⏎</button>
 
-    <!-- FILE -->
     <div class="nav-dropdown" id="filesDropdown">
       <button class="nav-item" data-dropdown-toggle="files">FILE <i class="fas fa-caret-down"></i></button>
       <div class="dropdown-menu">
@@ -425,7 +471,6 @@ body {
     <a class="nav-item" href="daysum.html">DAILY SUMMARY</a>
     <a class="nav-item" href="monthsum.html">MONTHLY SUMMARY</a>
 
-    <!-- SETTING -->
     <div class="nav-dropdown" id="settingDropdown">
       <button class="nav-item" data-dropdown-toggle="setting">SETTING <i class="fas fa-caret-down"></i></button>
       <div class="dropdown-menu">
@@ -460,7 +505,7 @@ body {
   <div class="payroll-selector">
     <label for="monthSelect"><i class="fas fa-calendar"></i> Month:</label>
     <div class="select-wrap">
-      <select id="monthSelect" title="选择月份（对应 Google Sheet）">
+      <select id="monthSelect" title="选择要浏览的月份（保存时按 Date 自动归类）">
         <option value="JAN">JAN · 一月</option>
         <option value="FEB">FEB · 二月</option>
         <option value="MAR">MAR · 三月</option>
@@ -487,7 +532,7 @@ body {
     <span class="dot"></span><span id="syncBadgeText">Sedia</span>
   </span>
 
-  <button class="btn btn-success" id="addBtn" type="button">
+  <button class="btn btn-success" id="addBtn" type="button" title="Alt 快捷键新增账单">
     <i class="fas fa-plus"></i> 新增账单
   </button>
 </div>
@@ -502,7 +547,14 @@ body {
   <div class="filter-row">
     <div class="search-box">
       <i class="fas fa-search"></i>
-      <input type="text" id="searchInput" placeholder="搜索 Code / 供应商 / RefNo / 备注…">
+      <input type="text" id="searchInput" placeholder="搜索 Group / 公司 / 供应商 / RefNo / 备注…">
+    </div>
+
+    <div class="filter-selects">
+      <select id="filterPaymentType" title="按付款方式筛选"><option value="">付款方式: 全部</option></select>
+      <select id="filterTypeExp" title="按支出类型筛选"><option value="">支出类型: 全部</option></select>
+      <select id="filterSup" title="按供应商筛选"><option value="">供应商: 全部</option></select>
+      <select id="filterCompany" title="按公司筛选"><option value="">公司: 全部</option></select>
     </div>
 
     <div class="chips" id="payStatusChips">
@@ -510,6 +562,7 @@ body {
       <button type="button" class="chip active" data-status="all">全部</button>
       <button type="button" class="chip" data-status="paid">已付款</button>
       <button type="button" class="chip" data-status="unpaid">未付款</button>
+      <button type="button" class="chip" data-status="unknown">未知付款</button>
     </div>
 
     <button class="btn-clear" type="button" id="clearFilterBtn">
@@ -546,7 +599,7 @@ body {
       </div>
       <div class="modal-body">
         <div class="modal-tip" id="modalTip">
-          当前月份：<strong id="modalMonthLabel">JAN</strong> · 保存后将写入对应 Google Sheet。
+          当前浏览月份：<strong id="modalMonthLabel">JAN</strong> · 保存时按 Date 的月份自动写入 JAN–DEC 对应 Sheet。
         </div>
 
         <div class="form-grid">
@@ -555,53 +608,88 @@ body {
             <input type="date" id="fDate" name="Date" required>
           </div>
           <div class="form-row">
-            <label for="fCode">Code / 编号</label>
-            <input type="text" id="fCode" name="Code" placeholder="如 SUP001">
+            <label for="fGroup">Group / 分组</label>
+            <input type="text" id="fGroup" name="Group" placeholder="如 GROUP A">
+          </div>
+
+          <div class="form-row">
+            <label for="fCompany">Company / 公司</label>
+            <div class="combo" id="comboCompany">
+              <div class="combo-input-wrap">
+                <input type="text" id="fCompany" name="Company" placeholder="搜索或选择公司" autocomplete="off">
+                <button type="button" class="combo-toggle" title="打开选项"><i class="fas fa-caret-down"></i></button>
+              </div>
+              <div class="combo-menu" id="comboCompanyMenu"></div>
+            </div>
           </div>
 
           <div class="form-row">
             <label class="req" for="fSupName">SupName / 供应商</label>
-            <input type="text" id="fSupName" name="SupName" list="supList" required placeholder="输入或选择供应商">
-            <datalist id="supList"></datalist>
-          </div>
-          <div class="form-row">
-            <label for="fTypeItem">TypeItem / 项目类型</label>
-            <input type="text" id="fTypeItem" name="TypeItem" placeholder="如 办公用品 / 食材">
+            <div class="combo" id="comboSup">
+              <div class="combo-input-wrap">
+                <input type="text" id="fSupName" name="SupName" required placeholder="输入 Short Code 或 Company Name 搜索" autocomplete="off">
+                <button type="button" class="combo-toggle" title="打开选项"><i class="fas fa-caret-down"></i></button>
+              </div>
+              <div class="combo-menu" id="comboSupMenu"></div>
+            </div>
           </div>
 
           <div class="form-row">
             <label for="fTypeExp">TypeExp / 支出类型</label>
-            <input type="text" id="fTypeExp" name="TypeExp" list="typeExpList" placeholder="选择支出类型">
-            <datalist id="typeExpList"></datalist>
-          </div>
-          <div class="form-row">
-            <label for="fTypePayment">TypePayment / 付款方式</label>
-            <input type="text" id="fTypePayment" name="TypePayment" list="typePaymentList" placeholder="选择付款方式">
-            <datalist id="typePaymentList"></datalist>
+            <div class="combo" id="comboTypeExp">
+              <div class="combo-input-wrap">
+                <input type="text" id="fTypeExp" name="TypeExp" placeholder="搜索或选择支出类型" autocomplete="off">
+                <button type="button" class="combo-toggle" title="打开选项"><i class="fas fa-caret-down"></i></button>
+              </div>
+              <div class="combo-menu" id="comboTypeExpMenu"></div>
+            </div>
           </div>
 
+          <div class="form-row">
+            <label for="fTypePayment">TypePayment / 付款方式</label>
+            <div class="combo" id="comboTypePayment">
+              <div class="combo-input-wrap">
+                <input type="text" id="fTypePayment" name="TypePayment" placeholder="搜索或选择付款方式" autocomplete="off">
+                <button type="button" class="combo-toggle" title="打开选项"><i class="fas fa-caret-down"></i></button>
+              </div>
+              <div class="combo-menu" id="comboTypePaymentMenu"></div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="fTypeItem">TypeItem / 项目类型</label>
+            <input type="text" id="fTypeItem" name="TypeItem" placeholder="如 办公用品 / 食材">
+          </div>
           <div class="form-row">
             <label for="fRefNo">RefNo / 参考号</label>
             <input type="text" id="fRefNo" name="RefNo" placeholder="发票号码 / 收据号">
           </div>
+
           <div class="form-row">
             <label class="req" for="fTotalAmount">TotalAmount / 金额 (RM)</label>
             <input type="number" id="fTotalAmount" name="TotalAmount" step="0.01" min="0" required placeholder="0.00">
           </div>
-
           <div class="form-row">
             <label for="fDatePayment">DatePayment / 付款日期</label>
             <input type="date" id="fDatePayment" name="DatePayment">
-            <span class="hint">留空表示未付款</span>
+            <span class="hint">非 CASH / BOSS PAY 需同时填付款日期 + 附件才算已付款</span>
           </div>
-          <div class="form-row">
-            <label for="fPayAttachment">PayAttachment / 付款凭证</label>
-            <input type="text" id="fPayAttachment" name="PayAttachment" placeholder="附件 URL 或文件名">
+
+          <div class="form-row full">
+            <label for="fPayAttachment">PayAttachment / 付款凭证（ImgBB 多图片）</label>
+            <div class="upload-box">
+              <input type="file" id="fAttachmentInput" accept="image/*" multiple style="display:none;">
+              <button type="button" class="btn" id="uploadBtn">
+                <i class="fas fa-upload"></i> 选择图片上传
+              </button>
+              <span class="hint" id="uploadHint">支持多张图片，上传后链接以逗号分隔保存</span>
+            </div>
+            <div class="attachment-list" id="attachmentList"></div>
           </div>
 
           <div class="form-row full">
             <label for="fRemark">Remark / 备注</label>
-            <textarea id="fRemark" name="Remark" placeholder="备注（可选）"></textarea>
+            <textarea id="fRemark" name="Remark" placeholder="备注（可选）。在此按 Enter 直接保存账单。"></textarea>
           </div>
         </div>
       </div>
@@ -619,8 +707,6 @@ body {
 /* ============================================================
    配置
    ============================================================ */
-// TODO: 填入你的 Google Apps Script Web App URL（部署为「任何人均可访问」）
-// 为空时自动进入 Demo 模式（使用 localStorage 演示）
 const API_URL = 'https://script.google.com/macros/s/AKfycbwOgogYMOXUll2uyN1DkOlTjx79JWqr075cDZw02IkzjfPpXRVYoMruvpyR1Dmq6I5z/exec';
 
 const MONTHS = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
@@ -629,33 +715,58 @@ const MONTH_LABELS = {
   JUL:'七月', AUG:'八月', SEP:'九月', OCT:'十月', NOV:'十一月', DEC:'十二月'
 };
 
-// 与 JAN~DEC 表头严格一致
+// 与后端新版 HEADERS 严格一致
 const HEADERS = [
-  'No.','Date','Code','SupName','TypeExp','TypePayment',
+  'No.','Date','Group','Company','SupName','TypeExp','TypePayment',
   'TypeItem','RefNo','TotalAmount','DatePayment','PayAttachment','Remark'
 ];
 const HEADER_LABELS = {
-  'No.':'No.','Date':'日期','Code':'编号','SupName':'供应商',
-  'TypeExp':'支出类型','TypePayment':'付款方式','TypeItem':'项目类型',
-  'RefNo':'参考号','TotalAmount':'金额 (RM)','DatePayment':'付款日期',
-  'PayAttachment':'付款凭证','Remark':'备注'
+  'No.':'No.',
+  'Date':'日期',
+  'Group':'Group',
+  'Company':'公司',
+  'SupName':'供应商',
+  'TypeExp':'支出类型',
+  'TypePayment':'付款方式',
+  'TypeItem':'项目类型',
+  'RefNo':'参考号',
+  'TotalAmount':'金额 (RM)',
+  'DatePayment':'付款日期',
+  'PayAttachment':'付款凭证',
+  'Remark':'备注'
 };
 
-// 下拉选项（TODO: 之后从 sup.html / te.html / tp.html 的数据源读取）
-const SUPPLIER_OPTIONS = ['SUP001 - ABC SDN BHD','SUP002 - XYZ TRADING','SUP003 - LOCAL MARKET'];
-const TYPE_EXP_OPTIONS = ['OFFICE SUPPLIES','UTILITIES','RENTAL','TRANSPORT','MAINTENANCE','SALARY','OTHERS'];
-const TYPE_PAYMENT_OPTIONS = ['CASH','BANK TRANSFER','CHEQUE','E-WALLET','CREDIT'];
+const DEFAULT_OPTIONS = {
+  suppliers: [
+    { short:'SUP001', name:'ABC SDN BHD', display:'SUP001 : ABC SDN BHD' },
+    { short:'SUP002', name:'XYZ TRADING', display:'SUP002 : XYZ TRADING' }
+  ],
+  companies: [{ value:'ABC SDN BHD', label:'ABC SDN BHD' }],
+  typePayments: ['CASH','BANK TRANSFER','CHEQUE','E-WALLET','CREDIT','BOSS PAY SENDIRI 老板自己付款','UNKNOWN'].map(v=>({value:v,label:v})),
+  typeExpenses: ['OFFICE SUPPLIES','UTILITIES','RENTAL','TRANSPORT','MAINTENANCE','SALARY','OTHERS'].map(v=>({value:v,label:v}))
+};
 
 /* ============================================================
    状态
    ============================================================ */
 let currentMonth = 'JAN';
-let allRows = [];          // 当前月份所有记录
+let allRows = [];
 let filteredRows = [];
-let editingNo = null;      // 正在编辑的 No.（null 表示新增）
+let editingNo = null;
+
 let payStatusFilter = 'all';
+let paymentTypeFilter = '';
+let typeExpFilter = '';
+let supFilter = '';
+let companyFilter = '';
 let searchTerm = '';
 let searchTimer = null;
+
+let options = { suppliers:[], companies:[], typePayments:[], typeExpenses:[] };
+let imgbbKey = '';
+let attachments = [];
+let uploading = false;
+let comboInstances = {};
 
 /* ============================================================
    工具
@@ -665,6 +776,7 @@ const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtRM = v => 'RM ' + Number(v || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const fmtNum = v => Number(v || 0).toLocaleString('en-MY', { maximumFractionDigits: 2 });
+
 function todayStr() {
   const d = new Date();
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
@@ -680,6 +792,16 @@ function fmtDateShort(v) {
   }
   return s;
 }
+function monthFromDateJS(dateStr) {
+  const s = fmtDateShort(dateStr);
+  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (!m) return '';
+  const idx = parseInt(m[2], 10) - 1;
+  return MONTHS[idx] || '';
+}
+function splitAttachments(v) {
+  return String(v || '').split(/[\n,，]+/).map(s => s.trim()).filter(Boolean);
+}
 function setBadge(state, text) {
   const b = $('syncBadge'), t = $('syncBadgeText');
   if (!b || !t) return;
@@ -688,19 +810,26 @@ function setBadge(state, text) {
 }
 
 /* ============================================================
-   API 封装（Demo / 真实切换）
+   付款状态逻辑
    ============================================================ */
-function demoKey(month) { return 'invoices_demo_' + month; }
-function demoLoad(month) {
-  try {
-    const raw = localStorage.getItem(demoKey(month));
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) { return []; }
-}
-function demoSave(month, rows) {
-  try { localStorage.setItem(demoKey(month), JSON.stringify(rows)); } catch (e) {}
-}
+function paymentStatus(row) {
+  const tp = String(row.TypePayment || '').trim().toUpperCase().replace(/\s+/g, ' ');
 
+  if (tp.includes('UNKNOWN') || tp.includes('未知')) return 'unknown';
+
+  if (tp.includes('CASH') || tp.includes('BOSS PAY SENDIRI') || tp.includes('老板自己付款')) {
+    return 'paid';
+  }
+
+  const hasDate = String(row.DatePayment || '').trim() !== '' && String(row.DatePayment || '').trim() !== '-';
+  const hasAttach = splitAttachments(row.PayAttachment).length > 0;
+  return (hasDate && hasAttach) ? 'paid' : 'unpaid';
+}
+function isPaid(row) { return paymentStatus(row) === 'paid'; }
+
+/* ============================================================
+   API
+   ============================================================ */
 async function apiGet(params) {
   const url = new URL(API_URL);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
@@ -712,12 +841,102 @@ async function apiGet(params) {
 async function apiPost(payload) {
   const res = await fetch(API_URL, {
     method: 'POST',
-    // GAS 用 text/plain 避免 CORS preflight
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify(payload)
   });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
+}
+
+/* ============================================================
+   Bootstrap：选项 + ImgBB key
+   ============================================================ */
+function normalizeOptions(opt) {
+  const out = {
+    suppliers: Array.isArray(opt.suppliers) ? opt.suppliers : [],
+    companies: Array.isArray(opt.companies) ? opt.companies : [],
+    typePayments: Array.isArray(opt.typePayments) ? opt.typePayments : [],
+    typeExpenses: Array.isArray(opt.typeExpenses) ? opt.typeExpenses : []
+  };
+
+  out.suppliers = out.suppliers.map(s => {
+    if (typeof s === 'string') return { short:'', name:s, display:s };
+    return {
+      short: s.short || '',
+      name: s.name || '',
+      display: s.display || s.value || (s.short && s.name ? s.short + ' : ' + s.name : (s.short || s.name || ''))
+    };
+  }).filter(s => s.display);
+
+  out.companies = out.companies.map(c => {
+    if (typeof c === 'string') return { value:c, label:c };
+    return { value: c.value || c.label || c, label: c.label || c.value || c };
+  }).filter(c => c.value);
+
+  out.typePayments = out.typePayments.map(t => {
+    if (typeof t === 'string') return { value:t, label:t };
+    return { value: t.value || t.label || t, label: t.label || t.value || t };
+  }).filter(t => t.value);
+
+  out.typeExpenses = out.typeExpenses.map(t => {
+    if (typeof t === 'string') return { value:t, label:t };
+    return { value: t.value || t.label || t, label: t.label || t.value || t };
+  }).filter(t => t.value);
+
+  return out;
+}
+
+function fillSelect(id, items, placeholder) {
+  const sel = $(id);
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = `<option value="">${esc(placeholder)}</option>` +
+    items.map(it => `<option value="${esc(it.value)}">${esc(it.label)}</option>`).join('');
+  if ([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+
+function applyOptions(opt) {
+  options = normalizeOptions(opt || {});
+
+  fillSelect('filterPaymentType', options.typePayments, '付款方式: 全部');
+  fillSelect('filterTypeExp', options.typeExpenses, '支出类型: 全部');
+  fillSelect('filterSup', options.suppliers.map(s => ({ value:s.display, label:s.display })), '供应商: 全部');
+  fillSelect('filterCompany', options.companies.map(c => ({ value:c.value, label:c.label })), '公司: 全部');
+
+  if (comboInstances.comboCompany) {
+    comboInstances.comboCompany.items = options.companies.map(c => ({ value:c.value, label:c.label }));
+  }
+  if (comboInstances.comboSup) {
+    comboInstances.comboSup.items = options.suppliers.map(s => ({
+      value: s.display,
+      label: s.display,
+      search: (s.short || '') + ' ' + (s.name || '') + ' ' + s.display
+    }));
+  }
+  if (comboInstances.comboTypeExp) {
+    comboInstances.comboTypeExp.items = options.typeExpenses.map(t => ({ value:t.value, label:t.label }));
+  }
+  if (comboInstances.comboTypePayment) {
+    comboInstances.comboTypePayment.items = options.typePayments.map(t => ({ value:t.value, label:t.label }));
+  }
+}
+
+async function loadBootstrap() {
+  try {
+    if (!API_URL) {
+      applyOptions(DEFAULT_OPTIONS);
+      return;
+    }
+    const json = await apiGet({ action: 'getBootstrap' });
+    if (json.status !== 'success') throw new Error(json.message || '读取选项失败');
+    applyOptions(json.options || {});
+    imgbbKey = (json.config && json.config.imgbbKey) || '';
+    setBadge('ok', '选项已加载');
+  } catch (err) {
+    console.error(err);
+    applyOptions(DEFAULT_OPTIONS);
+    setBadge('err', '选项加载失败');
+  }
 }
 
 /* ============================================================
@@ -732,20 +951,20 @@ async function loadInvoices() {
   try {
     let rows;
     if (!API_URL) {
-      // Demo 模式
-      rows = demoLoad(currentMonth);
-      await new Promise(r => setTimeout(r, 200)); // 模拟延迟
+      const raw = localStorage.getItem('invoices_demo_' + currentMonth);
+      rows = raw ? JSON.parse(raw) : [];
+      await new Promise(r => setTimeout(r, 200));
     } else {
       const json = await apiGet({ action: 'getInvoices', month: currentMonth });
       if (json.status !== 'success') throw new Error(json.message || '读取失败');
       rows = Array.isArray(json.data) ? json.data : [];
     }
 
-    // 规范化字段
     allRows = rows.map(r => ({
       'No.': r['No.'] ?? r.No ?? '',
       Date: r.Date ?? '',
-      Code: r.Code ?? '',
+      Group: r.Group ?? r.Code ?? '',
+      Company: r.Company ?? '',
       SupName: r.SupName ?? '',
       TypeExp: r.TypeExp ?? '',
       TypePayment: r.TypePayment ?? '',
@@ -773,25 +992,29 @@ async function loadInvoices() {
 /* ============================================================
    筛选
    ============================================================ */
-function isPaid(row) {
-  const dp = String(row.DatePayment || '').trim();
-  return dp !== '' && dp !== '-';
-}
 function rowMatchesSearch(row, q) {
   if (!q) return true;
-  return [row['No.'], row.Code, row.SupName, row.RefNo, row.TypeExp, row.TypePayment, row.TypeItem, row.Remark]
-    .some(v => String(v ?? '').toLowerCase().includes(q));
+  return [
+    row['No.'], row.Group, row.Company, row.SupName, row.RefNo,
+    row.TypeExp, row.TypePayment, row.TypeItem, row.Remark
+  ].some(v => String(v ?? '').toLowerCase().includes(q));
+}
+
+function eqFilter(value, filter) {
+  if (!filter) return true;
+  return String(value || '').trim().toLowerCase() === String(filter).trim().toLowerCase();
 }
 
 function applyFilter() {
   let rows = [...allRows];
 
-  if (payStatusFilter === 'paid') rows = rows.filter(isPaid);
-  else if (payStatusFilter === 'unpaid') rows = rows.filter(r => !isPaid(r));
-
+  if (payStatusFilter !== 'all') rows = rows.filter(r => paymentStatus(r) === payStatusFilter);
+  if (paymentTypeFilter) rows = rows.filter(r => eqFilter(r.TypePayment, paymentTypeFilter));
+  if (typeExpFilter) rows = rows.filter(r => eqFilter(r.TypeExp, typeExpFilter));
+  if (supFilter) rows = rows.filter(r => eqFilter(r.SupName, supFilter));
+  if (companyFilter) rows = rows.filter(r => eqFilter(r.Company, companyFilter));
   if (searchTerm) rows = rows.filter(r => rowMatchesSearch(r, searchTerm));
 
-  // 排序：Date 升序，无日期放最后；同日期按 No. 升序
   rows.sort((a, b) => {
     const da = fmtDateShort(a.Date), db = fmtDateShort(b.Date);
     if (da && db && da !== db) return da.localeCompare(db);
@@ -806,34 +1029,38 @@ function applyFilter() {
 }
 
 /* ============================================================
-   KPI
+   KPI：基于当前筛选结果
    ============================================================ */
 function renderKpi() {
   const grid = $('kpiGrid');
   if (!grid) return;
 
-  const total = allRows.reduce((s, r) => s + num(r.TotalAmount), 0);
-  const count = allRows.length;
-  const paidRows = allRows.filter(isPaid);
-  const unpaidRows = allRows.filter(r => !isPaid(r));
+  const total = filteredRows.reduce((s, r) => s + num(r.TotalAmount), 0);
+  const count = filteredRows.length;
+
+  const paidRows = filteredRows.filter(r => paymentStatus(r) === 'paid');
+  const unpaidRows = filteredRows.filter(r => paymentStatus(r) === 'unpaid');
+  const unknownRows = filteredRows.filter(r => paymentStatus(r) === 'unknown');
+
   const paidAmt = paidRows.reduce((s, r) => s + num(r.TotalAmount), 0);
   const unpaidAmt = unpaidRows.reduce((s, r) => s + num(r.TotalAmount), 0);
+  const unknownAmt = unknownRows.reduce((s, r) => s + num(r.TotalAmount), 0);
 
   grid.innerHTML = `
     <div class="kpi-card c-blue">
       <div class="kpi-icon"><i class="fas fa-file-invoice-dollar"></i></div>
       <div class="kpi-body">
-        <div class="kpi-label">本月总支出</div>
+        <div class="kpi-label">当前筛选总额</div>
         <div class="kpi-value">${fmtRM(total)}</div>
-        <div class="kpi-sub">${MONTH_LABELS[currentMonth] || currentMonth}</div>
+        <div class="kpi-sub">${MONTH_LABELS[currentMonth] || currentMonth} · 筛选结果</div>
       </div>
     </div>
     <div class="kpi-card c-purple">
       <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
       <div class="kpi-body">
-        <div class="kpi-label">账单笔数</div>
+        <div class="kpi-label">当前筛选账单数</div>
         <div class="kpi-value">${fmtNum(count)} 笔</div>
-        <div class="kpi-sub">当前月份</div>
+        <div class="kpi-sub">共 ${allRows.length} 笔中显示</div>
       </div>
     </div>
     <div class="kpi-card c-green">
@@ -850,6 +1077,14 @@ function renderKpi() {
         <div class="kpi-label">未付款</div>
         <div class="kpi-value">${fmtRM(unpaidAmt)}</div>
         <div class="kpi-sub">${unpaidRows.length} 笔</div>
+      </div>
+    </div>
+    <div class="kpi-card c-orange">
+      <div class="kpi-icon"><i class="fas fa-question-circle"></i></div>
+      <div class="kpi-body">
+        <div class="kpi-label">未知付款</div>
+        <div class="kpi-value">${fmtRM(unknownAmt)}</div>
+        <div class="kpi-sub">${unknownRows.length} 笔</div>
       </div>
     </div>
   `;
@@ -885,25 +1120,41 @@ function renderTable() {
 
   let html = '';
   filteredRows.forEach(r => {
-    const paid = isPaid(r);
-    const attach = String(r.PayAttachment || '').trim();
-    const attachCell = attach
-      ? (/^https?:\/\//i.test(attach)
-          ? `<a class="link-icon" href="${esc(attach)}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> 查看</a>`
-          : `<span class="placeholder">${esc(attach)}</span>`)
+    const status = paymentStatus(r);
+    const attachList = splitAttachments(r.PayAttachment);
+
+    const attachCell = attachList.length
+      ? attachList.map((a, i) => {
+          if (/^https?:\/\//i.test(a)) {
+            return `<a class="link-icon" href="${esc(a)}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> 图片${i+1}</a>`;
+          }
+          return `<span class="placeholder">${esc(a)}</span>`;
+        }).join('<br>')
       : '<span class="placeholder">-</span>';
+
+    let payCell = '';
+    if (status === 'paid') {
+      payCell = r.DatePayment
+        ? esc(fmtDateShort(r.DatePayment))
+        : '<span class="status-badge paid">已付款</span>';
+    } else if (status === 'unknown') {
+      payCell = '<span class="status-badge unknown">未知付款</span>';
+    } else {
+      payCell = '<span class="status-badge unpaid">未付款</span>';
+    }
 
     html += `<tr>
       <td><span class="code-badge">${esc(r['No.'] ?? '')}</span></td>
       <td>${esc(fmtDateShort(r.Date)) || '<span class="placeholder">-</span>'}</td>
-      <td>${esc(r.Code) || '<span class="placeholder">-</span>'}</td>
+      <td>${esc(r.Group) || '<span class="placeholder">-</span>'}</td>
+      <td>${esc(r.Company) || '<span class="placeholder">-</span>'}</td>
       <td class="col-name">${esc(r.SupName) || '-'}</td>
       <td>${esc(r.TypeExp) || '<span class="placeholder">-</span>'}</td>
       <td>${esc(r.TypePayment) || '<span class="placeholder">-</span>'}</td>
       <td>${esc(r.TypeItem) || '<span class="placeholder">-</span>'}</td>
       <td>${esc(r.RefNo) || '<span class="placeholder">-</span>'}</td>
       <td class="text-right"><strong>${fmtRM(r.TotalAmount)}</strong></td>
-      <td>${paid ? esc(fmtDateShort(r.DatePayment)) : '<span class="status-badge unpaid">未付款</span>'}</td>
+      <td>${payCell}</td>
       <td>${attachCell}</td>
       <td>${esc(r.Remark) || '<span class="placeholder">-</span>'}</td>
       <td style="text-align:center;">
@@ -918,17 +1169,139 @@ function renderTable() {
 }
 
 /* ============================================================
+   Combo 自定义下拉
+   ============================================================ */
+function createCombo(containerId, inputId, menuId) {
+  const container = $(containerId);
+  const input = $(inputId);
+  const menu = $(menuId);
+  if (!container || !input || !menu) return null;
+
+  const combo = { container, input, menu, items: [], visibleItems: [], activeIndex: -1 };
+  comboInstances[containerId] = combo;
+
+  function render() {
+    const q = input.value.trim().toLowerCase();
+    const list = combo.items.filter(it => {
+      const hay = ((it.search || '') + ' ' + (it.label || '') + ' ' + (it.value || '')).toLowerCase();
+      return !q || hay.includes(q);
+    });
+    combo.visibleItems = list;
+    combo.activeIndex = list.length ? 0 : -1;
+
+    if (!list.length) {
+      menu.innerHTML = '<div class="combo-empty">无匹配选项</div>';
+      return;
+    }
+    menu.innerHTML = list.map((it, idx) =>
+      `<div class="combo-item ${idx === 0 ? 'active' : ''}" data-index="${idx}" title="${esc(it.label)}">${esc(it.label)}</div>`
+    ).join('');
+  }
+
+  function open() {
+    container.classList.add('open');
+    render();
+  }
+  function close() {
+    container.classList.remove('open');
+    combo.activeIndex = -1;
+  }
+  function updateActive() {
+    const items = menu.querySelectorAll('.combo-item');
+    items.forEach((el, i) => el.classList.toggle('active', i === combo.activeIndex));
+    const active = items[combo.activeIndex];
+    if (active) active.scrollIntoView({ block: 'nearest' });
+  }
+  function selectItem(it) {
+    if (!it) return;
+    input.value = it.value || it.label;
+    close();
+  }
+
+  input.addEventListener('focus', open);
+  input.addEventListener('input', open);
+
+  input.addEventListener('keydown', e => {
+    if (!container.classList.contains('open')) return;
+    const list = combo.visibleItems || [];
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!list.length) return;
+      combo.activeIndex = (combo.activeIndex + 1) % list.length;
+      updateActive();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!list.length) return;
+      combo.activeIndex = (combo.activeIndex - 1 + list.length) % list.length;
+      updateActive();
+    } else if (e.key === 'Enter') {
+      if (list.length && combo.activeIndex >= 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        selectItem(list[combo.activeIndex]);
+      }
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      close();
+    }
+  });
+
+  menu.addEventListener('mousedown', e => {
+    const itemEl = e.target.closest('.combo-item');
+    if (!itemEl) return;
+    e.preventDefault();
+    const idx = Number(itemEl.dataset.index);
+    selectItem((combo.visibleItems || [])[idx]);
+  });
+
+  const toggle = container.querySelector('.combo-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (container.classList.contains('open')) close();
+      else { input.focus(); open(); }
+    });
+  }
+
+  document.addEventListener('click', e => {
+    if (!container.contains(e.target)) close();
+  });
+
+  return combo;
+}
+
+function initCombos() {
+  createCombo('comboCompany', 'fCompany', 'comboCompanyMenu');
+  createCombo('comboSup', 'fSupName', 'comboSupMenu');
+  createCombo('comboTypeExp', 'fTypeExp', 'comboTypeExpMenu');
+  createCombo('comboTypePayment', 'fTypePayment', 'comboTypePaymentMenu');
+}
+
+/* ============================================================
    Modal 表单
    ============================================================ */
-function fillDatalists() {
-  const set = (id, arr) => {
-    const el = $(id);
-    if (!el) return;
-    el.innerHTML = arr.map(v => `<option value="${esc(v)}"></option>`).join('');
-  };
-  set('supList', SUPPLIER_OPTIONS);
-  set('typeExpList', TYPE_EXP_OPTIONS);
-  set('typePaymentList', TYPE_PAYMENT_OPTIONS);
+function closeAllCombos() {
+  Object.values(comboInstances).forEach(c => c && c.container.classList.remove('open'));
+}
+
+function renderAttachments() {
+  const box = $('attachmentList');
+  if (!box) return;
+  if (!attachments.length) {
+    box.innerHTML = '<div class="hint">暂无附件</div>';
+    return;
+  }
+  box.innerHTML = attachments.map((a, idx) => `
+    <div class="attachment-item">
+      <i class="fas fa-image"></i>
+      <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name || a.url)}</a>
+      <button type="button" class="remove-attach" data-index="${idx}" title="移除">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+  `).join('');
 }
 
 function openAddModal() {
@@ -938,6 +1311,9 @@ function openAddModal() {
   $('invoiceForm').reset();
   $('fDate').value = todayStr();
   $('fDatePayment').value = '';
+  attachments = [];
+  renderAttachments();
+  closeAllCombos();
   $('invoiceModal').classList.add('open');
   setTimeout(() => $('fDate').focus(), 50);
 }
@@ -950,7 +1326,8 @@ function openEditModal(no) {
   $('modalMonthLabel').textContent = currentMonth;
 
   $('fDate').value = fmtDateShort(row.Date);
-  $('fCode').value = row.Code || '';
+  $('fGroup').value = row.Group || '';
+  $('fCompany').value = row.Company || '';
   $('fSupName').value = row.SupName || '';
   $('fTypeExp').value = row.TypeExp || '';
   $('fTypePayment').value = row.TypePayment || '';
@@ -958,15 +1335,98 @@ function openEditModal(no) {
   $('fRefNo').value = row.RefNo || '';
   $('fTotalAmount').value = num(row.TotalAmount);
   $('fDatePayment').value = fmtDateShort(row.DatePayment);
-  $('fPayAttachment').value = row.PayAttachment || '';
   $('fRemark').value = row.Remark || '';
 
+  attachments = splitAttachments(row.PayAttachment).map((url, i) => ({ url, name: '附件 ' + (i + 1) }));
+  renderAttachments();
+
+  closeAllCombos();
   $('invoiceModal').classList.add('open');
 }
 
 function closeModal(id) {
   const el = $(id);
   if (el) el.classList.remove('open');
+  closeAllCombos();
+}
+
+/* ============================================================
+   附件上传 ImgBB（通过 Apps Script 代理）
+   ============================================================ */
+function readFileAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('读取文件失败'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function uploadFiles(files) {
+  if (uploading) { alert('正在上传，请稍候'); return; }
+  if (!API_URL) { alert('Demo 模式不支持上传附件'); return; }
+  if (!imgbbKey) { alert('未在 INVBASEURL Sheet 中读取到 ImgBB API Key，请检查配置'); return; }
+
+  uploading = true;
+  const hint = $('uploadHint');
+  hint.textContent = '上传中...';
+  hint.classList.add('uploading');
+
+  for (const file of files) {
+    if (!file.type.startsWith('image/')) {
+      alert('仅支持图片文件：' + file.name);
+      continue;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      alert('图片过大（>8MB）：' + file.name);
+      continue;
+    }
+    try {
+      const base64 = await readFileAsDataURL(file);
+      const json = await apiPost({
+        action: 'uploadImage',
+        imageBase64: base64,
+        filename: file.name,
+        mimeType: file.type
+      });
+      if (json.status !== 'success' || !json.url) throw new Error(json.message || '上传失败');
+      attachments.push({ url: json.url, name: file.name });
+      renderAttachments();
+    } catch (err) {
+      console.error(err);
+      alert('上传失败 ' + file.name + '：' + (err.message || err));
+    }
+  }
+
+  uploading = false;
+  hint.textContent = '支持多张图片，上传后链接以逗号分隔保存';
+  hint.classList.remove('uploading');
+}
+
+function initUpload() {
+  const btn = $('uploadBtn');
+  const input = $('fAttachmentInput');
+  const list = $('attachmentList');
+
+  if (btn && input) {
+    btn.addEventListener('click', () => input.click());
+    input.addEventListener('change', async e => {
+      const files = [...e.target.files];
+      if (!files.length) return;
+      await uploadFiles(files);
+      e.target.value = '';
+    });
+  }
+
+  if (list) {
+    list.addEventListener('click', e => {
+      const btn = e.target.closest('.remove-attach');
+      if (!btn) return;
+      const idx = Number(btn.dataset.index);
+      attachments.splice(idx, 1);
+      renderAttachments();
+    });
+  }
 }
 
 /* ============================================================
@@ -975,7 +1435,8 @@ function closeModal(id) {
 function collectForm() {
   return {
     Date: $('fDate').value,
-    Code: $('fCode').value.trim(),
+    Group: $('fGroup').value.trim(),
+    Company: $('fCompany').value.trim(),
     SupName: $('fSupName').value.trim(),
     TypeExp: $('fTypeExp').value.trim(),
     TypePayment: $('fTypePayment').value.trim(),
@@ -983,7 +1444,7 @@ function collectForm() {
     RefNo: $('fRefNo').value.trim(),
     TotalAmount: num($('fTotalAmount').value),
     DatePayment: $('fDatePayment').value,
-    PayAttachment: $('fPayAttachment').value.trim(),
+    PayAttachment: attachments.map(a => a.url).join(', '),
     Remark: $('fRemark').value.trim()
   };
 }
@@ -991,6 +1452,7 @@ function collectForm() {
 async function handleSave(e) {
   e.preventDefault();
   const data = collectForm();
+
   if (!data.Date) { alert('请填写日期'); return; }
   if (!data.SupName) { alert('请填写供应商'); return; }
   if (!(data.TotalAmount > 0)) { alert('金额必须大于 0'); return; }
@@ -1002,29 +1464,27 @@ async function handleSave(e) {
 
   try {
     if (!API_URL) {
-      // Demo 模式
-      const rows = demoLoad(currentMonth);
-      if (editingNo === null) {
-        const maxNo = rows.reduce((m, r) => Math.max(m, num(r['No.'])), 0);
-        data['No.'] = maxNo + 1;
-        rows.push(data);
-      } else {
-        const idx = rows.findIndex(r => String(r['No.']) === String(editingNo));
-        if (idx >= 0) rows[idx] = { ...rows[idx], ...data };
-      }
-      demoSave(currentMonth, rows);
-      await new Promise(r => setTimeout(r, 200));
-    } else {
-      const payload = editingNo === null
-        ? { action: 'addInvoice', month: currentMonth, data }
-        : { action: 'updateInvoice', month: currentMonth, no: editingNo, data };
-      const json = await apiPost(payload);
-      if (json.status !== 'success') throw new Error(json.message || '保存失败');
+      alert('Demo 模式保存未实现，请配置 API_URL');
+      throw new Error('Demo 模式未实现保存');
+    }
+
+    const payload = editingNo === null
+      ? { action: 'addInvoice', month: currentMonth, data }
+      : { action: 'updateInvoice', month: currentMonth, no: editingNo, data };
+
+    const json = await apiPost(payload);
+    if (json.status !== 'success') throw new Error(json.message || '保存失败');
+
+    const targetMonth = monthFromDateJS(data.Date);
+    if (targetMonth && targetMonth !== currentMonth) {
+      currentMonth = targetMonth;
+      $('monthSelect').value = targetMonth;
+      try { localStorage.setItem('invoicesActiveMonth', targetMonth); } catch (e) {}
     }
 
     closeModal('invoiceModal');
     await loadInvoices();
-    setBadge('ok', '已保存 · ' + currentMonth);
+    setBadge('ok', '已保存 · ' + (targetMonth || currentMonth));
   } catch (err) {
     console.error(err);
     alert('保存失败：' + (err.message || err));
@@ -1037,13 +1497,9 @@ async function handleSave(e) {
 async function confirmDelete(no) {
   if (!confirm(`确定删除账单 #${no} 吗？此操作不可撤销。`)) return;
   try {
-    if (!API_URL) {
-      const rows = demoLoad(currentMonth).filter(r => String(r['No.']) !== String(no));
-      demoSave(currentMonth, rows);
-    } else {
-      const json = await apiPost({ action: 'deleteInvoice', month: currentMonth, no });
-      if (json.status !== 'success') throw new Error(json.message || '删除失败');
-    }
+    if (!API_URL) { alert('Demo 模式不支持删除'); return; }
+    const json = await apiPost({ action: 'deleteInvoice', month: currentMonth, no });
+    if (json.status !== 'success') throw new Error(json.message || '删除失败');
     await loadInvoices();
     setBadge('ok', '已删除 #' + no);
   } catch (err) {
@@ -1102,7 +1558,6 @@ function initNavbar() {
 }
 
 function initFilters() {
-  // 搜索（防抖）
   const si = $('searchInput');
   if (si) si.addEventListener('input', e => {
     clearTimeout(searchTimer);
@@ -1112,7 +1567,6 @@ function initFilters() {
     }, 180);
   });
 
-  // 付款状态 chips
   const chipsWrap = $('payStatusChips');
   if (chipsWrap) chipsWrap.addEventListener('click', e => {
     const btn = e.target.closest('.chip');
@@ -1122,13 +1576,34 @@ function initFilters() {
     applyFilter();
   });
 
-  // 清除
+  const mapping = [
+    ['filterPaymentType', v => paymentTypeFilter = v],
+    ['filterTypeExp', v => typeExpFilter = v],
+    ['filterSup', v => supFilter = v],
+    ['filterCompany', v => companyFilter = v]
+  ];
+  mapping.forEach(([id, setter]) => {
+    const el = $(id);
+    if (el) el.addEventListener('change', e => {
+      setter(e.target.value);
+      applyFilter();
+    });
+  });
+
   const clearBtn = $('clearFilterBtn');
   if (clearBtn) clearBtn.addEventListener('click', () => {
     searchTerm = '';
     payStatusFilter = 'all';
+    paymentTypeFilter = '';
+    typeExpFilter = '';
+    supFilter = '';
+    companyFilter = '';
+
     if (si) si.value = '';
-    chipsWrap.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'all'));
+    ['filterPaymentType','filterTypeExp','filterSup','filterCompany'].forEach(id => {
+      const el = $(id); if (el) el.value = '';
+    });
+    if (chipsWrap) chipsWrap.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'all'));
     applyFilter();
   });
 }
@@ -1137,6 +1612,7 @@ function initTopbar() {
   const sel = $('monthSelect');
   if (sel) sel.addEventListener('change', e => {
     currentMonth = e.target.value;
+    try { localStorage.setItem('invoicesActiveMonth', currentMonth); } catch (err) {}
     loadInvoices();
   });
 
@@ -1170,6 +1646,54 @@ function initActions() {
 }
 
 /* ============================================================
+   快捷键
+   ============================================================ */
+function focusNextField(el) {
+  const focusables = Array.from(document.querySelectorAll(
+    '#invoiceForm input:not([type="hidden"]):not([type="file"]):not([disabled]), #invoiceForm select:not([disabled]), #invoiceForm textarea:not([disabled])'
+  )).filter(x => x.offsetParent !== null);
+  const idx = focusables.indexOf(el);
+  if (idx >= 0 && idx < focusables.length - 1) focusables[idx + 1].focus();
+}
+
+function initFormShortcuts() {
+  const form = $('invoiceForm');
+  if (!form) return;
+
+  form.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const t = e.target;
+
+    if (t.tagName === 'TEXTAREA' && t.id === 'fRemark') {
+      e.preventDefault();
+      if (typeof form.requestSubmit === 'function') form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      return;
+    }
+
+    if (t.tagName === 'TEXTAREA') return;
+
+    if (t.closest('.combo') && t.closest('.combo').classList.contains('open')) {
+      return;
+    }
+
+    if (t.tagName === 'INPUT' || t.tagName === 'SELECT') {
+      e.preventDefault();
+      focusNextField(t);
+    }
+  });
+}
+
+function initAltShortcut() {
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Alt' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      e.preventDefault();
+      if (!$('invoiceModal').classList.contains('open')) openAddModal();
+    }
+  });
+}
+
+/* ============================================================
    启动
    ============================================================ */
 document.addEventListener('DOMContentLoaded', () => {
@@ -1178,10 +1702,13 @@ document.addEventListener('DOMContentLoaded', () => {
   initTopbar();
   initModalClose();
   initActions();
-  fillDatalists();
+  initCombos();
+  initUpload();
+  initFormShortcuts();
+  initAltShortcut();
   renderTableHead();
+  renderAttachments();
 
-  // 从 localStorage 恢复上次月份
   try {
     const saved = localStorage.getItem('invoicesActiveMonth');
     if (saved && MONTHS.includes(saved)) {
@@ -1189,12 +1716,12 @@ document.addEventListener('DOMContentLoaded', () => {
       $('monthSelect').value = saved;
     }
   } catch (e) {}
-  $('monthSelect').addEventListener('change', e => {
-    try { localStorage.setItem('invoicesActiveMonth', e.target.value); } catch (err) {}
-  });
 
   if (!API_URL) {
     setBadge('', 'Demo 模式 · 数据存于浏览器');
+    applyOptions(DEFAULT_OPTIONS);
+  } else {
+    loadBootstrap();
   }
 
   loadInvoices();
