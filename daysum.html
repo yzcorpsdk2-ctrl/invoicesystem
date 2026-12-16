@@ -273,9 +273,13 @@ body {
   font-size: .86rem; color: var(--epf-blue); display: flex; align-items: center; gap: .45rem;
 }
 .chart-wrap { position: relative; height: 320px; }
+.chart-wrap.small { height: 260px; }
 .chart-empty {
   height: 100%; display: flex; align-items: center; justify-content: center;
   color: #94a3b8; font-size: .82rem;
+}
+.charts-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: .75rem;
 }
 
 /* Table */
@@ -311,11 +315,64 @@ body {
 .net-positive { color: #0f7a54; font-weight: 800; }
 .net-negative { color: #dc2626; font-weight: 800; }
 
+/* Modal */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  display: none; align-items: center; justify-content: center;
+  padding: 1rem; background: rgba(11,27,48,.55);
+  backdrop-filter: blur(2px);
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 12px; width: 100%; max-width: 720px;
+  max-height: 92vh; display: flex; flex-direction: column;
+  box-shadow: 0 24px 60px rgba(11,27,48,.35);
+  animation: fadeSlide .18s ease;
+}
+.modal-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .85rem 1.1rem; border-bottom: 1px solid var(--epf-border-soft);
+}
+.modal-head h3 { font-size: .92rem; color: var(--epf-blue); display: flex; align-items: center; gap: .45rem; }
+.modal-close {
+  border: none; background: transparent; font-size: 1.35rem; line-height: 1;
+  color: var(--epf-muted); cursor: pointer; padding: 0 .2rem; transition: color .12s;
+}
+.modal-close:hover { color: #dc2626; }
+.modal-body {
+  padding: .9rem 1.1rem; overflow-y: auto;
+  display: flex; flex-direction: column; gap: .75rem;
+}
+.modal-foot {
+  display: flex; justify-content: flex-end; gap: .5rem;
+  padding: .75rem 1.1rem; border-top: 1px solid var(--epf-border-soft);
+  background: #fbfdff; border-radius: 0 0 12px 12px;
+}
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+.form-row { display: flex; flex-direction: column; gap: .35rem; }
+.form-row > label {
+  font-size: .72rem; font-weight: 700; color: var(--epf-muted);
+  text-transform: uppercase; letter-spacing: .05em;
+}
+.form-row input, .form-row select, .form-row textarea {
+  width: 100%; padding: .45rem .65rem;
+  border: 1px solid var(--epf-border); border-radius: 6px;
+  font-family: inherit; font-size: .85rem; color: var(--epf-text);
+  background: #fff;
+}
+.form-row textarea { resize: vertical; min-height: 60px; }
+.modal-tip {
+  font-size: .72rem; color: var(--epf-muted);
+  background: var(--epf-blue-soft); border-radius: 6px; padding: .45rem .6rem;
+}
+
 /* Responsive */
 @media (max-width: 900px) {
   body { overflow: auto; }
   .main-layout { height: auto; padding: 1rem; }
   .filter-stats { margin-left: 0; width: 100%; justify-content: flex-end; }
+  .charts-grid { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 768px) {
   .navbar { padding: 0 0.5rem; }
@@ -437,11 +494,18 @@ body {
   <button class="btn" id="importBtn" type="button" title="导入 SALES Excel/CSV" disabled>
     <i class="fas fa-file-import"></i> IMPORT SALES
   </button>
+  <button class="btn" id="importSalaryBtn" type="button" title="导入 SALARY Excel/CSV" disabled>
+    <i class="fas fa-file-import"></i> IMPORT SALARY
+  </button>
   <button class="btn btn-success" id="exportBtn" type="button" title="导出当前 SALES" disabled>
     <i class="fas fa-file-export"></i> EXPORT SALES
   </button>
+  <button class="btn btn-success" id="exportReportBtn" type="button" title="导出报表" disabled>
+    <i class="fas fa-file-export"></i> EXPORT 报表
+  </button>
 
   <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" style="display:none;">
+  <input type="file" id="salaryFileInput" accept=".xlsx,.xls,.csv" style="display:none;">
 </div>
 
 <!-- ================= MAIN ================= -->
@@ -452,6 +516,13 @@ body {
 
   <!-- FILTER -->
   <div class="filter-row">
+    <div class="select-wrap" style="min-width:180px;">
+      <select id="companySelect" title="按公司筛选" disabled>
+        <option value="">公司: 全部</option>
+      </select>
+      <i class="fas fa-caret-down"></i>
+    </div>
+
     <div class="search-box">
       <i class="fas fa-search"></i>
       <input type="text" id="searchInput" placeholder="搜索 SALES 日期 / GROSS / SST / ROUNDING / NETT…">
@@ -468,7 +539,7 @@ body {
     </div>
   </div>
 
-  <!-- CHART -->
+  <!-- DAILY CHART -->
   <div class="chart-card">
     <div class="section-head">
       <h3><i class="fas fa-chart-column"></i> 每日收入 / 开销 / 净收入</h3>
@@ -477,6 +548,40 @@ body {
     <div class="chart-wrap">
       <canvas id="dailyChart"></canvas>
       <div class="chart-empty" id="chartEmpty" style="display:none;">当前月份没有可绘制的数据</div>
+    </div>
+  </div>
+
+  <!-- TYPE EXPENSES / TYPE PAYMENT -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="section-head">
+        <h3><i class="fas fa-tags"></i> 当月 Type Expenses 开销</h3>
+      </div>
+      <div class="chart-wrap small">
+        <canvas id="expenseChart"></canvas>
+        <div class="chart-empty" id="expenseChartEmpty" style="display:none;">当前筛选没有开销数据</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="section-head">
+        <h3><i class="fas fa-credit-card"></i> 当月 Type Payment 开销</h3>
+      </div>
+      <div class="chart-wrap small">
+        <canvas id="paymentChart"></canvas>
+        <div class="chart-empty" id="paymentChartEmpty" style="display:none;">当前筛选没有付款方式数据</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SALARY CHART -->
+  <div class="chart-card">
+    <div class="section-head">
+      <h3><i class="fas fa-users"></i> 当月 SALARY 可视化</h3>
+      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，按 MONTH 筛选</span>
+    </div>
+    <div class="chart-wrap small">
+      <canvas id="salaryChart"></canvas>
+      <div class="chart-empty" id="salaryChartEmpty" style="display:none;">当前月份没有 SALARY 数据</div>
     </div>
   </div>
 
@@ -530,6 +635,92 @@ body {
     </div>
   </div>
 
+  <!-- SALARY TABLE -->
+  <div class="section-card">
+    <div class="section-head">
+      <h3><i class="fas fa-money-check-alt"></i> SALARY 明细</h3>
+      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，按 MONTH 筛选</span>
+    </div>
+    <div class="table-wrapper">
+      <div class="table-scroll">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>MONTH</th>
+              <th class="text-right">SST</th>
+              <th class="text-right">SALARY</th>
+              <th class="text-right">公司 EPF</th>
+              <th class="text-right">公司 SOCSO</th>
+              <th class="text-right">公司 EIS</th>
+              <th class="text-right">员工 EPF</th>
+              <th class="text-right">员工 SOCSO</th>
+              <th class="text-right">员工 EIS</th>
+              <th class="text-right">24lindungan</th>
+            </tr>
+          </thead>
+          <tbody id="salaryTableBody">
+            <tr><td colspan="10" style="text-align:center;padding:2rem;color:#94a3b8;">请先选择 YEAR 年份...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ================= EXPORT REPORT MODAL ================= -->
+<div class="modal-overlay" id="exportReportModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3><i class="fas fa-file-export"></i> EXPORT 报表</h3>
+      <button class="modal-close" type="button" data-close="exportReportModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-tip">
+        选择 年份 + 月份 + 公司 后生成报表。公式：Balance = Sales - 开支 - 工资 - EPF - SOKSO - SST。
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label for="reportYearSelect">YEAR / 年份</label>
+          <select id="reportYearSelect"></select>
+        </div>
+        <div class="form-row">
+          <label for="reportMonthSelect">MONTH / 月份</label>
+          <select id="reportMonthSelect">
+            <option value="JAN">JAN · 一月</option>
+            <option value="FEB">FEB · 二月</option>
+            <option value="MAR">MAR · 三月</option>
+            <option value="APR">APR · 四月</option>
+            <option value="MAY">MAY · 五月</option>
+            <option value="JUN">JUN · 六月</option>
+            <option value="JUL">JUL · 七月</option>
+            <option value="AUG">AUG · 八月</option>
+            <option value="SEP">SEP · 九月</option>
+            <option value="OCT">OCT · 十月</option>
+            <option value="NOV">NOV · 十一月</option>
+            <option value="DEC">DEC · 十二月</option>
+          </select>
+        </div>
+        <div class="form-row" style="grid-column:1/-1;">
+          <label for="reportCompanySelect">COMPANY / 公司</label>
+          <select id="reportCompanySelect"></select>
+        </div>
+        <div class="form-row" style="grid-column:1/-1;">
+          <label for="reportPreview">预览</label>
+          <textarea id="reportPreview" readonly style="min-height:220px;font-family:Consolas,monospace;"></textarea>
+        </div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="exportReportModal">关闭</button>
+      <button class="btn" type="button" id="generateReportBtn">
+        <i class="fas fa-calculator"></i> 生成预览
+      </button>
+      <button class="btn btn-success" type="button" id="downloadReportBtn">
+        <i class="fas fa-download"></i> 下载 TXT
+      </button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -544,6 +735,7 @@ const MONTH_LABELS = {
   JUL:'七月', AUG:'八月', SEP:'九月', OCT:'十月', NOV:'十一月', DEC:'十二月'
 };
 const SALES_HEADERS = ['DATE','GROSS','SST','ROUNDING','NETT'];
+const SALARY_HEADERS = ['MONTH','SST','SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan'];
 
 /* ============================================================
    状态
@@ -552,18 +744,27 @@ let activeApiUrl = '';
 let yearList = [];
 let currentMonth = 'JAN';
 let allInvoices = [];
+let filteredInvoices = [];
 let allSales = [];
+let allSalary = [];
 let dailyRows = [];
 let filteredSales = [];
+let companyOptions = [];
+let companyFilter = '';
 let searchTerm = '';
 let searchTimer = null;
+
 let dailyChart = null;
+let expenseChart = null;
+let paymentChart = null;
+let salaryChart = null;
+let lastReportText = '';
 
 /* ============================================================
    工具
    ============================================================ */
 const $ = id => document.getElementById(id);
-const num = v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; };
+const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g,'')); return isNaN(n) ? 0 : n; };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad2 = n => String(n).padStart(2, '0');
 const fmtRM = v => 'RM ' + Number(v || 0).toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -608,6 +809,10 @@ function yearFromDate(dateStr) {
   return m ? m[1] : '';
 }
 
+function normalizeSalaryHeader(s) {
+  return String(s || '').trim().toLowerCase().replace(/\s+/g, '');
+}
+
 /* ============================================================
    API
    ============================================================ */
@@ -635,7 +840,46 @@ async function apiPost(payload, urlOverride) {
 }
 
 /* ============================================================
-   年份列表：读取 INVBASEURL
+   Company 选项
+   ============================================================ */
+function normalizeCompanies(list) {
+  const arr = Array.isArray(list) ? list : [];
+  const set = new Set();
+  arr.forEach(c => {
+    if (!c) return;
+    const v = typeof c === 'string' ? c : (c.value || c.label || '');
+    const s = String(v).trim();
+    if (s) set.add(s);
+  });
+  return [...set].sort((a, b) => a.localeCompare(b));
+}
+
+function fillCompanySelect() {
+  const sel = $('companySelect');
+  if (!sel) return;
+  const cur = companyFilter;
+  sel.innerHTML = '<option value="">公司: 全部</option>' +
+    companyOptions.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  if (companyOptions.some(c => c.toLowerCase() === String(cur).toLowerCase())) {
+    sel.value = companyOptions.find(c => c.toLowerCase() === String(cur).toLowerCase());
+  } else {
+    companyFilter = '';
+    sel.value = '';
+  }
+}
+
+function updateCompanyOptionsFromInvoices() {
+  const set = new Set(companyOptions);
+  allInvoices.forEach(r => {
+    const c = String(r.Company || '').trim();
+    if (c) set.add(c);
+  });
+  companyOptions = [...set].sort((a, b) => a.localeCompare(b));
+  fillCompanySelect();
+}
+
+/* ============================================================
+   年份列表：读取 INVBASEURL + 公司选项
    ============================================================ */
 async function initYears() {
   const sel = $('yearSelect');
@@ -648,6 +892,9 @@ async function initYears() {
     const json = await apiGet({ action: 'getBootstrap' }, DEFAULT_API_URL);
     if (json && json.status === 'success' && Array.isArray(json.baseUrls)) {
       list = json.baseUrls.filter(it => it && it.name && it.url);
+    }
+    if (json && json.options && Array.isArray(json.options.companies)) {
+      companyOptions = normalizeCompanies(json.options.companies);
     }
   } catch (err) {
     console.error('读取 INVBASEURL 失败', err);
@@ -664,7 +911,12 @@ async function initYears() {
   $('monthSelect').disabled = true;
   $('refreshBtn').disabled = true;
   $('importBtn').disabled = true;
+  $('importSalaryBtn').disabled = true;
   $('exportBtn').disabled = true;
+  $('exportReportBtn').disabled = true;
+  $('companySelect').disabled = true;
+
+  fillCompanySelect();
 
   const params = new URLSearchParams(window.location.search);
   const paramYear = params.get('year');
@@ -686,7 +938,9 @@ async function initYears() {
 
   setBadge('', '请先选择 YEAR 年份');
   allInvoices = [];
+  filteredInvoices = [];
   allSales = [];
+  allSalary = [];
   dailyRows = [];
   filteredSales = [];
   renderAll();
@@ -702,9 +956,14 @@ async function onYearChange(yearName) {
     $('monthSelect').disabled = true;
     $('refreshBtn').disabled = true;
     $('importBtn').disabled = true;
+    $('importSalaryBtn').disabled = true;
     $('exportBtn').disabled = true;
+    $('exportReportBtn').disabled = true;
+    $('companySelect').disabled = true;
     allInvoices = [];
+    filteredInvoices = [];
     allSales = [];
+    allSalary = [];
     dailyRows = [];
     filteredSales = [];
     renderAll();
@@ -716,7 +975,10 @@ async function onYearChange(yearName) {
   $('monthSelect').disabled = false;
   $('refreshBtn').disabled = false;
   $('importBtn').disabled = false;
+  $('importSalaryBtn').disabled = false;
   $('exportBtn').disabled = false;
+  $('exportReportBtn').disabled = false;
+  $('companySelect').disabled = false;
 
   try {
     const saved = localStorage.getItem('daysumActiveMonth');
@@ -742,17 +1004,20 @@ async function loadInvoices() {
     allInvoices = rows.map(r => ({
       'No.': r['No.'] ?? r.No ?? '',
       Date: normalizeDate(r.Date ?? r.date ?? ''),
-      Company: r.Company ?? '',
+      Company: String(r.Company ?? '').trim(),
       SupName: r.SupName ?? '',
-      TypeExp: r.TypeExp ?? '',
-      TypePayment: r.TypePayment ?? '',
+      TypeExp: String(r.TypeExp ?? '').trim(),
+      TypePayment: String(r.TypePayment ?? '').trim(),
       TotalAmount: num(r.TotalAmount ?? r.totalAmount ?? 0),
       Remark: r.Remark ?? ''
     }));
+    updateCompanyOptionsFromInvoices();
+    applyCompanyFilter();
     return { ok: true };
   } catch (err) {
     console.error('loadInvoices error:', err);
     allInvoices = [];
+    filteredInvoices = [];
     return { ok: false, error: err };
   }
 }
@@ -778,6 +1043,36 @@ async function loadSales() {
   }
 }
 
+async function loadSalary() {
+  try {
+    const json = await apiGet({ action: 'getSalary', month: currentMonth });
+    if (json.status !== 'success') throw new Error(json.message || '读取 SALARY 失败');
+    const rows = Array.isArray(json.data) ? json.data : [];
+    allSalary = rows.map(r => {
+      const o = { MONTH: String(r.MONTH || '').trim().toUpperCase() };
+      SALARY_HEADERS.forEach(h => {
+        if (h === 'MONTH') return;
+        o[h] = num(r[h]);
+      });
+      return o;
+    }).filter(r => MONTHS.includes(r.MONTH));
+    return { ok: true };
+  } catch (err) {
+    console.error('loadSalary error:', err);
+    allSalary = [];
+    return { ok: false, error: err };
+  }
+}
+
+function applyCompanyFilter() {
+  if (!companyFilter) {
+    filteredInvoices = [...allInvoices];
+    return;
+  }
+  const target = companyFilter.trim().toLowerCase();
+  filteredInvoices = allInvoices.filter(r => String(r.Company || '').trim().toLowerCase() === target);
+}
+
 async function loadAll() {
   if (!activeApiUrl) return;
   setBadge('busy', '加载 ' + currentMonth + ' 数据...');
@@ -785,9 +1080,12 @@ async function loadAll() {
     `<tr><td colspan="5" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
   $('dailyTableBody').innerHTML =
     `<tr><td colspan="4" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
+  $('salaryTableBody').innerHTML =
+    `<tr><td colspan="10" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
 
-  const [invRes, salRes] = await Promise.all([loadInvoices(), loadSales()]);
+  const [invRes, salRes, payRes] = await Promise.all([loadInvoices(), loadSales(), loadSalary()]);
 
+  applyCompanyFilter();
   buildDailyRows();
   renderAll();
 
@@ -803,6 +1101,8 @@ async function loadAll() {
 
   if (!invRes.ok) {
     setBadge('err', 'INVOICES 加载失败');
+  } else if (!payRes.ok) {
+    setBadge('err', 'SALARY 加载失败');
   } else {
     setBadge('ok', `${$('yearSelect').value || ''} · ${currentMonth} · SALES ${allSales.length} 笔`);
   }
@@ -818,7 +1118,7 @@ function buildDailyRows() {
     map[d].income += num(r.NETT);
   });
 
-  allInvoices.forEach(r => {
+  filteredInvoices.forEach(r => {
     const d = normalizeDate(r.Date);
     if (!d) return;
     if (!map[d]) map[d] = { date: d, income: 0, expense: 0 };
@@ -836,8 +1136,11 @@ function buildDailyRows() {
 function renderAll() {
   renderKpi();
   renderChart();
+  renderCategoryCharts();
+  renderSalaryChart();
   renderDailyTable();
   renderSalesTable();
+  renderSalaryTable();
 }
 
 function renderKpi() {
@@ -864,7 +1167,7 @@ function renderKpi() {
       <div class="kpi-body">
         <div class="kpi-label">月开销</div>
         <div class="kpi-value">${fmtRM(totalExpense)}</div>
-        <div class="kpi-sub">INVOICES.TotalAmount 合计</div>
+        <div class="kpi-sub">${companyFilter ? esc(companyFilter) : '全部公司'} · INVOICES</div>
       </div>
     </div>
     <div class="kpi-card c-blue">
@@ -969,9 +1272,147 @@ function renderChart() {
         x: { grid: { display: false } },
         y: {
           beginAtZero: true,
-          ticks: {
-            callback: v => 'RM ' + Number(v).toLocaleString('en-MY')
+          ticks: { callback: v => 'RM ' + Number(v).toLocaleString('en-MY') }
+        }
+      }
+    }
+  });
+}
+
+function aggregateInvoices(key) {
+  const map = {};
+  filteredInvoices.forEach(r => {
+    const k = String(r[key] || '').trim() || '(未填写)';
+    map[k] = (map[k] || 0) + num(r.TotalAmount);
+  });
+  return Object.entries(map)
+    .filter(([, v]) => v !== 0)
+    .sort((a, b) => b[1] - a[1]);
+}
+
+function buildDoughnut(canvasId, emptyId, labels, data) {
+  const canvas = $(canvasId);
+  const empty = $(emptyId);
+  if (!canvas) return null;
+
+  if (!labels.length || data.every(v => !v)) {
+    canvas.style.display = 'none';
+    if (empty) empty.style.display = 'flex';
+    return null;
+  }
+
+  canvas.style.display = 'block';
+  if (empty) empty.style.display = 'none';
+
+  const palette = [
+    '#4d9fff','#34d399','#fbbf24','#fb7185','#a78bfa','#f97316',
+    '#14b8a6','#e879f9','#60a5fa','#84cc16','#f43f5e','#8b5cf6'
+  ];
+
+  return new Chart(canvas.getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data,
+        backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+        borderWidth: 1,
+        borderColor: '#fff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'right' },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.label}: ${fmtRM(ctx.parsed)}`
           }
+        }
+      }
+    }
+  });
+}
+
+function renderCategoryCharts() {
+  if (expenseChart) { expenseChart.destroy(); expenseChart = null; }
+  if (paymentChart) { paymentChart.destroy(); paymentChart = null; }
+
+  const expEntries = aggregateInvoices('TypeExp');
+  expenseChart = buildDoughnut(
+    'expenseChart',
+    'expenseChartEmpty',
+    expEntries.map(e => e[0]),
+    expEntries.map(e => e[1])
+  );
+
+  const payEntries = aggregateInvoices('TypePayment');
+  paymentChart = buildDoughnut(
+    'paymentChart',
+    'paymentChartEmpty',
+    payEntries.map(e => e[0]),
+    payEntries.map(e => e[1])
+  );
+}
+
+function renderSalaryChart() {
+  const canvas = $('salaryChart');
+  const empty = $('salaryChartEmpty');
+  if (!canvas) return;
+
+  if (salaryChart) {
+    salaryChart.destroy();
+    salaryChart = null;
+  }
+
+  if (!allSalary.length) {
+    canvas.style.display = 'none';
+    if (empty) empty.style.display = 'flex';
+    return;
+  }
+
+  const fields = ['SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan','SST'];
+  const values = fields.map(f => allSalary.reduce((s, r) => s + num(r[f]), 0));
+
+  if (values.every(v => !v)) {
+    canvas.style.display = 'none';
+    if (empty) empty.style.display = 'flex';
+    return;
+  }
+
+  canvas.style.display = 'block';
+  if (empty) empty.style.display = 'none';
+
+  salaryChart = new Chart(canvas.getContext('2d'), {
+    type: 'bar',
+    data: {
+      labels: fields,
+      datasets: [{
+        label: 'SALARY 项目',
+        data: values,
+        backgroundColor: 'rgba(77,159,255,0.75)',
+        borderColor: '#1a4f8a',
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.label}: ${fmtRM(ctx.parsed.y)}`
+          }
+        }
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { callback: v => 'RM ' + Number(v).toLocaleString('en-MY') }
         }
       }
     }
@@ -1025,6 +1466,29 @@ function renderSalesTable() {
   </tr>`).join('');
 }
 
+function renderSalaryTable() {
+  const tbody = $('salaryTableBody');
+  if (!tbody) return;
+
+  if (!allSalary.length) {
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:#94a3b8;">当前月份没有 SALARY 记录</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = allSalary.map(r => `<tr>
+    <td><span class="code-badge">${esc(r.MONTH)}</span></td>
+    <td class="text-right">${fmtNum(r.SST)}</td>
+    <td class="text-right col-name">${fmtRM(r.SALARY)}</td>
+    <td class="text-right">${fmtNum(r['公司 EPF'])}</td>
+    <td class="text-right">${fmtNum(r['公司 SOCSO'])}</td>
+    <td class="text-right">${fmtNum(r['公司 EIS'])}</td>
+    <td class="text-right">${fmtNum(r['员工 EPF'])}</td>
+    <td class="text-right">${fmtNum(r['员工 SOCSO'])}</td>
+    <td class="text-right">${fmtNum(r['员工 EIS'])}</td>
+    <td class="text-right">${fmtNum(r['24lindungan'])}</td>
+  </tr>`).join('');
+}
+
 /* ============================================================
    IMPORT / EXPORT SALES
    ============================================================ */
@@ -1058,7 +1522,6 @@ async function handleImportFile(file) {
       const dateStr = normalizeDate(norm.DATE || norm.DATEOF || '');
       if (!dateStr) return;
 
-      // 只导入当前选择的 MONTH；若年份名是 4 位数字，也限制年份
       if (monthFromDate(dateStr) !== currentMonth) return;
       const yearName = $('yearSelect').value;
       if (/^\d{4}$/.test(String(yearName)) && yearFromDate(dateStr) !== String(yearName)) return;
@@ -1120,6 +1583,253 @@ function exportSales() {
 }
 
 /* ============================================================
+   IMPORT SALARY
+   ============================================================ */
+async function handleImportSalaryFile(file) {
+  if (!file) return;
+  if (!activeApiUrl) {
+    alert('请先选择 YEAR 年份');
+    return;
+  }
+
+  const btn = $('importSalaryBtn');
+  const oldHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 解析中...';
+
+  try {
+    const buf = await file.arrayBuffer();
+    const wb = XLSX.read(buf, { type: 'array', cellDates: true });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const raw = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: true });
+
+    if (!raw.length) throw new Error('文件为空');
+
+    const headers = raw[0].map(normalizeSalaryHeader);
+    const headerMap = {};
+    headers.forEach((h, i) => {
+      if (h) headerMap[h] = i;
+    });
+
+    const missing = SALARY_HEADERS.filter(h => headerMap[normalizeSalaryHeader(h)] === undefined);
+    if (missing.length) {
+      alert('表头不匹配，缺少列：' + missing.join(', '));
+      return;
+    }
+
+    const rows = [];
+    for (let i = 1; i < raw.length; i++) {
+      const row = raw[i];
+      if (!row || row.every(v => String(v ?? '').trim() === '')) continue;
+
+      const o = {};
+      SALARY_HEADERS.forEach(h => {
+        const idx = headerMap[normalizeSalaryHeader(h)];
+        o[h] = row[idx];
+      });
+
+      const month = String(o.MONTH || '').trim().toUpperCase();
+      if (!MONTHS.includes(month)) continue;
+
+      const out = { MONTH: month };
+      SALARY_HEADERS.forEach(h => {
+        if (h === 'MONTH') return;
+        out[h] = num(o[h]);
+      });
+      rows.push(out);
+    }
+
+    if (!rows.length) {
+      alert('没有有效的 SALARY 数据（MONTH 必须为 JAN–DEC）');
+      return;
+    }
+
+    if (!confirm(`将追加导入 ${rows.length} 笔 SALARY 到 SALARY sheet。继续吗？`)) return;
+
+    btn.innerHTML = '<span class="spinner"></span> 导入中...';
+    const json = await apiPost({ action: 'importSalary', rows });
+    if (json.status !== 'success') throw new Error(json.message || '导入失败');
+
+    alert(`导入成功：${json.count ?? rows.length} 笔`);
+    await loadSalary();
+    renderAll();
+  } catch (err) {
+    console.error(err);
+    alert('导入失败：' + (err.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+    $('salaryFileInput').value = '';
+  }
+}
+
+/* ============================================================
+   EXPORT 报表
+   ============================================================ */
+function fillReportSelectors() {
+  const yearSel = $('reportYearSelect');
+  const monthSel = $('reportMonthSelect');
+  const compSel = $('reportCompanySelect');
+  if (!yearSel || !monthSel || !compSel) return;
+
+  yearSel.innerHTML = yearList.map(it =>
+    `<option value="${esc(it.name)}">${esc(it.name)}</option>`
+  ).join('');
+
+  const currentYear = $('yearSelect') ? $('yearSelect').value : '';
+  if (currentYear && yearList.some(it => String(it.name) === String(currentYear))) {
+    yearSel.value = currentYear;
+  }
+
+  monthSel.value = currentMonth;
+
+  const companies = companyOptions.length ? companyOptions : [''];
+  compSel.innerHTML = companies.map(c =>
+    `<option value="${esc(c)}">${esc(c || '(未填写)')}</option>`
+  ).join('');
+
+  if (companyFilter && companies.includes(companyFilter)) {
+    compSel.value = companyFilter;
+  }
+}
+
+function openExportReportModal() {
+  if (!yearList.length) {
+    alert('请先选择 YEAR 年份');
+    return;
+  }
+  fillReportSelectors();
+  $('reportPreview').value = '';
+  lastReportText = '';
+  $('exportReportModal').classList.add('open');
+}
+
+async function fetchReportData(yearName, month, company) {
+  const item = yearList.find(it => String(it.name) === String(yearName));
+  if (!item || !item.url) throw new Error('年份 URL 不存在');
+
+  const url = item.url;
+  const [invJson, salJson, payJson] = await Promise.all([
+    apiGet({ action: 'getInvoices', month }, url),
+    apiGet({ action: 'getSales', month }, url),
+    apiGet({ action: 'getSalary', month }, url)
+  ]);
+
+  if (invJson.status !== 'success') throw new Error(invJson.message || '读取 INVOICES 失败');
+  if (salJson.status !== 'success') throw new Error(salJson.message || '读取 SALES 失败');
+  if (payJson.status !== 'success') throw new Error(payJson.message || '读取 SALARY 失败');
+
+  const invoices = (invJson.data || []).map(r => ({
+    Company: String(r.Company || '').trim(),
+    TotalAmount: num(r.TotalAmount)
+  }));
+
+  const sales = (salJson.data || []).map(r => ({
+    NETT: num(r.NETT),
+    SST: num(r.SST)
+  }));
+
+  const salaryRows = (payJson.data || []).map(r => {
+    const o = {};
+    SALARY_HEADERS.forEach(h => {
+      if (h === 'MONTH') return;
+      o[h] = num(r[h]);
+    });
+    return o;
+  });
+
+  const targetCompany = String(company || '').trim().toLowerCase();
+  const filteredInv = targetCompany
+    ? invoices.filter(r => r.Company.toLowerCase() === targetCompany)
+    : invoices;
+
+  const salesTotal = sales.reduce((s, r) => s + num(r.NETT), 0);
+  const sstTotal = sales.reduce((s, r) => s + num(r.SST), 0);
+  const expenseTotal = filteredInv.reduce((s, r) => s + num(r.TotalAmount), 0);
+
+  const salaryTotal = salaryRows.reduce((s, r) => s + num(r.SALARY), 0);
+  const epfTotal = salaryRows.reduce((s, r) => s + num(r['公司 EPF']), 0);
+  const soksoTotal = salaryRows.reduce((s, r) =>
+    s + num(r['公司 SOCSO']) + num(r['公司 EIS']) + num(r['24lindungan']), 0
+  );
+
+  const balance = salesTotal - expenseTotal - salaryTotal - epfTotal - soksoTotal - sstTotal;
+
+  return {
+    title: `${company || '全部公司'} ${month} ${yearName}`,
+    salesTotal,
+    expenseTotal,
+    salaryTotal,
+    epfTotal,
+    soksoTotal,
+    sstTotal,
+    balance
+  };
+}
+
+function buildReportText(data) {
+  return [
+    data.title + '\t',
+    'Sales：\t' + data.salesTotal.toFixed(2),
+    '开支：\t' + data.expenseTotal.toFixed(2),
+    '工资：\t' + data.salaryTotal.toFixed(2),
+    'Epf：\t' + data.epfTotal.toFixed(2),
+    'Sokso：\t' + data.soksoTotal.toFixed(2),
+    'Sst：\t' + data.sstTotal.toFixed(2),
+    'Balance：\t' + data.balance.toFixed(2)
+  ].join('\n');
+}
+
+async function generateReportPreview() {
+  const yearName = $('reportYearSelect').value;
+  const month = $('reportMonthSelect').value;
+  const company = $('reportCompanySelect').value;
+
+  if (!yearName || !month) {
+    alert('请选择年份和月份');
+    return;
+  }
+
+  const btn = $('generateReportBtn');
+  const oldHtml = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> 计算中...';
+
+  try {
+    const data = await fetchReportData(yearName, month, company);
+    lastReportText = buildReportText(data);
+    $('reportPreview').value = lastReportText;
+  } catch (err) {
+    console.error(err);
+    alert('生成失败：' + (err.message || err));
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = oldHtml;
+  }
+}
+
+function downloadReportTxt() {
+  if (!lastReportText) {
+    alert('请先生成预览');
+    return;
+  }
+  const yearName = $('reportYearSelect').value;
+  const month = $('reportMonthSelect').value;
+  const company = $('reportCompanySelect').value || 'company';
+  const filename = `REPORT_${company}_${month}_${yearName}.txt`.replace(/[\\/:*?"<>|]/g, '_');
+
+  const blob = new Blob([lastReportText], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
    Navbar / 事件
    ============================================================ */
 function initNavbar() {
@@ -1148,6 +1858,24 @@ function initNavbar() {
   });
 }
 
+function initModalClose() {
+  document.querySelectorAll('[data-close]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.close;
+      const el = $(id);
+      if (el) el.classList.remove('open');
+    });
+  });
+  document.querySelectorAll('.modal-overlay').forEach(ov => {
+    ov.addEventListener('click', e => { if (e.target === ov) ov.classList.remove('open'); });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+    }
+  });
+}
+
 function initEvents() {
   const yearSel = $('yearSelect');
   if (yearSel) yearSel.addEventListener('change', e => onYearChange(e.target.value));
@@ -1161,6 +1889,14 @@ function initEvents() {
 
   const refresh = $('refreshBtn');
   if (refresh) refresh.addEventListener('click', loadAll);
+
+  const companySel = $('companySelect');
+  if (companySel) companySel.addEventListener('change', e => {
+    companyFilter = e.target.value;
+    applyCompanyFilter();
+    buildDailyRows();
+    renderAll();
+  });
 
   const searchInput = $('searchInput');
   if (searchInput) searchInput.addEventListener('input', e => {
@@ -1185,8 +1921,24 @@ function initEvents() {
     fileInput.addEventListener('change', e => handleImportFile(e.target.files[0]));
   }
 
+  const importSalaryBtn = $('importSalaryBtn');
+  const salaryFileInput = $('salaryFileInput');
+  if (importSalaryBtn && salaryFileInput) {
+    importSalaryBtn.addEventListener('click', () => salaryFileInput.click());
+    salaryFileInput.addEventListener('change', e => handleImportSalaryFile(e.target.files[0]));
+  }
+
   const exportBtn = $('exportBtn');
   if (exportBtn) exportBtn.addEventListener('click', exportSales);
+
+  const exportReportBtn = $('exportReportBtn');
+  if (exportReportBtn) exportReportBtn.addEventListener('click', openExportReportModal);
+
+  const generateReportBtn = $('generateReportBtn');
+  if (generateReportBtn) generateReportBtn.addEventListener('click', generateReportPreview);
+
+  const downloadReportBtn = $('downloadReportBtn');
+  if (downloadReportBtn) downloadReportBtn.addEventListener('click', downloadReportTxt);
 }
 
 /* ============================================================
@@ -1194,6 +1946,7 @@ function initEvents() {
    ============================================================ */
 document.addEventListener('DOMContentLoaded', async () => {
   initNavbar();
+  initModalClose();
   initEvents();
   await initYears();
 });
