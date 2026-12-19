@@ -100,7 +100,7 @@ body {
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
 
-/* ✅ MENU 跳转按钮（与 sup.html 一致） */
+/* ✅ MENU 跳转按钮 */
 .nav-chat {
   margin-left: auto; align-self: center;
   display: inline-flex; align-items: center; gap: 0.45rem;
@@ -577,11 +577,11 @@ body {
   <div class="chart-card">
     <div class="section-head">
       <h3><i class="fas fa-users"></i> 当月 SALARY 可视化</h3>
-      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，按 MONTH 筛选</span>
+      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，按 YEAR + MONTH 筛选</span>
     </div>
     <div class="chart-wrap small">
       <canvas id="salaryChart"></canvas>
-      <div class="chart-empty" id="salaryChartEmpty" style="display:none;">当前月份没有 SALARY 数据</div>
+      <div class="chart-empty" id="salaryChartEmpty" style="display:none;">当前年份/月份没有 SALARY 数据</div>
     </div>
   </div>
 
@@ -639,13 +639,14 @@ body {
   <div class="section-card">
     <div class="section-head">
       <h3><i class="fas fa-money-check-alt"></i> SALARY 明细</h3>
-      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，按 MONTH 筛选</span>
+      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，严格按 YEAR + MONTH 筛选</span>
     </div>
     <div class="table-wrapper">
       <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
+              <th>YEAR</th>
               <th>MONTH</th>
               <th class="text-right">SST</th>
               <th class="text-right">SALARY</th>
@@ -659,7 +660,7 @@ body {
             </tr>
           </thead>
           <tbody id="salaryTableBody">
-            <tr><td colspan="10" style="text-align:center;padding:2rem;color:#94a3b8;">请先选择 YEAR 年份...</td></tr>
+            <tr><td colspan="11" style="text-align:center;padding:2rem;color:#94a3b8;">请先选择 YEAR 年份...</td></tr>
           </tbody>
         </table>
       </div>
@@ -735,7 +736,8 @@ const MONTH_LABELS = {
   JUL:'七月', AUG:'八月', SEP:'九月', OCT:'十月', NOV:'十一月', DEC:'十二月'
 };
 const SALES_HEADERS = ['DATE','GROSS','SST','ROUNDING','NETT'];
-const SALARY_HEADERS = ['MONTH','SST','SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan'];
+/* ✅ 增加 YEAR 列 */
+const SALARY_HEADERS = ['YEAR','MONTH','SST','SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan'];
 
 /* ============================================================
    状态
@@ -811,6 +813,13 @@ function yearFromDate(dateStr) {
 
 function normalizeSalaryHeader(s) {
   return String(s || '').trim().toLowerCase().replace(/\s+/g, '');
+}
+
+function normalizeYear(v) {
+  const s = String(v ?? '').trim();
+  if (!s) return '';
+  const m = s.match(/(\d{4})/);
+  return m ? m[1] : '';
 }
 
 /* ============================================================
@@ -1024,7 +1033,8 @@ async function loadInvoices() {
 
 async function loadSales() {
   try {
-    const json = await apiGet({ action: 'getSales', month: currentMonth });
+    const yearName = String(($('yearSelect') && $('yearSelect').value) || '').trim();
+    const json = await apiGet({ action: 'getSales', month: currentMonth, year: yearName });
     if (json.status !== 'success') throw new Error(json.message || '读取 SALES 失败');
     const rows = Array.isArray(json.data) ? json.data : [];
     allSales = rows.map(r => ({
@@ -1045,17 +1055,26 @@ async function loadSales() {
 
 async function loadSalary() {
   try {
-    const json = await apiGet({ action: 'getSalary', month: currentMonth });
+    const yearName = String(($('yearSelect') && $('yearSelect').value) || '').trim();
+    const json = await apiGet({ action: 'getSalary', month: currentMonth, year: yearName });
     if (json.status !== 'success') throw new Error(json.message || '读取 SALARY 失败');
     const rows = Array.isArray(json.data) ? json.data : [];
     allSalary = rows.map(r => {
-      const o = { MONTH: String(r.MONTH || '').trim().toUpperCase() };
+      const o = {
+        YEAR: normalizeYear(r.YEAR ?? r.year ?? ''),
+        MONTH: String(r.MONTH ?? r.month ?? '').trim().toUpperCase()
+      };
       SALARY_HEADERS.forEach(h => {
-        if (h === 'MONTH') return;
+        if (h === 'YEAR' || h === 'MONTH') return;
         o[h] = num(r[h]);
       });
       return o;
     }).filter(r => MONTHS.includes(r.MONTH));
+
+    /* ✅ 前端兜底：若行带 YEAR，则必须与所选年份一致 */
+    if (yearName) {
+      allSalary = allSalary.filter(r => !r.YEAR || r.YEAR === yearName);
+    }
     return { ok: true };
   } catch (err) {
     console.error('loadSalary error:', err);
@@ -1081,7 +1100,7 @@ async function loadAll() {
   $('dailyTableBody').innerHTML =
     `<tr><td colspan="4" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
   $('salaryTableBody').innerHTML =
-    `<tr><td colspan="10" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
+    `<tr><td colspan="11" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
 
   const [invRes, salRes, payRes] = await Promise.all([loadInvoices(), loadSales(), loadSalary()]);
 
@@ -1104,7 +1123,8 @@ async function loadAll() {
   } else if (!payRes.ok) {
     setBadge('err', 'SALARY 加载失败');
   } else {
-    setBadge('ok', `${$('yearSelect').value || ''} · ${currentMonth} · SALES ${allSales.length} 笔`);
+    const y = $('yearSelect').value || '';
+    setBadge('ok', `${y} · ${currentMonth} · SALES ${allSales.length} 笔`);
   }
 }
 
@@ -1470,12 +1490,15 @@ function renderSalaryTable() {
   const tbody = $('salaryTableBody');
   if (!tbody) return;
 
+  const y = String(($('yearSelect') && $('yearSelect').value) || '').trim();
+
   if (!allSalary.length) {
-    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:2rem;color:#94a3b8;">当前月份没有 SALARY 记录</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:#94a3b8;">${y ? esc(y) + ' · ' + esc(currentMonth) + ' 没有 SALARY 记录' : '当前月份没有 SALARY 记录'}</td></tr>`;
     return;
   }
 
   tbody.innerHTML = allSalary.map(r => `<tr>
+    <td><span class="code-badge">${esc(r.YEAR || '-')}</span></td>
     <td><span class="code-badge">${esc(r.MONTH)}</span></td>
     <td class="text-right">${fmtNum(r.SST)}</td>
     <td class="text-right col-name">${fmtRM(r.SALARY)}</td>
@@ -1536,7 +1559,7 @@ async function handleImportFile(file) {
     });
 
     if (!rows.length) {
-      alert(`没有找到属于 ${currentMonth} 的 SALES 数据。请检查文件表头是否为 DATE, GROSS, SST, ROUNDING, NETT。`);
+      alert(`没有找到属于 ${$('yearSelect').value} · ${currentMonth} 的 SALES 数据。请检查文件表头是否为 DATE, GROSS, SST, ROUNDING, NETT。`);
       return;
     }
 
@@ -1583,7 +1606,7 @@ function exportSales() {
 }
 
 /* ============================================================
-   IMPORT SALARY
+   IMPORT SALARY（✅ 支持 YEAR，缺 YEAR 时用当前所选年份）
    ============================================================ */
 async function handleImportSalaryFile(file) {
   if (!file) return;
@@ -1598,6 +1621,12 @@ async function handleImportSalaryFile(file) {
   btn.innerHTML = '<span class="spinner"></span> 解析中...';
 
   try {
+    const fallbackYear = String(($('yearSelect') && $('yearSelect').value) || '').trim();
+    if (!/^\d{4}$/.test(fallbackYear)) {
+      alert('请先选择 YEAR 年份（4 位数字）');
+      return;
+    }
+
     const buf = await file.arrayBuffer();
     const wb = XLSX.read(buf, { type: 'array', cellDates: true });
     const ws = wb.Sheets[wb.SheetNames[0]];
@@ -1607,13 +1636,13 @@ async function handleImportSalaryFile(file) {
 
     const headers = raw[0].map(normalizeSalaryHeader);
     const headerMap = {};
-    headers.forEach((h, i) => {
-      if (h) headerMap[h] = i;
-    });
+    headers.forEach((h, i) => { if (h) headerMap[h] = i; });
 
-    const missing = SALARY_HEADERS.filter(h => headerMap[normalizeSalaryHeader(h)] === undefined);
+    /* ✅ YEAR 列可省略；其他列必须存在 */
+    const required = SALARY_HEADERS.filter(h => h !== 'YEAR');
+    const missing = required.filter(h => headerMap[normalizeSalaryHeader(h)] === undefined);
     if (missing.length) {
-      alert('表头不匹配，缺少列：' + missing.join(', '));
+      alert('表头不匹配，缺少列：' + missing.join(', ') + '\n（YEAR 列可省略，将使用当前选择的年份：' + fallbackYear + '）');
       return;
     }
 
@@ -1625,29 +1654,33 @@ async function handleImportSalaryFile(file) {
       const o = {};
       SALARY_HEADERS.forEach(h => {
         const idx = headerMap[normalizeSalaryHeader(h)];
-        o[h] = row[idx];
+        o[h] = idx === undefined ? '' : row[idx];
       });
 
       const month = String(o.MONTH || '').trim().toUpperCase();
       if (!MONTHS.includes(month)) continue;
 
-      const out = { MONTH: month };
+      const year = normalizeYear(o.YEAR) || fallbackYear;
+      if (!/^\d{4}$/.test(year)) continue;
+
+      const out = { YEAR: year, MONTH: month };
       SALARY_HEADERS.forEach(h => {
-        if (h === 'MONTH') return;
+        if (h === 'YEAR' || h === 'MONTH') return;
         out[h] = num(o[h]);
       });
       rows.push(out);
     }
 
     if (!rows.length) {
-      alert('没有有效的 SALARY 数据（MONTH 必须为 JAN–DEC）');
+      alert('没有有效的 SALARY 数据（MONTH 必须为 JAN–DEC，YEAR 为 4 位年份）');
       return;
     }
 
-    if (!confirm(`将追加导入 ${rows.length} 笔 SALARY 到 SALARY sheet。继续吗？`)) return;
+    const matchCount = rows.filter(r => r.YEAR === fallbackYear).length;
+    if (!confirm(`将追加导入 ${rows.length} 笔 SALARY（其中 ${matchCount} 笔属于 ${fallbackYear}）。继续吗？`)) return;
 
     btn.innerHTML = '<span class="spinner"></span> 导入中...';
-    const json = await apiPost({ action: 'importSalary', rows });
+    const json = await apiPost({ action: 'importSalary', rows, year: fallbackYear });
     if (json.status !== 'success') throw new Error(json.message || '导入失败');
 
     alert(`导入成功：${json.count ?? rows.length} 笔`);
@@ -1711,8 +1744,8 @@ async function fetchReportData(yearName, month, company) {
   const url = item.url;
   const [invJson, salJson, payJson] = await Promise.all([
     apiGet({ action: 'getInvoices', month }, url),
-    apiGet({ action: 'getSales', month }, url),
-    apiGet({ action: 'getSalary', month }, url)
+    apiGet({ action: 'getSales', month, year: yearName }, url),
+    apiGet({ action: 'getSalary', month, year: yearName }, url)
   ]);
 
   if (invJson.status !== 'success') throw new Error(invJson.message || '读取 INVOICES 失败');
@@ -1732,7 +1765,7 @@ async function fetchReportData(yearName, month, company) {
   const salaryRows = (payJson.data || []).map(r => {
     const o = {};
     SALARY_HEADERS.forEach(h => {
-      if (h === 'MONTH') return;
+      if (h === 'YEAR' || h === 'MONTH') return;
       o[h] = num(r[h]);
     });
     return o;
