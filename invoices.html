@@ -762,7 +762,6 @@ body {
 /* ============================================================
    配置
    ============================================================ */
-// 默认入口 URL：用于启动时读取 INVBASEURL（getBootstrap -> baseUrls）
 const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwOgogYMOXUll2uyN1DkOlTjx79JWqr075cDZw02IkzjfPpXRVYoMruvpyR1Dmq6I5z/exec';
 
 let activeApiUrl = '';
@@ -773,7 +772,6 @@ const MONTH_LABELS = {
   JUL:'七月', AUG:'八月', SEP:'九月', OCT:'十月', NOV:'十一月', DEC:'十二月'
 };
 
-// 与后端新版 HEADERS 严格一致
 const HEADERS = [
   'No.','Date','Group','Company','SupName','TypeExp','TypePayment',
   'TypeItem','RefNo','TotalAmount','DatePayment','PayAttachment','Remark'
@@ -1027,12 +1025,10 @@ async function initYears() {
     console.error('读取 INVBASEURL 失败', err);
   }
 
-  // 如果 INVBASEURL 为空，保留一个默认入口，避免完全无法使用
   if (!list.length && DEFAULT_API_URL) {
     list = [{ name: '当前默认', url: DEFAULT_API_URL }];
   }
 
-  // 无 API URL 的 Demo 模式
   if (!list.length && !DEFAULT_API_URL) {
     list = [{ name: 'DEMO', url: 'DEMO' }];
   }
@@ -1042,7 +1038,6 @@ async function initYears() {
   sel.innerHTML = '<option value="">-- 选择年份 --</option>' +
     list.map(it => `<option value="${esc(it.name)}" data-url="${esc(it.url)}">${esc(it.name)}</option>`).join('');
 
-  // 未选年份前禁用 MONTH / 刷新 / 新增
   $('monthSelect').disabled = true;
   $('refreshBtn').disabled = true;
   $('addBtn').disabled = true;
@@ -1118,7 +1113,6 @@ async function onYearChange(yearName) {
   $('refreshBtn').disabled = false;
   $('addBtn').disabled = false;
 
-  // 若 URL 已指定月份则保留，否则用本地保存月份
   const urlParams = new URLSearchParams(window.location.search);
   const paramMonth = (urlParams.get('month') || '').toUpperCase();
   if (paramMonth && MONTHS.includes(paramMonth)) {
@@ -1178,7 +1172,6 @@ async function loadInvoicesDemo() {
    ============================================================ */
 async function loadInvoices() {
   if (!activeApiUrl) {
-    // Demo 模式
     if ($('yearSelect') && $('yearSelect').value) {
       await loadInvoicesDemo();
       return;
@@ -1608,7 +1601,7 @@ function createCombo(containerId, inputId, menuId) {
       return;
     }
     menu.innerHTML = list.map((it, idx) =>
-      `<div class="combo-item ${idx === 0 ? 'active' : ''}" data-index="${idx}" title="${esc(it.label)}">${esc(it.label)}</div>`
+      `<div class="combo-item ${idx === combo.activeIndex ? 'active' : ''}" data-index="${idx}" title="${esc(it.label)}">${esc(it.label)}</div>`
     ).join('');
   }
 
@@ -1632,8 +1625,29 @@ function createCombo(containerId, inputId, menuId) {
     close();
   }
 
+  // ★ 新增：通过值设置 Combo 状态（用于 Edit Modal）
+  combo.setValue = function(val) {
+    if (!val) {
+      input.value = '';
+      combo.activeIndex = -1;
+      return;
+    }
+    input.value = val;
+    // 尝试在 items 中找到匹配项并设置 activeIndex
+    const matchIdx = combo.items.findIndex(it => 
+      (it.value || '').toLowerCase() === val.toLowerCase() || 
+      (it.label || '').toLowerCase() === val.toLowerCase()
+    );
+    combo.activeIndex = matchIdx >= 0 ? matchIdx : -1;
+    // 重新渲染以反映高亮状态
+    render();
+  };
+
   input.addEventListener('focus', open);
-  input.addEventListener('input', open);
+  input.addEventListener('input', () => {
+    combo.activeIndex = -1; // 手动输入时重置索引
+    open();
+  });
 
   input.addEventListener('keydown', e => {
     if (!container.classList.contains('open')) return;
@@ -1682,24 +1696,6 @@ function createCombo(containerId, inputId, menuId) {
   document.addEventListener('click', e => {
     if (!container.contains(e.target)) close();
   });
-
-  // ★ 新增：通过值设置选项（用于编辑时回显）
-  combo.setValue = function(val) {
-    if (!val) {
-      input.value = '';
-      return;
-    }
-    const target = combo.items.find(it => it.value === val || it.label === val);
-    if (target) {
-      input.value = target.value || target.label;
-      // 同步内部选中索引，防止下拉菜单高亮错误
-      const idx = combo.visibleItems.indexOf(target);
-      combo.activeIndex = idx >= 0 ? idx : 0;
-    } else {
-      // 如果找不到对应选项（可能是旧数据或手动输入的），保持原值
-      input.value = val;
-    }
-  };
 
   return combo;
 }
@@ -1758,36 +1754,33 @@ function openAddModal() {
 function openEditModal(no) {
   const row = allRows.find(r => String(r['No.']) === String(no));
   if (!row) return;
-  
   editingNo = row['No.'];
   $('modalTitle').textContent = '编辑账单 #' + row['No.'];
   $('modalYearLabel').textContent = $('yearSelect').value || '-';
   $('modalMonthLabel').textContent = currentMonth;
 
-  // 普通字段直接赋值
   $('fDate').value = fmtDateShort(row.Date);
   $('fGroup').value = row.Group || '';
+  
+  // ★ 关键修复：使用 setValue 而不是直接赋值，以同步 Combo 内部状态
+  if (comboInstances.comboCompany) comboInstances.comboCompany.setValue(row.Company || '');
+  else $('fCompany').value = row.Company || '';
+
+  if (comboInstances.comboSup) comboInstances.comboSup.setValue(row.SupName || '');
+  else $('fSupName').value = row.SupName || '';
+
+  if (comboInstances.comboTypeExp) comboInstances.comboTypeExp.setValue(row.TypeExp || '');
+  else $('fTypeExp').value = row.TypeExp || '';
+
+  if (comboInstances.comboTypePayment) comboInstances.comboTypePayment.setValue(row.TypePayment || '');
+  else $('fTypePayment').value = row.TypePayment || '';
+
   $('fTypeItem').value = row.TypeItem || '';
   $('fRefNo').value = row.RefNo || '';
   $('fTotalAmount').value = num(row.TotalAmount);
   $('fDatePayment').value = fmtDateShort(row.DatePayment);
   $('fRemark').value = row.Remark || '';
 
-  // ★ 关键修改：Combo 字段使用 setValue 方法
-  if (comboInstances.comboCompany) {
-    comboInstances.comboCompany.setValue(row.Company || '');
-  }
-  if (comboInstances.comboSup) {
-    comboInstances.comboSup.setValue(row.SupName || '');
-  }
-  if (comboInstances.comboTypeExp) {
-    comboInstances.comboTypeExp.setValue(row.TypeExp || '');
-  }
-  if (comboInstances.comboTypePayment) {
-    comboInstances.comboTypePayment.setValue(row.TypePayment || '');
-  }
-
-  // 附件处理保持不变
   attachments = splitAttachments(row.PayAttachment).map((url, i) => ({ url, name: '附件 ' + (i + 1) }));
   renderAttachments();
 
