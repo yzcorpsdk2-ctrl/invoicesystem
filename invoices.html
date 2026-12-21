@@ -1683,6 +1683,24 @@ function createCombo(containerId, inputId, menuId) {
     if (!container.contains(e.target)) close();
   });
 
+  // ★ 新增：通过值设置选项（用于编辑时回显）
+  combo.setValue = function(val) {
+    if (!val) {
+      input.value = '';
+      return;
+    }
+    const target = combo.items.find(it => it.value === val || it.label === val);
+    if (target) {
+      input.value = target.value || target.label;
+      // 同步内部选中索引，防止下拉菜单高亮错误
+      const idx = combo.visibleItems.indexOf(target);
+      combo.activeIndex = idx >= 0 ? idx : 0;
+    } else {
+      // 如果找不到对应选项（可能是旧数据或手动输入的），保持原值
+      input.value = val;
+    }
+  };
+
   return combo;
 }
 
@@ -1740,23 +1758,36 @@ function openAddModal() {
 function openEditModal(no) {
   const row = allRows.find(r => String(r['No.']) === String(no));
   if (!row) return;
+  
   editingNo = row['No.'];
   $('modalTitle').textContent = '编辑账单 #' + row['No.'];
   $('modalYearLabel').textContent = $('yearSelect').value || '-';
   $('modalMonthLabel').textContent = currentMonth;
 
+  // 普通字段直接赋值
   $('fDate').value = fmtDateShort(row.Date);
   $('fGroup').value = row.Group || '';
-  $('fCompany').value = row.Company || '';
-  $('fSupName').value = row.SupName || '';
-  $('fTypeExp').value = row.TypeExp || '';
-  $('fTypePayment').value = row.TypePayment || '';
   $('fTypeItem').value = row.TypeItem || '';
   $('fRefNo').value = row.RefNo || '';
   $('fTotalAmount').value = num(row.TotalAmount);
   $('fDatePayment').value = fmtDateShort(row.DatePayment);
   $('fRemark').value = row.Remark || '';
 
+  // ★ 关键修改：Combo 字段使用 setValue 方法
+  if (comboInstances.comboCompany) {
+    comboInstances.comboCompany.setValue(row.Company || '');
+  }
+  if (comboInstances.comboSup) {
+    comboInstances.comboSup.setValue(row.SupName || '');
+  }
+  if (comboInstances.comboTypeExp) {
+    comboInstances.comboTypeExp.setValue(row.TypeExp || '');
+  }
+  if (comboInstances.comboTypePayment) {
+    comboInstances.comboTypePayment.setValue(row.TypePayment || '');
+  }
+
+  // 附件处理保持不变
   attachments = splitAttachments(row.PayAttachment).map((url, i) => ({ url, name: '附件 ' + (i + 1) }));
   renderAttachments();
 
