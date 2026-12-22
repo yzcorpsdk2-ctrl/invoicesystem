@@ -967,6 +967,11 @@ let unpaidDrill = { company: '', sup: '' };
 /* ✅ 是否在下次 render 后滚动到底部 */
 let shouldScrollBottom = false;
 
+/* ✅ 防双击 Enter 重复保存 / 保存取消状态 */
+let isSaving = false;            // 当前是否有保存请求进行中
+let enterSaveLocked = false;     // 本次弹窗会话已成功保存过，Enter/提交锁定
+let currentAbortController = null; // 用于左键取消保存
+
 /* ============================================================
    工具
    ============================================================ */
@@ -1015,6 +1020,24 @@ function maybeScrollBottom() {
     const scroller = document.querySelector('.table-scroll');
     if (scroller) scroller.scrollTop = scroller.scrollHeight;
   });
+}
+
+/* ============================================================
+   保存状态控制
+   ============================================================ */
+function cancelCurrentSave() {
+  if (!isSaving) return;
+  if (!currentAbortController) return;
+  try { currentAbortController.abort(); } catch (e) {}
+}
+
+function resetSaveState() {
+  if (currentAbortController) {
+    try { currentAbortController.abort(); } catch (e) {}
+    currentAbortController = null;
+  }
+  isSaving = false;
+  enterSaveLocked = false;
 }
 
 /* ============================================================
@@ -1171,13 +1194,14 @@ async function apiGet(params, urlOverride) {
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
 }
-async function apiPost(payload, urlOverride) {
+async function apiPost(payload, urlOverride, requestOptions = {}) {
   const targetUrl = urlOverride || activeApiUrl;
   if (!targetUrl) throw new Error('尚未选择年份 / 未配置 API URL');
   const res = await fetch(targetUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: requestOptions.signal
   });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return res.json();
@@ -2021,6 +2045,7 @@ function createCombo(containerId, inputId, menuId) {
   });
 
   input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
     if (!container.classList.contains('open')) return;
     const list = combo.visibleItems || [];
 
@@ -2123,6 +2148,8 @@ function openAddModal() {
     alert('请先选择 YEAR 年份');
     return;
   }
+  resetSaveState();
+
   editingNo = null;
   $('modalTitle').textContent = '新增账单';
   $('modalYearLabel').textContent = $('yearSelect').value || '-';
@@ -2140,6 +2167,8 @@ function openAddModal() {
 function openEditModal(no) {
   const row = allRows.find(r => String(r['No.']) === String(no));
   if (!row) return;
+  resetSaveState();
+
   editingNo = row['No.'];
   $('modalTitle').textContent = '编辑账单 #' + row['No.'];
   $('modalYearLabel').textContent = $('yearSelect').value || '-';
@@ -2337,7 +2366,14 @@ function buildRowFromData_(data, no) {
 }
 
 async function handleSave(e) {
-  e.preventDefault();
+  if (e) e.preventDefault();
+
+  // ✅ 保存中：忽略任何重复 Enter / 提交
+  if (isSaving) return;
+
+  // ✅ 本次弹窗会话已成功保存过：Enter / 提交锁定（避免 double save）
+  if (enterSaveLocked) return;
+
   const data = collectForm();
 
   if (!data.Date) { alert('请填写日期'); return; }
@@ -2352,18 +2388,25 @@ async function handleSave(e) {
   const saveBtn = $('saveBtn');
   saveBtn.disabled = true;
   const oldHtml = saveBtn.innerHTML;
-  saveBtn.innerHTML = '<span class="spinner"></span> 保存中...';
+  saveBtn.innerHTML = '<span class="spinner"></span> 保存中…（按 ← 取消）';
 
   const wasEditing = editingNo !== null;
   const oldNo = editingNo;
+
+  isSaving = true;
+  currentAbortController = new AbortController();
+  const abortSignal = currentAbortController.signal;
 
   try {
     const payload = !wasEditing
       ? { action: 'addInvoice', month: currentMonth, data }
       : { action: 'updateInvoice', month: currentMonth, no: oldNo, data };
 
-    const json = await apiPost(payload);
+    const json = await apiPost(payload, undefined, { signal: abortSignal });
     if (json.status !== 'success') throw new Error(json.message || '保存失败');
+
+    // ✅ 保存成功：锁定本次弹窗会话的 Enter / 提交，防止 double save
+    enterSaveLocked = true;
 
     const targetMonth = monthFromDateJS(data.Date) || currentMonth;
     const savedNo =
@@ -2412,9 +2455,16 @@ async function handleSave(e) {
     await loadInvoices();
     setBadge('ok', '已保存 · ' + (targetMonth || currentMonth));
   } catch (err) {
+    // ✅ 左键取消保存：不关闭弹窗、不改变已填内容，恢复按钮后可重新保存
+    if (err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')))) {
+      setBadge('', '已取消保存 · 可按 Enter 重试');
+      return;
+    }
     console.error(err);
     alert('保存失败：' + (err.message || err));
   } finally {
+    isSaving = false;
+    currentAbortController = null;
     saveBtn.disabled = false;
     saveBtn.innerHTML = oldHtml;
   }
@@ -2656,12 +2706,22 @@ function initKpiDrilldown() {
 /* ============================================================
    快捷键
    ============================================================ */
-function focusNextField(el) {
-  const focusables = Array.from(document.querySelectorAll(
+function getFocusableFields() {
+  return Array.from(document.querySelectorAll(
     '#invoiceForm input:not([type="hidden"]):not([type="file"]):not([disabled]), #invoiceForm select:not([disabled]), #invoiceForm textarea:not([disabled])'
   )).filter(x => x.offsetParent !== null);
+}
+
+function focusNextField(el) {
+  const focusables = getFocusableFields();
   const idx = focusables.indexOf(el);
   if (idx >= 0 && idx < focusables.length - 1) focusables[idx + 1].focus();
+}
+
+function focusPrevField(el) {
+  const focusables = getFocusableFields();
+  const idx = focusables.indexOf(el);
+  if (idx > 0) focusables[idx - 1].focus();
 }
 
 function initFormShortcuts() {
@@ -2669,11 +2729,46 @@ function initFormShortcuts() {
   if (!form) return;
 
   form.addEventListener('keydown', e => {
-    if (e.key !== 'Enter') return;
+    if (e.isComposing) return;
+
     const t = e.target;
+
+    /* ---------- ← 左键 ----------
+       1) 保存中：取消当前保存进度（不退出弹窗）
+       2) 非保存中：回到上一个字段（与 Enter 跳下一字段相反）
+    ------------------------------------------------- */
+    if (e.key === 'ArrowLeft') {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+
+      if (isSaving) {
+        e.preventDefault();
+        cancelCurrentSave();
+        return;
+      }
+
+      if (t.closest && t.closest('.combo') && t.closest('.combo').classList.contains('open')) return;
+
+      if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') {
+        e.preventDefault();
+        focusPrevField(t);
+      }
+      return;
+    }
+
+    if (e.key !== 'Enter') return;
+
+    // ✅ 保存中：Enter 不触发保存，也不跳字段
+    if (isSaving) {
+      e.preventDefault();
+      return;
+    }
 
     if (t.tagName === 'TEXTAREA' && t.id === 'fRemark') {
       e.preventDefault();
+
+      // ✅ 本次弹窗会话已成功保存：Enter 不再触发保存（防 double save）
+      if (enterSaveLocked) return;
+
       if (typeof form.requestSubmit === 'function') form.requestSubmit();
       else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       return;
@@ -2681,7 +2776,7 @@ function initFormShortcuts() {
 
     if (t.tagName === 'TEXTAREA') return;
 
-    if (t.closest('.combo') && t.closest('.combo').classList.contains('open')) {
+    if (t.closest && t.closest('.combo') && t.closest('.combo').classList.contains('open')) {
       return;
     }
 
@@ -2689,6 +2784,20 @@ function initFormShortcuts() {
       e.preventDefault();
       focusNextField(t);
     }
+  });
+
+  // ✅ 保存中，即使焦点不在表单内（例如点了弹窗空白），按 ← 也能取消保存
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowLeft') return;
+    if (!isSaving) return;
+
+    const modal = $('invoiceModal');
+    if (!modal || !modal.classList.contains('open')) return;
+
+    if (form.contains(e.target)) return; // 表单内由上面的监听处理
+
+    e.preventDefault();
+    cancelCurrentSave();
   });
 }
 
