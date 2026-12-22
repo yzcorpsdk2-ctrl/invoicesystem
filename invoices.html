@@ -114,12 +114,19 @@ body {
   transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.15s;
 }
 .nav-action-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.55); color: #fff; transform: translateY(-1px); }
+.nav-action-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 .nav-action-btn.export {
   background: linear-gradient(135deg, #0f7a54 0%, #0c6a48 100%);
   border-color: transparent; color: #fff;
   box-shadow: 0 3px 12px rgba(15,122,84,0.38);
 }
 .nav-action-btn.export:hover { filter: brightness(1.12); border-color: transparent; }
+.nav-action-btn.import {
+  background: linear-gradient(135deg, #1a4f8a 0%, #0f3a66 100%);
+  border-color: transparent; color: #fff;
+  box-shadow: 0 3px 12px rgba(26,79,138,0.38);
+}
+.nav-action-btn.import:hover { filter: brightness(1.12); border-color: transparent; }
 
 /* ==================== TOPBAR ==================== */
 .topbar {
@@ -315,7 +322,6 @@ body {
 .data-table .text-right { text-align: right; font-variant-numeric: tabular-nums; }
 .data-table .col-name { font-weight: 600; }
 
-/* 列宽：14 列全部一次可见，超出用省略号 */
 .data-table th:nth-child(1),  .data-table td:nth-child(1)  { width: 4%; }
 .data-table th:nth-child(2),  .data-table td:nth-child(2)  { width: 5.5%; }
 .data-table th:nth-child(3),  .data-table td:nth-child(3)  { width: 5%; }
@@ -354,6 +360,11 @@ body {
 .attach-thumb {
   width: 28px; height: 28px; object-fit: cover; border-radius: 4px;
   border: 1px solid var(--epf-border); cursor: zoom-in; flex-shrink: 0;
+}
+.attach-thumb.pdf-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #fef2f2; color: #dc2626; font-size: 0.85rem;
+  border: 1px solid #fecaca;
 }
 .attach-more { font-size: 0.64rem; color: var(--epf-muted); font-weight: 700; flex-shrink: 0; }
 
@@ -450,6 +461,12 @@ body {
   width: 38px; height: 38px; object-fit: cover;
   border-radius: 4px; border: 1px solid var(--epf-border); flex-shrink: 0;
 }
+.attachment-item .pdf-badge {
+  width: 38px; height: 38px; border-radius: 4px;
+  background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1rem; flex-shrink: 0;
+}
 .attachment-item a {
   color: var(--epf-blue); text-decoration: none; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; flex: 1;
@@ -498,6 +515,12 @@ body {
   width: 44px; height: 44px; object-fit: cover;
   border-radius: 5px; border: 1px solid var(--epf-border); cursor: zoom-in;
 }
+.detail-attachments .pdf-badge {
+  width: 44px; height: 44px; border-radius: 5px;
+  background: #fef2f2; border: 1px solid #fecaca; color: #dc2626;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 1.05rem;
+}
 .detail-attachments .att-name { color: var(--epf-blue); font-size: .75rem; }
 
 /* Image Preview Lightbox */
@@ -532,6 +555,12 @@ body {
 .img-preview-body img {
   max-width: 88vw; max-height: 78vh; object-fit: contain;
   border-radius: 6px; background: #fff;
+}
+.img-preview-body iframe {
+  width: 82vw; height: 78vh; border: none; border-radius: 6px; background: #fff;
+}
+.img-preview-body .pdf-hint {
+  color: #cbd5e1; font-size: .82rem; padding: 1rem; text-align: center; line-height: 1.7;
 }
 
 /* Responsive */
@@ -617,8 +646,14 @@ body {
     <button class="nav-action-btn export" id="exportBtn" type="button" title="导出 Excel">
       <i class="fas fa-file-export"></i><span>EXPORT</span>
     </button>
+    <button class="nav-action-btn import" id="importBtn" type="button" title="根据文件名导入附件到对应 RefNo 账单" disabled>
+      <i class="fas fa-file-import"></i><span>IMPORT</span>
+    </button>
   </div>
 </nav>
+
+<!-- IMPORT 文件选择器（隐藏） -->
+<input type="file" id="importFileInput" accept="image/*,.pdf,application/pdf" multiple style="display:none;">
 
 <!-- ================= TOPBAR ================= -->
 <div class="topbar">
@@ -812,13 +847,13 @@ body {
           </div>
 
           <div class="form-row full">
-            <label for="fPayAttachment">PayAttachment / 付款凭证（Google Drive 多图片）</label>
+            <label for="fPayAttachment">PayAttachment / 付款凭证（图片或 PDF，Google Drive）</label>
             <div class="upload-box">
-              <input type="file" id="fAttachmentInput" accept="image/*" multiple style="display:none;">
+              <input type="file" id="fAttachmentInput" accept="image/*,.pdf,application/pdf" multiple style="display:none;">
               <button type="button" class="btn" id="uploadBtn">
-                <i class="fas fa-upload"></i> 选择图片上传
+                <i class="fas fa-upload"></i> 选择图片或 PDF 上传
               </button>
-              <span class="hint" id="uploadHint">支持多张图片，自动压缩后存入 Google Drive，链接以逗号分隔保存</span>
+              <span class="hint" id="uploadHint">支持图片或 PDF，图片自动压缩后存入 Google Drive，链接以逗号分隔保存</span>
             </div>
             <div class="attachment-list" id="attachmentList"></div>
           </div>
@@ -887,7 +922,7 @@ body {
         <button type="button" id="imgPreviewCloseBtn">关闭 ✕</button>
       </div>
     </div>
-    <div class="img-preview-body">
+    <div class="img-preview-body" id="imgPreviewBody">
       <img id="imgPreviewImg" alt="附件预览">
     </div>
   </div>
@@ -971,6 +1006,9 @@ let shouldScrollBottom = false;
 let isSaving = false;            // 当前是否有保存请求进行中
 let enterSaveLocked = false;     // 本次弹窗会话已成功保存过，Enter/提交锁定
 let currentAbortController = null; // 用于左键取消保存
+
+/* ✅ IMPORT 状态 */
+let importing = false;           // IMPORT 进行中
 
 /* ============================================================
    工具
@@ -1073,6 +1111,13 @@ function getDriveViewUrl(url) {
   const id = extractDriveFileId(url);
   return id ? `https://drive.google.com/file/d/${id}/view` : url;
 }
+function getDrivePreviewUrl(url) {
+  const id = extractDriveFileId(url);
+  return id ? `https://drive.google.com/file/d/${id}/preview` : '';
+}
+function isPdfUrl(url) {
+  return /\.pdf(\?|$)/i.test(String(url || ''));
+}
 
 window.handleDriveImgError = function(img) {
   const a1 = img.getAttribute('data-alt1');
@@ -1098,17 +1143,16 @@ let previewFallbackIndex = 0;
 function openImagePreview(url, title) {
   if (!url) return;
   const modal = $('imgPreviewModal');
-  if (!modal) return;
+  const body = $('imgPreviewBody');
+  if (!modal || !body) return;
 
-  $('imgPreviewTitle').textContent = title || '图片预览';
+  $('imgPreviewTitle').textContent = title || '附件预览';
   const driveId = extractDriveFileId(url);
 
   const openBtn = $('imgPreviewOpenBtn');
   const driveBtn = $('imgPreviewDriveBtn');
 
-  if (openBtn) {
-    openBtn.href = driveId ? getDriveThumbUrl(url, 2000) : url;
-  }
+  if (openBtn) openBtn.href = driveId ? getDriveThumbUrl(url, 2000) : url;
   if (driveBtn) {
     if (driveId) {
       driveBtn.style.display = 'inline-block';
@@ -1118,6 +1162,21 @@ function openImagePreview(url, title) {
     }
   }
 
+  // 若判定为 PDF（Google Drive PDF 链接通常无法直接判定，所以只要 URL 带 .pdf 就嵌入预览）
+  const pdfLike = isPdfUrl(url) || (!driveId && /application\/pdf/i.test(url));
+  if (pdfLike) {
+    const previewSrc = driveId ? getDrivePreviewUrl(url) : url;
+    body.innerHTML = `<iframe src="${esc(previewSrc)}" allow="autoplay"></iframe>`;
+    modal.classList.add('open');
+    return;
+  }
+
+  // 默认走 img 多级 fallback
+  let img = $('imgPreviewImg');
+  if (!img) {
+    body.innerHTML = `<img id="imgPreviewImg" alt="附件预览">`;
+    img = $('imgPreviewImg');
+  }
   previewFallbackChain = [
     getDriveThumbUrl(url, 1600),
     getDriveAltUrl(url, 1600),
@@ -1126,13 +1185,19 @@ function openImagePreview(url, title) {
   ].filter((v, i, arr) => v && arr.indexOf(v) === i);
 
   previewFallbackIndex = 0;
-  const img = $('imgPreviewImg');
+  img.style.display = '';
+  img.alt = '附件预览';
   img.onerror = function() {
     if (previewFallbackIndex < previewFallbackChain.length - 1) {
       previewFallbackIndex++;
       img.src = previewFallbackChain[previewFallbackIndex];
     } else {
-      img.alt = '图片加载失败，请点击“Google Drive”或“新窗口打开”';
+      // 图片全部失败：尝试用 Drive iframe 预览（可能是 PDF）
+      if (driveId) {
+        body.innerHTML = `<iframe src="${esc(getDrivePreviewUrl(url))}" allow="autoplay"></iframe>`;
+      } else {
+        img.alt = '图片加载失败，请点击“Google Drive”或“新窗口打开”';
+      }
     }
   };
   img.src = previewFallbackChain[0];
@@ -1334,6 +1399,8 @@ async function initYears() {
   $('monthSelect').disabled = true;
   $('refreshBtn').disabled = true;
   $('addBtn').disabled = true;
+  const importBtnInit = $('importBtn');
+  if (importBtnInit) importBtnInit.disabled = true;
 
   const params = new URLSearchParams(window.location.search);
   const paramYear = params.get('year');
@@ -1382,6 +1449,8 @@ async function onYearChange(yearName) {
     $('monthSelect').disabled = true;
     $('refreshBtn').disabled = true;
     $('addBtn').disabled = true;
+    const importBtnNo = $('importBtn');
+    if (importBtnNo) importBtnNo.disabled = true;
     allRows = [];
     filteredRows = [];
     renderKpi();
@@ -1395,6 +1464,8 @@ async function onYearChange(yearName) {
     $('monthSelect').disabled = false;
     $('refreshBtn').disabled = false;
     $('addBtn').disabled = false;
+    const importBtnDemo = $('importBtn');
+    if (importBtnDemo) importBtnDemo.disabled = true; // Demo 模式不支持 IMPORT
     applyOptions(DEFAULT_OPTIONS);
     setBadge('', 'DEMO 模式');
     await loadInvoicesDemo();
@@ -1405,6 +1476,8 @@ async function onYearChange(yearName) {
   $('monthSelect').disabled = false;
   $('refreshBtn').disabled = false;
   $('addBtn').disabled = false;
+  const importBtnOk = $('importBtn');
+  if (importBtnOk) importBtnOk.disabled = false;
 
   const urlParams = new URLSearchParams(window.location.search);
   const paramMonth = (urlParams.get('month') || '').toUpperCase();
@@ -1847,6 +1920,14 @@ function renderTable() {
           const alt1 = getDriveAltUrl(a, 300);
           const alt2 = getDriveU0Url(a, 300);
           const title = '附件 ' + (i + 1);
+          if (isPdfUrl(a)) {
+            return `<a class="link-icon preview-attach-link" href="${esc(a)}" target="_blank" rel="noopener"
+                      data-url="${esc(a)}" data-title="${esc(title)}"
+                      onclick="openImagePreview(this.dataset.url, this.dataset.title);return false;"
+                      title="查看 PDF 附件 ${i+1}">
+              <span class="attach-thumb pdf-icon"><i class="fas fa-file-pdf"></i></span>
+            </a>`;
+          }
           return `<a class="link-icon preview-attach-link" href="${esc(a)}" target="_blank" rel="noopener"
                     data-url="${esc(a)}" data-title="${esc(title)}"
                     onclick="openImagePreview(this.dataset.url, this.dataset.title);return false;"
@@ -1940,15 +2021,24 @@ function openRowDetail(no) {
         const thumb = getDriveThumbUrl(a, 400);
         const alt1 = getDriveAltUrl(a, 400);
         const alt2 = getDriveU0Url(a, 400);
-        html += `<a href="${esc(a)}" target="_blank" rel="noopener"
-                    data-url="${esc(a)}" data-title="附件 ${i+1}"
-                    onclick="event.preventDefault();openImagePreview(this.dataset.url, this.dataset.title);">
-                  <img src="${esc(thumb)}" alt="附件${i+1}"
-                       data-alt1="${esc(alt1)}"
-                       data-alt2="${esc(alt2)}"
-                       onerror="handleDriveImgError(this)">
-                  <span class="att-name">附件 ${i+1}</span>
-                </a>`;
+        if (isPdfUrl(a)) {
+          html += `<a href="${esc(a)}" target="_blank" rel="noopener"
+                      data-url="${esc(a)}" data-title="附件 ${i+1}"
+                      onclick="event.preventDefault();openImagePreview(this.dataset.url, this.dataset.title);">
+                    <span class="pdf-badge"><i class="fas fa-file-pdf"></i></span>
+                    <span class="att-name">附件 ${i+1} (PDF)</span>
+                  </a>`;
+        } else {
+          html += `<a href="${esc(a)}" target="_blank" rel="noopener"
+                      data-url="${esc(a)}" data-title="附件 ${i+1}"
+                      onclick="event.preventDefault();openImagePreview(this.dataset.url, this.dataset.title);">
+                    <img src="${esc(thumb)}" alt="附件${i+1}"
+                         data-alt1="${esc(alt1)}"
+                         data-alt2="${esc(alt2)}"
+                         onerror="handleDriveImgError(this)">
+                    <span class="att-name">附件 ${i+1}</span>
+                  </a>`;
+        }
       } else {
         html += `<span class="placeholder">${esc(a)}</span>`;
       }
@@ -2122,15 +2212,19 @@ function renderAttachments() {
     const alt1 = getDriveAltUrl(a.url, 400);
     const alt2 = getDriveU0Url(a.url, 400);
     const title = a.name || ('附件 ' + (idx + 1));
+    const isPdf = isPdfUrl(a.url) || (a.name && /\.pdf$/i.test(a.name));
+    const thumbHtml = isPdf
+      ? `<span class="pdf-badge"><i class="fas fa-file-pdf"></i></span>`
+      : `<img src="${esc(thumb)}"
+             data-alt1="${esc(alt1)}"
+             data-alt2="${esc(alt2)}"
+             onerror="handleDriveImgError(this)"
+             onclick="openImagePreview(this.parentElement.querySelector('a.att-preview-link').dataset.url, this.parentElement.querySelector('a.att-preview-link').dataset.title)"
+             style="cursor:zoom-in;"
+             alt="">`;
     return `
     <div class="attachment-item">
-      <img src="${esc(thumb)}"
-           data-alt1="${esc(alt1)}"
-           data-alt2="${esc(alt2)}"
-           onerror="handleDriveImgError(this)"
-           onclick="openImagePreview(this.parentElement.querySelector('a.att-preview-link').dataset.url, this.parentElement.querySelector('a.att-preview-link').dataset.title)"
-           style="cursor:zoom-in;"
-           alt="">
+      ${thumbHtml}
       <a href="${esc(a.url)}" class="att-preview-link" target="_blank" rel="noopener"
          data-url="${esc(a.url)}" data-title="${esc(title)}"
          onclick="openImagePreview(this.dataset.url, this.dataset.title);return false;">${esc(title)}</a>
@@ -2214,7 +2308,7 @@ function closeModal(id) {
 }
 
 /* ============================================================
-   附件上传（Google Drive）
+   附件上传（图片 + PDF，Google Drive）
    ============================================================ */
 function compressAndReadFile(file, maxWidth = 1920, quality = 0.7) {
   return new Promise((resolve, reject) => {
@@ -2248,6 +2342,53 @@ function compressAndReadFile(file, maxWidth = 1920, quality = 0.7) {
   });
 }
 
+function readFileAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('File read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+function isPdfFile(file) {
+  return file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+}
+
+function safeDriveName(name) {
+  // Google Drive 文件名不允许 / \ : * ? " < > |
+  return String(name || 'file').replace(/[\\/:*?"<>|]/g, '_');
+}
+
+async function uploadOneFile(file) {
+  if (!activeApiUrl) throw new Error('Demo 模式不支持上传附件');
+  if (importing || uploading) throw new Error('正在处理，请稍候');
+
+  const isPdf = isPdfFile(file);
+  const base64 = isPdf
+    ? await readFileAsBase64(file)
+    : await compressAndReadFile(file, 1920, 0.7);
+
+  const rawName = isPdf ? file.name : file.name.replace(/\.[^.]+$/, '') + '.jpg';
+  const filename = safeDriveName(rawName);
+  const mimeType = isPdf ? 'application/pdf' : 'image/jpeg';
+
+  const json = await apiPost({
+    action: 'uploadImage',
+    imageBase64: base64,
+    filename,
+    mimeType
+  });
+
+  if (json.status !== 'success' || !json.url) throw new Error(json.message || '上传失败');
+  return {
+    url: json.url,
+    fileId: json.fileId || extractDriveFileId(json.url),
+    viewUrl: json.viewUrl || getDriveViewUrl(json.url),
+    name: file.name
+  };
+}
+
 async function uploadFiles(files) {
   if (uploading) { alert('正在上传，请稍候'); return; }
   if (!activeApiUrl) { alert('Demo 模式不支持上传附件'); return; }
@@ -2255,34 +2396,20 @@ async function uploadFiles(files) {
   uploading = true;
   const hint = $('uploadHint');
   if (hint) {
-    hint.textContent = '正在压缩并上传到 Google Drive...';
+    hint.textContent = '正在压缩/上传到 Google Drive...';
     hint.classList.add('uploading');
   }
 
   for (const file of files) {
-    if (!file.type.startsWith('image/')) {
-      alert('仅支持图片文件：' + file.name);
+    const isPdf = isPdfFile(file);
+    if (!file.type.startsWith('image/') && !isPdf) {
+      alert('仅支持图片或 PDF 文件：' + file.name);
       continue;
     }
 
     try {
-      const base64 = await compressAndReadFile(file, 1920, 0.7);
-      const newName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
-
-      const json = await apiPost({
-        action: 'uploadImage',
-        imageBase64: base64,
-        filename: newName,
-        mimeType: 'image/jpeg'
-      });
-
-      if (json.status !== 'success' || !json.url) throw new Error(json.message || '上传失败');
-      attachments.push({
-        url: json.url,
-        fileId: json.fileId || extractDriveFileId(json.url),
-        viewUrl: json.viewUrl || getDriveViewUrl(json.url),
-        name: file.name
-      });
+      const up = await uploadOneFile(file);
+      attachments.push(up);
       renderAttachments();
     } catch (err) {
       console.error(err);
@@ -2292,7 +2419,7 @@ async function uploadFiles(files) {
 
   uploading = false;
   if (hint) {
-    hint.textContent = '支持多张图片，自动压缩后存入 Google Drive，链接以逗号分隔保存';
+    hint.textContent = '支持图片或 PDF，图片自动压缩后存入 Google Drive，链接以逗号分隔保存';
     hint.classList.remove('uploading');
   }
 }
@@ -2325,6 +2452,169 @@ function initUpload() {
       }
     });
   }
+}
+
+/* ============================================================
+   IMPORT：按文件名匹配 RefNo，上传附件 + 设置付款日期
+   文件名示例：C1-2612/00429DATE01.12.2026.pdf
+   ============================================================ */
+function parseImportFilename(filename) {
+  const base = String(filename || '').replace(/\.[^.]+$/, '');
+  // 贪婪匹配最后一个 DATE，RefNo 可包含 / - 等字符
+  const m = base.match(/^(.+)DATE(\d{1,2})\.(\d{1,2})\.(\d{4})$/i);
+  if (!m) return null;
+  const refNo = m[1].trim();
+  const dd = parseInt(m[2], 10);
+  const mm = parseInt(m[3], 10);
+  const yyyy = parseInt(m[4], 10);
+  if (!refNo) return null;
+  if (mm < 1 || mm > 12 || dd < 1 || dd > 31 || yyyy < 1900 || yyyy > 2100) return null;
+  const date = `${yyyy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
+  return { refNo, date };
+}
+
+async function handleImportFiles(files) {
+  if (!activeApiUrl) { alert('Demo 模式不支持 IMPORT'); return; }
+  if (importing) { alert('正在导入，请稍候'); return; }
+  if (!files || !files.length) return;
+
+  const items = [];
+  for (const file of files) {
+    const info = parseImportFilename(file.name);
+    if (!info) {
+      items.push({ file, ok: false, reason: '文件名格式不符（需 REF...DATE DD.MM.YYYY）' });
+    } else {
+      items.push({ file, ok: true, ...info });
+    }
+  }
+
+  const valid = items.filter(it => it.ok);
+  if (!valid.length) {
+    alert('没有符合格式的文件。\n文件名示例：C1-2612/00429DATE01.12.2026\n支持 .pdf / .jpg / .png 等');
+    return;
+  }
+
+  importing = true;
+  setBadge('busy', 'IMPORT 搜索所有月份...');
+
+  try {
+    // 1) 并行读取 12 个月，建立 RefNo -> {month, row} 映射
+    const monthData = {};
+    await Promise.all(MONTHS.map(async m => {
+      try {
+        const json = await apiGet({ action: 'getInvoices', month: m });
+        monthData[m] = (json && json.status === 'success' && Array.isArray(json.data)) ? json.data : [];
+      } catch (e) {
+        monthData[m] = [];
+      }
+    }));
+
+    // 当前月份优先匹配
+    const orderedMonths = [currentMonth, ...MONTHS.filter(m => m !== currentMonth)];
+    const refMap = {};
+    orderedMonths.forEach(m => {
+      (monthData[m] || []).forEach(r => {
+        const ref = String(r.RefNo || '').trim().toLowerCase();
+        if (ref && !refMap[ref]) {
+          refMap[ref] = { month: m, row: r };
+        }
+      });
+    });
+
+    let success = 0, failed = 0, notFound = 0, skipped = items.length - valid.length;
+    const errors = [];
+    let currentMonthChanged = false;
+
+    // 2) 逐个文件：上传 + 更新账单
+    for (const item of valid) {
+      const key = item.refNo.trim().toLowerCase();
+      const match = refMap[key];
+      if (!match) {
+        notFound++;
+        errors.push(`${item.file.name}: 未找到 RefNo = ${item.refNo}`);
+        continue;
+      }
+
+      try {
+        const up = await uploadOneFile(item.file);
+
+        const row = match.row;
+        const rowNo = row['No.'] ?? row.No;
+        const oldAttach = splitAttachments(row.PayAttachment);
+        if (!oldAttach.some(a => a === up.url)) oldAttach.push(up.url);
+
+        const data = {
+          Date: fmtDateShort(row.Date),
+          Group: row.Group || '',
+          Company: row.Company || '',
+          SupName: row.SupName || '',
+          TypeExp: row.TypeExp || '',
+          TypePayment: row.TypePayment || '',
+          TypeItem: row.TypeItem || '',
+          RefNo: row.RefNo || '',
+          TotalAmount: num(row.TotalAmount),
+          DatePayment: item.date,
+          PayAttachment: oldAttach.join(', '),
+          Remark: row.Remark || ''
+        };
+
+        const upd = await apiPost({
+          action: 'updateInvoice',
+          month: match.month,
+          no: rowNo,
+          data
+        });
+        if (upd.status !== 'success') throw new Error(upd.message || '更新账单失败');
+
+        success++;
+        if (match.month === currentMonth) currentMonthChanged = true;
+      } catch (err) {
+        failed++;
+        errors.push(`${item.file.name}: ${err.message || err}`);
+      }
+    }
+
+    importing = false;
+
+    if (currentMonthChanged) {
+      await loadInvoices();
+    } else {
+      applyFilter();
+    }
+
+    let msg = `IMPORT 完成\n成功: ${success}\n未找到 RefNo: ${notFound}\n失败: ${failed}\n跳过(文件名不符): ${skipped}`;
+    if (errors.length) {
+      msg += '\n\n详情:\n' + errors.slice(0, 12).join('\n') + (errors.length > 12 ? '\n...' : '');
+    }
+    setBadge('ok', `IMPORT: 成功 ${success} / 未找到 ${notFound} / 失败 ${failed}`);
+    alert(msg);
+  } catch (err) {
+    importing = false;
+    console.error(err);
+    setBadge('err', 'IMPORT 失败');
+    alert('IMPORT 失败：' + (err.message || err));
+  }
+}
+
+function initImport() {
+  const btn = $('importBtn');
+  const input = $('importFileInput');
+  if (!btn || !input) return;
+
+  btn.addEventListener('click', () => {
+    if (!activeApiUrl) {
+      alert('请先选择 YEAR 年份（DEMO 模式不支持 IMPORT）');
+      return;
+    }
+    if (importing) { alert('正在导入，请稍候'); return; }
+    input.click();
+  });
+
+  input.addEventListener('change', async (e) => {
+    const files = Array.from(e.target.files || []);
+    input.value = '';
+    if (files.length) await handleImportFiles(files);
+  });
 }
 
 /* ============================================================
@@ -2368,10 +2658,7 @@ function buildRowFromData_(data, no) {
 async function handleSave(e) {
   if (e) e.preventDefault();
 
-  // ✅ 保存中：忽略任何重复 Enter / 提交
   if (isSaving) return;
-
-  // ✅ 本次弹窗会话已成功保存过：Enter / 提交锁定（避免 double save）
   if (enterSaveLocked) return;
 
   const data = collectForm();
@@ -2405,7 +2692,6 @@ async function handleSave(e) {
     const json = await apiPost(payload, undefined, { signal: abortSignal });
     if (json.status !== 'success') throw new Error(json.message || '保存失败');
 
-    // ✅ 保存成功：锁定本次弹窗会话的 Enter / 提交，防止 double save
     enterSaveLocked = true;
 
     const targetMonth = monthFromDateJS(data.Date) || currentMonth;
@@ -2416,7 +2702,6 @@ async function handleSave(e) {
     closeModal('invoiceModal');
     editingNo = null;
 
-    // ✅ 快速路径：同月直接本地更新，不等待重新 fetch
     if (savedNo) {
       if (targetMonth === currentMonth) {
         const newRow = buildRowFromData_(data, savedNo);
@@ -2435,7 +2720,6 @@ async function handleSave(e) {
         return;
       }
 
-      // 跨月份：切换到目标月份并重新加载
       currentMonth = targetMonth;
       $('monthSelect').value = targetMonth;
       try { localStorage.setItem('invoicesActiveMonth', targetMonth); } catch (e) {}
@@ -2445,7 +2729,6 @@ async function handleSave(e) {
       return;
     }
 
-    // fallback：后端没有返回 No.，只能重新加载
     if (targetMonth !== currentMonth) {
       currentMonth = targetMonth;
       $('monthSelect').value = targetMonth;
@@ -2455,7 +2738,6 @@ async function handleSave(e) {
     await loadInvoices();
     setBadge('ok', '已保存 · ' + (targetMonth || currentMonth));
   } catch (err) {
-    // ✅ 左键取消保存：不关闭弹窗、不改变已填内容，恢复按钮后可重新保存
     if (err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')))) {
       setBadge('', '已取消保存 · 可按 Enter 重试');
       return;
@@ -2477,7 +2759,6 @@ async function confirmDelete(no) {
     const json = await apiPost({ action: 'deleteInvoice', month: currentMonth, no });
     if (json.status !== 'success') throw new Error(json.message || '删除失败');
 
-    // ✅ 快速路径：本地移除，不等待重新 fetch
     allRows = allRows.filter(r => String(r['No.']) !== String(no));
     applyFilter();
     setBadge('ok', '已删除 #' + no);
@@ -2733,10 +3014,6 @@ function initFormShortcuts() {
 
     const t = e.target;
 
-    /* ---------- ← 左键 ----------
-       1) 保存中：取消当前保存进度（不退出弹窗）
-       2) 非保存中：回到上一个字段（与 Enter 跳下一字段相反）
-    ------------------------------------------------- */
     if (e.key === 'ArrowLeft') {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
 
@@ -2757,7 +3034,6 @@ function initFormShortcuts() {
 
     if (e.key !== 'Enter') return;
 
-    // ✅ 保存中：Enter 不触发保存，也不跳字段
     if (isSaving) {
       e.preventDefault();
       return;
@@ -2765,10 +3041,7 @@ function initFormShortcuts() {
 
     if (t.tagName === 'TEXTAREA' && t.id === 'fRemark') {
       e.preventDefault();
-
-      // ✅ 本次弹窗会话已成功保存：Enter 不再触发保存（防 double save）
       if (enterSaveLocked) return;
-
       if (typeof form.requestSubmit === 'function') form.requestSubmit();
       else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       return;
@@ -2786,7 +3059,6 @@ function initFormShortcuts() {
     }
   });
 
-  // ✅ 保存中，即使焦点不在表单内（例如点了弹窗空白），按 ← 也能取消保存
   document.addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft') return;
     if (!isSaving) return;
@@ -2794,7 +3066,7 @@ function initFormShortcuts() {
     const modal = $('invoiceModal');
     if (!modal || !modal.classList.contains('open')) return;
 
-    if (form.contains(e.target)) return; // 表单内由上面的监听处理
+    if (form.contains(e.target)) return;
 
     e.preventDefault();
     cancelCurrentSave();
@@ -2821,6 +3093,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initActions();
   initCombos();
   initUpload();
+  initImport();
   initFormShortcuts();
   initAltShortcut();
   initKpiDrilldown();
