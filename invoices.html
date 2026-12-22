@@ -709,7 +709,7 @@ body {
           </div>
 
           <div class="form-row full">
-            <label for="fPayAttachment">PayAttachment / 付款凭证（ImgBB 多图片）</label>
+            <label for="fPayAttachment">PayAttachment / 付款凭证（Telegraph 多图片）</label>
             <div class="upload-box">
               <input type="file" id="fAttachmentInput" accept="image/*" multiple style="display:none;">
               <button type="button" class="btn" id="uploadBtn">
@@ -820,7 +820,7 @@ let searchTerm = '';
 let searchTimer = null;
 
 let options = { suppliers:[], companies:[], typePayments:[], typeExpenses:[] };
-let imgbbKey = '';
+// let imgbbKey = ''; // ✅ 已移除，不再需要 ImgBB Key
 let attachments = [];
 let uploading = false;
 let comboInstances = {};
@@ -914,7 +914,7 @@ async function apiPost(payload, urlOverride) {
 }
 
 /* ============================================================
-   Bootstrap：年份列表 + 选项 + ImgBB key
+   Bootstrap：年份列表 + 选项
    ============================================================ */
 function normalizeOptions(opt) {
   const out = {
@@ -995,7 +995,7 @@ async function loadBootstrap() {
     const json = await apiGet({ action: 'getBootstrap' });
     if (json.status !== 'success') throw new Error(json.message || '读取选项失败');
     applyOptions(json.options || {});
-    imgbbKey = (json.config && json.config.imgbbKey) || '';
+    // ✅ 已移除 imgbbKey 的读取逻辑
     setBadge('ok', '选项已加载');
   } catch (err) {
     console.error(err);
@@ -1795,7 +1795,7 @@ function closeModal(id) {
 }
 
 /* ============================================================
-   附件上传 ImgBB（通过 Apps Script 代理）
+   附件上传 Telegraph（通过 Apps Script 代理）
    ============================================================ */
 function readFileAsDataURL(file) {
   return new Promise((resolve, reject) => {
@@ -1809,7 +1809,7 @@ function readFileAsDataURL(file) {
 async function uploadFiles(files) {
   if (uploading) { alert('正在上传，请稍候'); return; }
   if (!activeApiUrl) { alert('Demo 模式不支持上传附件'); return; }
-  if (!imgbbKey) { alert('未在 INVBASEURL Sheet 中读取到 ImgBB API Key，请检查配置'); return; }
+  // ✅ 已移除 imgbbKey 的检查逻辑
 
   uploading = true;
   const hint = $('uploadHint');
