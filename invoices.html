@@ -241,7 +241,7 @@ body {
   background: #fff; border: 1px solid var(--epf-border); border-radius: 8px;
   padding: 0.55rem 0.75rem; box-shadow: var(--shadow-sm);
 }
-.search-box { position: relative; flex: 1 1 220px; min-width: 180px; max-width: 320px; }
+.search-box { position: relative; flex: 1 1 200px; min-width: 160px; max-width: 280px; }
 .search-box input {
   width: 100%; padding: 0.5rem 0.75rem 0.5rem 2rem;
   border: 1px solid var(--epf-border); border-radius: 6px;
@@ -251,12 +251,16 @@ body {
 .search-box input:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
 .search-box i { position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%); color: var(--epf-muted); font-size: 0.82rem; }
 .filter-selects { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.filter-selects select {
+.filter-selects select,
+.filter-selects input[type="date"] {
   padding: 0.42rem 0.7rem; border: 1px solid var(--epf-border); border-radius: 5px;
   font-family: inherit; font-size: 0.74rem; color: var(--epf-text);
   background: #fff; max-width: 210px; cursor: pointer;
 }
-.filter-selects select:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
+.filter-selects input[type="date"] { max-width: 132px; cursor: text; }
+.filter-selects select:focus,
+.filter-selects input[type="date"]:focus { outline: none; border-color: var(--epf-blue); box-shadow: 0 0 0 2px rgba(26,79,138,0.10); }
+.date-filter-label { font-size: 0.7rem; font-weight: 700; color: var(--epf-muted); white-space: nowrap; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
 .chips-label { font-size: 0.7rem; font-weight: 700; color: var(--epf-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-right: 3px; white-space: nowrap; }
 .chip {
@@ -283,43 +287,75 @@ body {
   box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
   overflow: hidden; min-height: 0;
 }
-.table-scroll { flex: 1; overflow: auto; }
+.table-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; }
 .table-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
 .table-scroll::-webkit-scrollbar-track { background: #f1f5f9; }
 .table-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 5px; border: 2px solid #f1f5f9; }
 .table-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-.data-table { border-collapse: separate; border-spacing: 0; font-size: 0.78rem; width: max-content; min-width: 100%; }
+.data-table {
+  border-collapse: separate; border-spacing: 0;
+  font-size: 0.72rem;
+  width: 100%; min-width: 0;
+  table-layout: fixed;
+}
 .data-table th {
   position: sticky; top: 0; z-index: 3; background: #f8fafc;
-  padding: 0.55rem 0.7rem; text-align: left; font-weight: 600; color: var(--epf-muted);
-  border-bottom: 1px solid var(--epf-border); white-space: nowrap; font-size: 0.72rem; letter-spacing: 0.02em;
+  padding: 0.5rem 0.45rem; text-align: left; font-weight: 700; color: var(--epf-muted);
+  border-bottom: 1px solid var(--epf-border);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  font-size: 0.66rem; letter-spacing: 0.01em;
 }
-.data-table th:first-child { padding-left: 1rem; }
-.data-table th:last-child { padding-right: 1rem; }
-.data-table td { padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--epf-border-soft); white-space: nowrap; color: var(--epf-text); }
-.data-table td:first-child { padding-left: 1rem; }
-.data-table td:last-child { padding-right: 1rem; }
+.data-table td {
+  padding: 0.45rem 0.45rem; border-bottom: 1px solid var(--epf-border-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  color: var(--epf-text); vertical-align: middle;
+}
+.data-table tbody tr { cursor: pointer; }
 .data-table tbody tr:hover td { background: #f4f8fd; }
 .data-table .text-right { text-align: right; font-variant-numeric: tabular-nums; }
 .data-table .col-name { font-weight: 600; }
-.code-badge { display: inline-block; background: var(--epf-blue-soft); color: var(--epf-muted); padding: 1px 6px; border-radius: 3px; font-size: 0.7rem; font-weight: 700; font-family: 'SFMono-Regular', Consolas, monospace; }
-.status-badge { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 20px; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; }
+
+/* 列宽：14 列全部一次可见，超出用省略号 */
+.data-table th:nth-child(1),  .data-table td:nth-child(1)  { width: 4%; }
+.data-table th:nth-child(2),  .data-table td:nth-child(2)  { width: 5.5%; }
+.data-table th:nth-child(3),  .data-table td:nth-child(3)  { width: 5%; }
+.data-table th:nth-child(4),  .data-table td:nth-child(4)  { width: 7.5%; }
+.data-table th:nth-child(5),  .data-table td:nth-child(5)  { width: 9.5%; }
+.data-table th:nth-child(6),  .data-table td:nth-child(6)  { width: 6.5%; }
+.data-table th:nth-child(7),  .data-table td:nth-child(7)  { width: 8%; }
+.data-table th:nth-child(8),  .data-table td:nth-child(8)  { width: 5.5%; }
+.data-table th:nth-child(9),  .data-table td:nth-child(9)  { width: 6.5%; }
+.data-table th:nth-child(10), .data-table td:nth-child(10) { width: 8%; }
+.data-table th:nth-child(11), .data-table td:nth-child(11) { width: 6%; }
+.data-table th:nth-child(12), .data-table td:nth-child(12) { width: 9%; }
+.data-table th:nth-child(13), .data-table td:nth-child(13) { width: 12%; }
+.data-table th:nth-child(14), .data-table td:nth-child(14) { width: 7%; }
+
+.code-badge { display: inline-block; background: var(--epf-blue-soft); color: var(--epf-muted); padding: 1px 5px; border-radius: 3px; font-size: 0.66rem; font-weight: 700; font-family: 'SFMono-Regular', Consolas, monospace; }
+.status-badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 20px; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; }
 .status-badge.paid { background: #c6f6d5; color: #22543d; }
 .status-badge.unpaid { background: #fee2e2; color: #991b1b; }
 .status-badge.unknown { background: #fef3c7; color: #92400e; }
 .link-icon { color: var(--epf-blue); text-decoration: none; }
 .link-icon:hover { text-decoration: underline; }
-.placeholder { color: #a7b7c9; font-style: italic; font-size: 0.72rem; }
-.row-actions { display: inline-flex; gap: 4px; }
+.placeholder { color: #a7b7c9; font-style: italic; font-size: 0.68rem; }
+.row-actions { display: inline-flex; gap: 2px; white-space: nowrap; }
 .icon-btn {
   border: none; background: transparent; cursor: pointer;
-  padding: 4px 7px; border-radius: 4px; color: var(--epf-muted);
-  font-size: 0.78rem; transition: .12s;
+  padding: 3px 5px; border-radius: 4px; color: var(--epf-muted);
+  font-size: 0.72rem; transition: .12s;
 }
 .icon-btn:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .icon-btn.danger:hover { background: #fef2f2; color: #dc2626; }
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid rgba(26,79,138,0.2); border-top: 2px solid var(--epf-blue); border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 6px; vertical-align: middle; }
 @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+.attach-wrap { display: flex; align-items: center; gap: 3px; overflow: hidden; }
+.attach-thumb {
+  width: 28px; height: 28px; object-fit: cover; border-radius: 4px;
+  border: 1px solid var(--epf-border); cursor: zoom-in; flex-shrink: 0;
+}
+.attach-more { font-size: 0.64rem; color: var(--epf-muted); font-weight: 700; flex-shrink: 0; }
 
 /* Modal */
 .modal-overlay {
@@ -444,6 +480,26 @@ body {
 }
 .drill-summary strong { color: var(--epf-blue); }
 
+/* Row detail */
+.detail-grid {
+  display: grid; grid-template-columns: 110px 1fr;
+  gap: 8px 12px; font-size: .82rem;
+}
+.detail-label {
+  font-weight: 700; color: var(--epf-muted); font-size: .72rem;
+  text-transform: uppercase; letter-spacing: .03em;
+}
+.detail-value {
+  white-space: pre-wrap; word-break: break-word; color: var(--epf-text);
+}
+.detail-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.detail-attachments a { display: inline-flex; align-items: center; gap: 5px; text-decoration: none; }
+.detail-attachments img {
+  width: 44px; height: 44px; object-fit: cover;
+  border-radius: 5px; border: 1px solid var(--epf-border); cursor: zoom-in;
+}
+.detail-attachments .att-name { color: var(--epf-blue); font-size: .75rem; }
+
 /* Image Preview Lightbox */
 .img-preview-overlay {
   position: fixed; inset: 0; z-index: 700;
@@ -505,8 +561,8 @@ body {
   .main-layout { height: auto; padding: 0; }
   .table-wrapper { border: none; box-shadow: none; }
   .table-scroll { overflow: visible; }
-  .data-table { font-size: 10px; }
-  .data-table th, .data-table td { padding: 4px 6px; }
+  .data-table { font-size: 9px; }
+  .data-table th, .data-table td { padding: 4px 4px; }
 }
 </style>
 </head>
@@ -630,6 +686,11 @@ body {
       <select id="filterTypeExp" title="按支出类型筛选"><option value="">支出类型: 全部</option></select>
       <select id="filterSup" title="按供应商筛选"><option value="">供应商: 全部</option></select>
       <select id="filterCompany" title="按公司筛选"><option value="">公司: 全部</option></select>
+
+      <span class="date-filter-label">日期:</span>
+      <input type="date" id="filterDateFrom" title="开始日期（含）">
+      <span style="color:var(--epf-muted);font-size:0.72rem;">至</span>
+      <input type="date" id="filterDateTo" title="结束日期（含）">
     </div>
 
     <div class="chips" id="payStatusChips">
@@ -657,7 +718,7 @@ body {
       <table class="data-table">
         <thead id="dataTableHead"></thead>
         <tbody id="dataTableBody">
-          <tr><td style="text-align:center;padding:2rem;color:#94a3b8;">请先选择 YEAR 年份...</td></tr>
+          <tr><td colspan="14" style="text-align:center;padding:2rem;color:#94a3b8;">请先选择 YEAR 年份...</td></tr>
         </tbody>
       </table>
     </div>
@@ -800,6 +861,20 @@ body {
   </div>
 </div>
 
+<!-- ================= ROW DETAIL MODAL ================= -->
+<div class="modal-overlay" id="rowDetailModal">
+  <div class="modal" style="max-width: 760px;">
+    <div class="modal-head">
+      <h3><i class="fas fa-eye"></i> <span id="rowDetailTitle">账单完整内容</span></h3>
+      <button class="modal-close" type="button" data-close="rowDetailModal">&times;</button>
+    </div>
+    <div class="modal-body" id="rowDetailBody"></div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="rowDetailModal">关闭</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= IMAGE PREVIEW LIGHTBOX ================= -->
 <div class="img-preview-overlay" id="imgPreviewModal">
   <div class="img-preview-box">
@@ -876,6 +951,8 @@ let paymentTypeFilter = '';
 let typeExpFilter = '';
 let supFilter = '';
 let companyFilter = '';
+let dateFromFilter = '';
+let dateToFilter = '';
 let searchTerm = '';
 let searchTimer = null;
 
@@ -886,6 +963,9 @@ let comboInstances = {};
 
 let unpaidModalStatus = 'unpaid';
 let unpaidDrill = { company: '', sup: '' };
+
+/* ✅ 是否在下次 render 后滚动到底部 */
+let shouldScrollBottom = false;
 
 /* ============================================================
    工具
@@ -926,6 +1006,15 @@ function setBadge(state, text) {
   if (!b || !t) return;
   b.className = 'sync-badge ' + (state || '');
   t.textContent = text;
+}
+
+function maybeScrollBottom() {
+  if (!shouldScrollBottom) return;
+  shouldScrollBottom = false;
+  requestAnimationFrame(() => {
+    const scroller = document.querySelector('.table-scroll');
+    if (scroller) scroller.scrollTop = scroller.scrollHeight;
+  });
 }
 
 /* ============================================================
@@ -1068,7 +1157,6 @@ function paymentStatus(row) {
   const hasAttach = splitAttachments(row.PayAttachment).length > 0;
   return (hasDate && hasAttach) ? 'paid' : 'unpaid';
 }
-function isPaid(row) { return paymentStatus(row) === 'paid'; }
 
 /* ============================================================
    API
@@ -1321,7 +1409,7 @@ async function onYearChange(yearName) {
 async function loadInvoicesDemo() {
   setBadge('busy', '加载 DEMO ' + currentMonth + ' 数据...');
   $('dataTableBody').innerHTML =
-    `<tr><td colspan="${HEADERS.length + 1}" style="text-align:center;padding:2rem;">
+    `<tr><td colspan="14" style="text-align:center;padding:2rem;">
       <span class="spinner"></span> 加载中...</td></tr>`;
 
   await new Promise(r => setTimeout(r, 150));
@@ -1344,6 +1432,7 @@ async function loadInvoicesDemo() {
     Remark: r.Remark ?? ''
   }));
 
+  shouldScrollBottom = true;
   applyFilter();
   setBadge('', `DEMO · ${currentMonth} · ${allRows.length} 笔`);
 }
@@ -1363,7 +1452,7 @@ async function loadInvoices() {
 
   setBadge('busy', '加载 ' + currentMonth + ' 数据...');
   $('dataTableBody').innerHTML =
-    `<tr><td colspan="${HEADERS.length + 1}" style="text-align:center;padding:2rem;">
+    `<tr><td colspan="14" style="text-align:center;padding:2rem;">
       <span class="spinner"></span> 加载中...</td></tr>`;
 
   try {
@@ -1387,13 +1476,14 @@ async function loadInvoices() {
       Remark: r.Remark ?? ''
     }));
 
+    shouldScrollBottom = true;
     applyFilter();
     setBadge('ok', `${$('yearSelect').value || ''} · ${currentMonth} · ${allRows.length} 笔记录`);
   } catch (err) {
     console.error(err);
     setBadge('err', '加载失败');
     $('dataTableBody').innerHTML =
-      `<tr><td colspan="${HEADERS.length + 1}" style="text-align:center;padding:2rem;color:#ef4444;">
+      `<tr><td colspan="14" style="text-align:center;padding:2rem;color:#ef4444;">
         加载失败：${esc(err.message || err)}<br><br>
         <button class="btn" onclick="loadInvoices()">🔄 重试</button>
       </td></tr>`;
@@ -1424,6 +1514,20 @@ function applyFilter() {
   if (typeExpFilter) rows = rows.filter(r => eqFilter(r.TypeExp, typeExpFilter));
   if (supFilter) rows = rows.filter(r => eqFilter(r.SupName, supFilter));
   if (companyFilter) rows = rows.filter(r => eqFilter(r.Company, companyFilter));
+
+  if (dateFromFilter) {
+    rows = rows.filter(r => {
+      const d = fmtDateShort(r.Date);
+      return d && d >= dateFromFilter;
+    });
+  }
+  if (dateToFilter) {
+    rows = rows.filter(r => {
+      const d = fmtDateShort(r.Date);
+      return d && d <= dateToFilter;
+    });
+  }
+
   if (searchTerm) rows = rows.filter(r => rowMatchesSearch(r, searchTerm));
 
   rows.sort((a, b) => {
@@ -1678,9 +1782,10 @@ function renderTableHead() {
   let html = '<tr>';
   HEADERS.forEach(h => {
     const cls = h === 'TotalAmount' ? 'text-right' : '';
-    html += `<th class="${cls}">${HEADER_LABELS[h] || h}</th>`;
+    const label = HEADER_LABELS[h] || h;
+    html += `<th class="${cls}" title="${esc(label)}">${esc(label)}</th>`;
   });
-  html += '<th style="text-align:center;">操作</th></tr>';
+  html += '<th style="text-align:center;" title="操作">操作</th></tr>';
   thead.innerHTML = html;
 }
 
@@ -1691,7 +1796,7 @@ function renderTable() {
   $('shownCount').textContent = filteredRows.length;
 
   if (!($('yearSelect') && $('yearSelect').value)) {
-    tbody.innerHTML = `<tr><td colspan="${HEADERS.length + 1}" style="text-align:center;padding:2rem;color:#94a3b8;">请先在左上角选择 YEAR 年份，再选择 MONTH 月份。</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:2rem;color:#94a3b8;">请先在左上角选择 YEAR 年份，再选择 MONTH 月份。</td></tr>`;
     return;
   }
 
@@ -1699,7 +1804,7 @@ function renderTable() {
     const msg = allRows.length === 0
       ? `当前 ${currentMonth} 月份暂无记录，点击右上角「新增账单」开始录入。`
       : '没有匹配的结果，试试调整筛选条件。';
-    tbody.innerHTML = `<tr><td colspan="${HEADERS.length + 1}" style="text-align:center;padding:2rem;color:#94a3b8;">${esc(msg)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="14" style="text-align:center;padding:2rem;color:#94a3b8;">${esc(msg)}</td></tr>`;
     return;
   }
 
@@ -1708,31 +1813,30 @@ function renderTable() {
     const status = paymentStatus(r);
     const attachList = splitAttachments(r.PayAttachment);
 
-    const attachCell = attachList.length
-      ? `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">` +
-        attachList.map((a, i) => {
-          if (/^https?:\/\//i.test(a)) {
-            const thumb = getDriveThumbUrl(a, 300);
-            const alt1 = getDriveAltUrl(a, 300);
-            const alt2 = getDriveU0Url(a, 300);
-            const title = '附件 ' + (i + 1);
-            return `<a class="link-icon preview-attach-link" href="${esc(a)}" target="_blank" rel="noopener"
-                      data-url="${esc(a)}" data-title="${esc(title)}"
-                      onclick="openImagePreview(this.dataset.url, this.dataset.title);return false;"
-                      title="查看附件 ${i+1}"
-                      style="display:inline-flex;align-items:center;gap:3px;">
-              <img src="${esc(thumb)}" alt="附件${i+1}"
-                   data-alt1="${esc(alt1)}"
-                   data-alt2="${esc(alt2)}"
-                   onerror="handleDriveImgError(this)"
-                   style="width:34px;height:34px;object-fit:cover;border-radius:4px;border:1px solid var(--epf-border);cursor:zoom-in;">
-              <span style="display:none;align-items:center;gap:3px;"><i class="fas fa-paperclip"></i> 图片${i+1}</span>
-            </a>`;
-          }
-          return `<span class="placeholder">${esc(a)}</span>`;
-        }).join('') +
-        `</div>`
-      : '<span class="placeholder">-</span>';
+    let attachCell = '<span class="placeholder">-</span>';
+    if (attachList.length) {
+      const shown = attachList.slice(0, 2);
+      const extra = attachList.length - shown.length;
+      const items = shown.map((a, i) => {
+        if (/^https?:\/\//i.test(a)) {
+          const thumb = getDriveThumbUrl(a, 300);
+          const alt1 = getDriveAltUrl(a, 300);
+          const alt2 = getDriveU0Url(a, 300);
+          const title = '附件 ' + (i + 1);
+          return `<a class="link-icon preview-attach-link" href="${esc(a)}" target="_blank" rel="noopener"
+                    data-url="${esc(a)}" data-title="${esc(title)}"
+                    onclick="openImagePreview(this.dataset.url, this.dataset.title);return false;"
+                    title="查看附件 ${i+1}">
+            <img class="attach-thumb" src="${esc(thumb)}" alt="附件${i+1}"
+                 data-alt1="${esc(alt1)}"
+                 data-alt2="${esc(alt2)}"
+                 onerror="handleDriveImgError(this)">
+          </a>`;
+        }
+        return `<span class="placeholder" title="${esc(a)}">${esc(a)}</span>`;
+      }).join('');
+      attachCell = `<div class="attach-wrap">${items}${extra > 0 ? `<span class="attach-more" title="还有 ${extra} 个附件，点击行查看完整内容">+${extra}</span>` : ''}</div>`;
+    }
 
     let payCell = '';
     if (status === 'paid') {
@@ -1745,20 +1849,20 @@ function renderTable() {
       payCell = '<span class="status-badge unpaid">未付款</span>';
     }
 
-    html += `<tr>
-      <td><span class="code-badge">${esc(r['No.'] ?? '')}</span></td>
-      <td>${esc(fmtDateShort(r.Date)) || '<span class="placeholder">-</span>'}</td>
-      <td>${esc(r.Group) || '<span class="placeholder">-</span>'}</td>
-      <td>${esc(r.Company) || '<span class="placeholder">-</span>'}</td>
-      <td class="col-name">${esc(r.SupName) || '-'}</td>
-      <td>${esc(r.TypeExp) || '<span class="placeholder">-</span>'}</td>
-      <td>${esc(r.TypePayment) || '<span class="placeholder">-</span>'}</td>
-      <td>${esc(r.TypeItem) || '<span class="placeholder">-</span>'}</td>
-      <td>${esc(r.RefNo) || '<span class="placeholder">-</span>'}</td>
-      <td class="text-right"><strong>${fmtRM(r.TotalAmount)}</strong></td>
-      <td>${payCell}</td>
-      <td>${attachCell}</td>
-      <td>${esc(r.Remark) || '<span class="placeholder">-</span>'}</td>
+    html += `<tr data-no="${esc(r['No.'])}" class="clickable-row">
+      <td title="${esc(r['No.'] ?? '')}"><span class="code-badge">${esc(r['No.'] ?? '')}</span></td>
+      <td title="${esc(fmtDateShort(r.Date))}">${esc(fmtDateShort(r.Date)) || '<span class="placeholder">-</span>'}</td>
+      <td title="${esc(r.Group || '')}">${esc(r.Group) || '<span class="placeholder">-</span>'}</td>
+      <td title="${esc(r.Company || '')}">${esc(r.Company) || '<span class="placeholder">-</span>'}</td>
+      <td class="col-name" title="${esc(r.SupName || '')}">${esc(r.SupName) || '-'}</td>
+      <td title="${esc(r.TypeExp || '')}">${esc(r.TypeExp) || '<span class="placeholder">-</span>'}</td>
+      <td title="${esc(r.TypePayment || '')}">${esc(r.TypePayment) || '<span class="placeholder">-</span>'}</td>
+      <td title="${esc(r.TypeItem || '')}">${esc(r.TypeItem) || '<span class="placeholder">-</span>'}</td>
+      <td title="${esc(r.RefNo || '')}">${esc(r.RefNo) || '<span class="placeholder">-</span>'}</td>
+      <td class="text-right" title="${esc(fmtRM(r.TotalAmount))}"><strong>${fmtRM(r.TotalAmount)}</strong></td>
+      <td title="${esc(payCell)}">${payCell}</td>
+      <td title="${esc(r.PayAttachment || '')}">${attachCell}</td>
+      <td title="${esc(r.Remark || '')}">${esc(r.Remark) || '<span class="placeholder">-</span>'}</td>
       <td style="text-align:center;">
         <div class="row-actions">
           <button class="icon-btn" title="编辑" onclick="openEditModal('${esc(r['No.'])}')"><i class="fas fa-pen"></i></button>
@@ -1768,6 +1872,81 @@ function renderTable() {
     </tr>`;
   });
   tbody.innerHTML = html;
+  maybeScrollBottom();
+}
+
+/* ============================================================
+   行详情弹窗（点击行查看完整内容）
+   ============================================================ */
+function openRowDetail(no) {
+  const row = allRows.find(r => String(r['No.']) === String(no));
+  if (!row) return;
+
+  $('rowDetailTitle').textContent = '账单 #' + (row['No.'] ?? '') + ' 完整内容';
+
+  const fields = [
+    ['No.', row['No.']],
+    ['Date / 日期', fmtDateShort(row.Date)],
+    ['Group / 分组', row.Group],
+    ['Company / 公司', row.Company],
+    ['SupName / 供应商', row.SupName],
+    ['TypeExp / 支出类型', row.TypeExp],
+    ['TypePayment / 付款方式', row.TypePayment],
+    ['TypeItem / 项目类型', row.TypeItem],
+    ['RefNo / 参考号', row.RefNo],
+    ['TotalAmount / 金额', fmtRM(row.TotalAmount)],
+    ['DatePayment / 付款日期', fmtDateShort(row.DatePayment)],
+    ['Remark / 备注', row.Remark]
+  ];
+
+  let html = '<div class="detail-grid">';
+  fields.forEach(([label, value]) => {
+    html += `<div class="detail-label">${esc(label)}</div>
+             <div class="detail-value">${esc(value || '-')}</div>`;
+  });
+
+  const attachList = splitAttachments(row.PayAttachment);
+  html += `<div class="detail-label">PayAttachment / 付款凭证</div><div class="detail-value">`;
+  if (!attachList.length) {
+    html += '<span class="placeholder">-</span>';
+  } else {
+    html += '<div class="detail-attachments">';
+    attachList.forEach((a, i) => {
+      if (/^https?:\/\//i.test(a)) {
+        const thumb = getDriveThumbUrl(a, 400);
+        const alt1 = getDriveAltUrl(a, 400);
+        const alt2 = getDriveU0Url(a, 400);
+        html += `<a href="${esc(a)}" target="_blank" rel="noopener"
+                    data-url="${esc(a)}" data-title="附件 ${i+1}"
+                    onclick="event.preventDefault();openImagePreview(this.dataset.url, this.dataset.title);">
+                  <img src="${esc(thumb)}" alt="附件${i+1}"
+                       data-alt1="${esc(alt1)}"
+                       data-alt2="${esc(alt2)}"
+                       onerror="handleDriveImgError(this)">
+                  <span class="att-name">附件 ${i+1}</span>
+                </a>`;
+      } else {
+        html += `<span class="placeholder">${esc(a)}</span>`;
+      }
+    });
+    html += '</div>';
+  }
+  html += '</div></div>';
+
+  $('rowDetailBody').innerHTML = html;
+  $('rowDetailModal').classList.add('open');
+}
+window.openRowDetail = openRowDetail;
+
+function initRowDetail() {
+  const tbody = $('dataTableBody');
+  if (!tbody) return;
+  tbody.addEventListener('click', e => {
+    if (e.target.closest('button,a,select,input,textarea')) return;
+    const tr = e.target.closest('tr[data-no]');
+    if (!tr) return;
+    openRowDetail(tr.dataset.no);
+  });
 }
 
 /* ============================================================
@@ -2139,6 +2318,24 @@ function collectForm() {
   };
 }
 
+function buildRowFromData_(data, no) {
+  return {
+    'No.': no,
+    Date: fmtDateShort(data.Date),
+    Group: data.Group || '',
+    Company: data.Company || '',
+    SupName: data.SupName || '',
+    TypeExp: data.TypeExp || '',
+    TypePayment: data.TypePayment || '',
+    TypeItem: data.TypeItem || '',
+    RefNo: data.RefNo || '',
+    TotalAmount: num(data.TotalAmount),
+    DatePayment: fmtDateShort(data.DatePayment),
+    PayAttachment: data.PayAttachment || '',
+    Remark: data.Remark || ''
+  };
+}
+
 async function handleSave(e) {
   e.preventDefault();
   const data = collectForm();
@@ -2157,22 +2354,61 @@ async function handleSave(e) {
   const oldHtml = saveBtn.innerHTML;
   saveBtn.innerHTML = '<span class="spinner"></span> 保存中...';
 
+  const wasEditing = editingNo !== null;
+  const oldNo = editingNo;
+
   try {
-    const payload = editingNo === null
+    const payload = !wasEditing
       ? { action: 'addInvoice', month: currentMonth, data }
-      : { action: 'updateInvoice', month: currentMonth, no: editingNo, data };
+      : { action: 'updateInvoice', month: currentMonth, no: oldNo, data };
 
     const json = await apiPost(payload);
     if (json.status !== 'success') throw new Error(json.message || '保存失败');
 
-    const targetMonth = monthFromDateJS(data.Date);
-    if (targetMonth && targetMonth !== currentMonth) {
+    const targetMonth = monthFromDateJS(data.Date) || currentMonth;
+    const savedNo =
+      (json.data && (json.data['No.'] ?? json.data.No)) ||
+      (wasEditing ? oldNo : '');
+
+    closeModal('invoiceModal');
+    editingNo = null;
+
+    // ✅ 快速路径：同月直接本地更新，不等待重新 fetch
+    if (savedNo) {
+      if (targetMonth === currentMonth) {
+        const newRow = buildRowFromData_(data, savedNo);
+
+        if (wasEditing) {
+          const idx = allRows.findIndex(r => String(r['No.']) === String(oldNo));
+          if (idx >= 0) allRows[idx] = newRow;
+          else allRows.push(newRow);
+        } else {
+          allRows.push(newRow);
+        }
+
+        shouldScrollBottom = true;
+        applyFilter();
+        setBadge('ok', '已保存 · ' + targetMonth);
+        return;
+      }
+
+      // 跨月份：切换到目标月份并重新加载
+      currentMonth = targetMonth;
+      $('monthSelect').value = targetMonth;
+      try { localStorage.setItem('invoicesActiveMonth', targetMonth); } catch (e) {}
+      shouldScrollBottom = true;
+      await loadInvoices();
+      setBadge('ok', '已保存 · ' + targetMonth);
+      return;
+    }
+
+    // fallback：后端没有返回 No.，只能重新加载
+    if (targetMonth !== currentMonth) {
       currentMonth = targetMonth;
       $('monthSelect').value = targetMonth;
       try { localStorage.setItem('invoicesActiveMonth', targetMonth); } catch (e) {}
     }
-
-    closeModal('invoiceModal');
+    shouldScrollBottom = true;
     await loadInvoices();
     setBadge('ok', '已保存 · ' + (targetMonth || currentMonth));
   } catch (err) {
@@ -2190,7 +2426,10 @@ async function confirmDelete(no) {
   try {
     const json = await apiPost({ action: 'deleteInvoice', month: currentMonth, no });
     if (json.status !== 'success') throw new Error(json.message || '删除失败');
-    await loadInvoices();
+
+    // ✅ 快速路径：本地移除，不等待重新 fetch
+    allRows = allRows.filter(r => String(r['No.']) !== String(no));
+    applyFilter();
     setBadge('ok', '已删除 #' + no);
   } catch (err) {
     console.error(err);
@@ -2281,6 +2520,18 @@ function initFilters() {
     });
   });
 
+  const dateFromEl = $('filterDateFrom');
+  if (dateFromEl) dateFromEl.addEventListener('change', e => {
+    dateFromFilter = e.target.value;
+    applyFilter();
+  });
+
+  const dateToEl = $('filterDateTo');
+  if (dateToEl) dateToEl.addEventListener('change', e => {
+    dateToFilter = e.target.value;
+    applyFilter();
+  });
+
   const clearBtn = $('clearFilterBtn');
   if (clearBtn) clearBtn.addEventListener('click', () => {
     searchTerm = '';
@@ -2289,11 +2540,16 @@ function initFilters() {
     typeExpFilter = '';
     supFilter = '';
     companyFilter = '';
+    dateFromFilter = '';
+    dateToFilter = '';
 
     if (si) si.value = '';
     ['filterPaymentType','filterTypeExp','filterSup','filterCompany'].forEach(id => {
       const el = $(id); if (el) el.value = '';
     });
+    if (dateFromEl) dateFromEl.value = '';
+    if (dateToEl) dateToEl.value = '';
+
     if (chipsWrap) chipsWrap.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.status === 'all'));
     applyFilter();
   });
@@ -2313,6 +2569,7 @@ function initTopbar() {
     }
     currentMonth = e.target.value;
     try { localStorage.setItem('invoicesActiveMonth', currentMonth); } catch (err) {}
+    shouldScrollBottom = true;
     if (activeApiUrl) loadInvoices();
     else if (yearSel && yearSel.value) loadInvoicesDemo();
   });
@@ -2323,6 +2580,7 @@ function initTopbar() {
       alert('请先选择 YEAR 年份');
       return;
     }
+    shouldScrollBottom = true;
     if (activeApiUrl) loadInvoices();
     else loadInvoicesDemo();
   });
@@ -2457,6 +2715,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   initFormShortcuts();
   initAltShortcut();
   initKpiDrilldown();
+  initRowDetail();
   initImagePreview();
   renderTableHead();
   renderAttachments();
