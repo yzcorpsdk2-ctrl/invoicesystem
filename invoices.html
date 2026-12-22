@@ -406,15 +406,23 @@ body {
 .upload-box { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
 .attachment-list { display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
 .attachment-item {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; gap: 8px;
   background: var(--epf-blue-soft); border: 1px solid var(--epf-border-soft);
   border-radius: 6px; padding: 5px 8px; font-size: .74rem;
+}
+.attachment-item img {
+  width: 38px; height: 38px; object-fit: cover;
+  border-radius: 4px; border: 1px solid var(--epf-border); flex-shrink: 0;
 }
 .attachment-item a {
   color: var(--epf-blue); text-decoration: none; overflow: hidden;
   text-overflow: ellipsis; white-space: nowrap; flex: 1;
 }
-.attachment-item .remove-attach { border: none; background: transparent; color: #dc2626; cursor: pointer; }
+.attachment-item .remove-attach {
+  border: none; background: transparent; color: #dc2626;
+  cursor: pointer; font-size: .85rem; padding: 4px 6px; border-radius: 4px;
+}
+.attachment-item .remove-attach:hover { background: #fee2e2; }
 .uploading { color: #f59e0b; font-size: .72rem; }
 
 /* Unpaid drilldown table */
@@ -709,13 +717,13 @@ body {
           </div>
 
           <div class="form-row full">
-            <label for="fPayAttachment">PayAttachment / 付款凭证（Telegraph 多图片）</label>
+            <label for="fPayAttachment">PayAttachment / 付款凭证（Google Drive 多图片）</label>
             <div class="upload-box">
               <input type="file" id="fAttachmentInput" accept="image/*" multiple style="display:none;">
               <button type="button" class="btn" id="uploadBtn">
                 <i class="fas fa-upload"></i> 选择图片上传
               </button>
-              <span class="hint" id="uploadHint">支持多张图片，上传后链接以逗号分隔保存</span>
+              <span class="hint" id="uploadHint">支持多张图片，自动压缩后存入 Google Drive，链接以逗号分隔保存</span>
             </div>
             <div class="attachment-list" id="attachmentList"></div>
           </div>
@@ -820,13 +828,11 @@ let searchTerm = '';
 let searchTimer = null;
 
 let options = { suppliers:[], companies:[], typePayments:[], typeExpenses:[] };
-// let imgbbKey = ''; // ✅ 已移除，不再需要 ImgBB Key
 let attachments = [];
 let uploading = false;
 let comboInstances = {};
 
-// Unpaid / Unknown modal state
-let unpaidModalStatus = 'unpaid'; // 'unpaid' | 'unknown'
+let unpaidModalStatus = 'unpaid';
 let unpaidDrill = { company: '', sup: '' };
 
 /* ============================================================
@@ -995,7 +1001,6 @@ async function loadBootstrap() {
     const json = await apiGet({ action: 'getBootstrap' });
     if (json.status !== 'success') throw new Error(json.message || '读取选项失败');
     applyOptions(json.options || {});
-    // ✅ 已移除 imgbbKey 的读取逻辑
     setBadge('ok', '选项已加载');
   } catch (err) {
     console.error(err);
@@ -1005,7 +1010,7 @@ async function loadBootstrap() {
 }
 
 /* ============================================================
-   年份列表初始化（读取 INVBASEURL）
+   年份列表初始化
    ============================================================ */
 async function initYears() {
   const sel = $('yearSelect');
@@ -1135,7 +1140,7 @@ async function onYearChange(yearName) {
 }
 
 /* ============================================================
-   Demo 加载（无 API_URL 时）
+   Demo 加载
    ============================================================ */
 async function loadInvoicesDemo() {
   setBadge('busy', '加载 DEMO ' + currentMonth + ' 数据...');
@@ -1259,7 +1264,7 @@ function applyFilter() {
 }
 
 /* ============================================================
-   KPI：基于当前筛选结果 + 点击未付款/未知付款弹窗
+   KPI
    ============================================================ */
 function renderKpi() {
   const grid = $('kpiGrid');
@@ -1350,7 +1355,6 @@ function renderUnpaidModal() {
     backBtn.style.display = canBack ? 'inline-flex' : 'none';
   }
 
-  // 第一级：按 Company
   if (!unpaidDrill.company) {
     breadcrumb.textContent = '全部公司 · ' + label;
     const map = {};
@@ -1400,7 +1404,6 @@ function renderUnpaidModal() {
     return;
   }
 
-  // 第二级：该 Company 下按 SupName
   if (!unpaidDrill.sup) {
     breadcrumb.textContent = '全部公司 > ' + unpaidDrill.company + ' · 按供应商汇总';
     const rows = base.filter(r => (String(r.Company || '').trim() || '(未填写公司)') === unpaidDrill.company);
@@ -1448,7 +1451,6 @@ function renderUnpaidModal() {
     return;
   }
 
-  // 第三级：具体账单
   breadcrumb.textContent = '全部公司 > ' + unpaidDrill.company + ' > ' + unpaidDrill.sup + ' · 账单明细';
   const rows = base.filter(r => {
     const c = String(r.Company || '').trim() || '(未填写公司)';
@@ -1531,12 +1533,17 @@ function renderTable() {
     const attachList = splitAttachments(r.PayAttachment);
 
     const attachCell = attachList.length
-      ? attachList.map((a, i) => {
+      ? `<div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">` +
+        attachList.map((a, i) => {
           if (/^https?:\/\//i.test(a)) {
-            return `<a class="link-icon" href="${esc(a)}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> 图片${i+1}</a>`;
+            return `<a class="link-icon" href="${esc(a)}" target="_blank" rel="noopener" title="查看附件 ${i+1}" style="display:inline-flex;align-items:center;">
+              <img src="${esc(a)}" alt="附件${i+1}" style="width:34px;height:34px;object-fit:cover;border-radius:4px;border:1px solid var(--epf-border);" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';">
+              <span style="display:none;"><i class="fas fa-paperclip"></i> 图片${i+1}</span>
+            </a>`;
           }
           return `<span class="placeholder">${esc(a)}</span>`;
-        }).join('<br>')
+        }).join('') +
+        `</div>`
       : '<span class="placeholder">-</span>';
 
     let payCell = '';
@@ -1625,7 +1632,6 @@ function createCombo(containerId, inputId, menuId) {
     close();
   }
 
-  // ★ 新增：通过值设置 Combo 状态（用于 Edit Modal）
   combo.setValue = function(val) {
     if (!val) {
       input.value = '';
@@ -1633,19 +1639,17 @@ function createCombo(containerId, inputId, menuId) {
       return;
     }
     input.value = val;
-    // 尝试在 items 中找到匹配项并设置 activeIndex
-    const matchIdx = combo.items.findIndex(it => 
-      (it.value || '').toLowerCase() === val.toLowerCase() || 
+    const matchIdx = combo.items.findIndex(it =>
+      (it.value || '').toLowerCase() === val.toLowerCase() ||
       (it.label || '').toLowerCase() === val.toLowerCase()
     );
     combo.activeIndex = matchIdx >= 0 ? matchIdx : -1;
-    // 重新渲染以反映高亮状态
     render();
   };
 
   input.addEventListener('focus', open);
   input.addEventListener('input', () => {
-    combo.activeIndex = -1; // 手动输入时重置索引
+    combo.activeIndex = -1;
     open();
   });
 
@@ -1723,7 +1727,7 @@ function renderAttachments() {
   }
   box.innerHTML = attachments.map((a, idx) => `
     <div class="attachment-item">
-      <i class="fas fa-image"></i>
+      <img src="${esc(a.url)}" alt="" onerror="this.style.display='none'">
       <a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.name || a.url)}</a>
       <button type="button" class="remove-attach" data-index="${idx}" title="移除">
         <i class="fas fa-times"></i>
@@ -1761,8 +1765,7 @@ function openEditModal(no) {
 
   $('fDate').value = fmtDateShort(row.Date);
   $('fGroup').value = row.Group || '';
-  
-  // ★ 关键修复：使用 setValue 而不是直接赋值，以同步 Combo 内部状态
+
   if (comboInstances.comboCompany) comboInstances.comboCompany.setValue(row.Company || '');
   else $('fCompany').value = row.Company || '';
 
@@ -1795,14 +1798,8 @@ function closeModal(id) {
 }
 
 /* ============================================================
-   附件上传 Telegraph（通过 Apps Script 代理）
-   ============================================================ *
-/**
- * 自动压缩图片并转为 Base64
- * @param {File} file - 原始图片文件
- * @param {number} maxWidth - 最大宽度 (默认 1920px)
- * @param {number} quality - 压缩质量 (0.7 表示 70%)
- */
+   ✅ 附件上传（修复：补上缺失的 initUpload）
+   ============================================================ */
 function compressAndReadFile(file, maxWidth = 1920, quality = 0.7) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -1813,7 +1810,6 @@ function compressAndReadFile(file, maxWidth = 1920, quality = 0.7) {
         let width = img.width;
         let height = img.height;
 
-        // 计算缩放比例
         if (width > maxWidth) {
           height = Math.round((height * maxWidth) / width);
           width = maxWidth;
@@ -1822,13 +1818,10 @@ function compressAndReadFile(file, maxWidth = 1920, quality = 0.7) {
         canvas.width = width;
         canvas.height = height;
         const ctx = canvas.getContext('2d');
-        
-        // 绘制白色背景 (防止透明 PNG 变黑)
         ctx.fillStyle = '#FFFFFF';
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);
 
-        // 转为 JPEG Base64 (JPEG 压缩率更高，适合发票)
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = () => reject(new Error('Image load failed'));
@@ -1845,27 +1838,28 @@ async function uploadFiles(files) {
 
   uploading = true;
   const hint = $('uploadHint');
-  hint.textContent = '正在压缩并上传...';
-  hint.classList.add('uploading');
+  if (hint) {
+    hint.textContent = '正在压缩并上传到 Google Drive...';
+    hint.classList.add('uploading');
+  }
 
   for (const file of files) {
     if (!file.type.startsWith('image/')) {
       alert('仅支持图片文件：' + file.name);
       continue;
     }
-    
+
     try {
-      // ★ 关键修改：先压缩，再上传
-      // 压缩到 1920px 宽，70% 质量。这能保证图片极小且清晰
       const base64 = await compressAndReadFile(file, 1920, 0.7);
-      
+      const newName = file.name.replace(/\.[^.]+$/, '') + '.jpg';
+
       const json = await apiPost({
         action: 'uploadImage',
         imageBase64: base64,
-        filename: file.name, // 保持原名，但实际上传的是压缩后的 JPEG
-        mimeType: 'image/jpeg' // 强制指定为 JPEG
+        filename: newName,
+        mimeType: 'image/jpeg'
       });
-      
+
       if (json.status !== 'success' || !json.url) throw new Error(json.message || '上传失败');
       attachments.push({ url: json.url, name: file.name });
       renderAttachments();
@@ -1876,8 +1870,40 @@ async function uploadFiles(files) {
   }
 
   uploading = false;
-  hint.textContent = '支持多张图片，上传后链接以逗号分隔保存';
-  hint.classList.remove('uploading');
+  if (hint) {
+    hint.textContent = '支持多张图片，自动压缩后存入 Google Drive，链接以逗号分隔保存';
+    hint.classList.remove('uploading');
+  }
+}
+
+function initUpload() {
+  const btn = $('uploadBtn');
+  const input = $('fAttachmentInput');
+  if (btn && input) {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (uploading) { alert('正在上传，请稍候'); return; }
+      input.click();
+    });
+    input.addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      if (files.length) await uploadFiles(files);
+      input.value = '';
+    });
+  }
+
+  const list = $('attachmentList');
+  if (list) {
+    list.addEventListener('click', (e) => {
+      const rm = e.target.closest('.remove-attach');
+      if (!rm) return;
+      const idx = Number(rm.dataset.index);
+      if (!isNaN(idx) && idx >= 0) {
+        attachments.splice(idx, 1);
+        renderAttachments();
+      }
+    });
+  }
 }
 
 /* ============================================================
@@ -2224,7 +2250,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   await initYears();
 });
 
-/* 供内联 onclick 使用 */
 window.openEditModal = openEditModal;
 window.confirmDelete = confirmDelete;
 window.loadInvoices = loadInvoices;
