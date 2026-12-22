@@ -2362,8 +2362,8 @@ function safeDriveName(name) {
 
 async function uploadOneFile(file) {
   if (!activeApiUrl) throw new Error('Demo 模式不支持上传附件');
-  if (importing || uploading) throw new Error('正在处理，请稍候');
-
+  // 并发锁由调用方（uploadFiles / handleImportFiles）负责，这里不再检查
+  
   const isPdf = isPdfFile(file);
   const base64 = isPdf
     ? await readFileAsBase64(file)
