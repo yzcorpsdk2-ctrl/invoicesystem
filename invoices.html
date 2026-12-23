@@ -860,7 +860,7 @@ body {
 
           <div class="form-row full">
             <label for="fRemark">Remark / 备注</label>
-            <textarea id="fRemark" name="Remark" placeholder="备注（可选）。在此按 Enter 直接保存账单。"></textarea>
+            <textarea id="fRemark" name="Remark" placeholder="备注（可选）。在此按 Enter / → 直接保存账单。"></textarea>
           </div>
         </div>
       </div>
@@ -999,16 +999,15 @@ let comboInstances = {};
 let unpaidModalStatus = 'unpaid';
 let unpaidDrill = { company: '', sup: '' };
 
-/* ✅ 是否在下次 render 后滚动到底部 */
 let shouldScrollBottom = false;
 
-/* ✅ 防双击 Enter 重复保存 / 保存取消状态 */
-let isSaving = false;            // 当前是否有保存请求进行中
-let enterSaveLocked = false;     // 本次弹窗会话已成功保存过，Enter/提交锁定
-let currentAbortController = null; // 用于左键取消保存
+/* ✅ 防双击 Enter / 右键重复保存 */
+let isSaving = false;
+let enterSaveLocked = false;
+let currentAbortController = null;
 
 /* ✅ IMPORT 状态 */
-let importing = false;           // IMPORT 进行中
+let importing = false;
 
 /* ============================================================
    工具
@@ -1162,7 +1161,6 @@ function openImagePreview(url, title) {
     }
   }
 
-  // 若判定为 PDF（Google Drive PDF 链接通常无法直接判定，所以只要 URL 带 .pdf 就嵌入预览）
   const pdfLike = isPdfUrl(url) || (!driveId && /application\/pdf/i.test(url));
   if (pdfLike) {
     const previewSrc = driveId ? getDrivePreviewUrl(url) : url;
@@ -1171,7 +1169,6 @@ function openImagePreview(url, title) {
     return;
   }
 
-  // 默认走 img 多级 fallback
   let img = $('imgPreviewImg');
   if (!img) {
     body.innerHTML = `<img id="imgPreviewImg" alt="附件预览">`;
@@ -1192,7 +1189,6 @@ function openImagePreview(url, title) {
       previewFallbackIndex++;
       img.src = previewFallbackChain[previewFallbackIndex];
     } else {
-      // 图片全部失败：尝试用 Drive iframe 预览（可能是 PDF）
       if (driveId) {
         body.innerHTML = `<iframe src="${esc(getDrivePreviewUrl(url))}" allow="autoplay"></iframe>`;
       } else {
@@ -1465,7 +1461,7 @@ async function onYearChange(yearName) {
     $('refreshBtn').disabled = false;
     $('addBtn').disabled = false;
     const importBtnDemo = $('importBtn');
-    if (importBtnDemo) importBtnDemo.disabled = true; // Demo 模式不支持 IMPORT
+    if (importBtnDemo) importBtnDemo.disabled = true;
     applyOptions(DEFAULT_OPTIONS);
     setBadge('', 'DEMO 模式');
     await loadInvoicesDemo();
@@ -2149,7 +2145,8 @@ function createCombo(containerId, inputId, menuId) {
       if (!list.length) return;
       combo.activeIndex = (combo.activeIndex - 1 + list.length) % list.length;
       updateActive();
-    } else if (e.key === 'Enter') {
+    } else if (e.key === 'Enter' || e.key === 'ArrowRight') {
+      // ✅ 右键与 Enter 一致：选择当前高亮项
       if (list.length && combo.activeIndex >= 0) {
         e.preventDefault();
         e.stopPropagation();
@@ -2356,14 +2353,12 @@ function isPdfFile(file) {
 }
 
 function safeDriveName(name) {
-  // Google Drive 文件名不允许 / \ : * ? " < > |
   return String(name || 'file').replace(/[\\/:*?"<>|]/g, '_');
 }
 
 async function uploadOneFile(file) {
   if (!activeApiUrl) throw new Error('Demo 模式不支持上传附件');
-  // 并发锁由调用方（uploadFiles / handleImportFiles）负责，这里不再检查
-  
+
   const isPdf = isPdfFile(file);
   const base64 = isPdf
     ? await readFileAsBase64(file)
@@ -2460,7 +2455,6 @@ function initUpload() {
    ============================================================ */
 function parseImportFilename(filename) {
   const base = String(filename || '').replace(/\.[^.]+$/, '');
-  // 贪婪匹配最后一个 DATE，RefNo 可包含 / - 等字符
   const m = base.match(/^(.+)DATE(\d{1,2})\.(\d{1,2})\.(\d{4})$/i);
   if (!m) return null;
   const refNo = m[1].trim();
@@ -2498,7 +2492,6 @@ async function handleImportFiles(files) {
   setBadge('busy', 'IMPORT 搜索所有月份...');
 
   try {
-    // 1) 并行读取 12 个月，建立 RefNo -> {month, row} 映射
     const monthData = {};
     await Promise.all(MONTHS.map(async m => {
       try {
@@ -2509,7 +2502,6 @@ async function handleImportFiles(files) {
       }
     }));
 
-    // 当前月份优先匹配
     const orderedMonths = [currentMonth, ...MONTHS.filter(m => m !== currentMonth)];
     const refMap = {};
     orderedMonths.forEach(m => {
@@ -2525,7 +2517,6 @@ async function handleImportFiles(files) {
     const errors = [];
     let currentMonthChanged = false;
 
-    // 2) 逐个文件：上传 + 更新账单
     for (const item of valid) {
       const key = item.refNo.trim().toLowerCase();
       const match = refMap[key];
@@ -2658,6 +2649,7 @@ function buildRowFromData_(data, no) {
 async function handleSave(e) {
   if (e) e.preventDefault();
 
+  // ✅ 保存中 / 已成功保存锁定：不再重复提交
   if (isSaving) return;
   if (enterSaveLocked) return;
 
@@ -2692,6 +2684,7 @@ async function handleSave(e) {
     const json = await apiPost(payload, undefined, { signal: abortSignal });
     if (json.status !== 'success') throw new Error(json.message || '保存失败');
 
+    // ✅ 本次弹窗会话已成功保存：锁定 Enter / 右键重复提交
     enterSaveLocked = true;
 
     const targetMonth = monthFromDateJS(data.Date) || currentMonth;
@@ -2739,7 +2732,7 @@ async function handleSave(e) {
     setBadge('ok', '已保存 · ' + (targetMonth || currentMonth));
   } catch (err) {
     if (err && (err.name === 'AbortError' || /abort/i.test(String(err.message || '')))) {
-      setBadge('', '已取消保存 · 可按 Enter 重试');
+      setBadge('', '已取消保存 · 可按 Enter / → 重试');
       return;
     }
     console.error(err);
@@ -3005,6 +2998,16 @@ function focusPrevField(el) {
   if (idx > 0) focusables[idx - 1].focus();
 }
 
+function submitInvoiceForm(form) {
+  // ✅ 保存中 / 已保存锁定：不重复提交
+  if (isSaving || enterSaveLocked) return;
+  if (typeof form.requestSubmit === 'function') {
+    form.requestSubmit();
+  } else {
+    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+  }
+}
+
 function initFormShortcuts() {
   const form = $('invoiceForm');
   if (!form) return;
@@ -3014,17 +3017,21 @@ function initFormShortcuts() {
 
     const t = e.target;
 
+    /* ---------- ← 左键 ---------- */
     if (e.key === 'ArrowLeft') {
       if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
 
+      // 保存中：取消当前保存，不关闭弹窗
       if (isSaving) {
         e.preventDefault();
         cancelCurrentSave();
         return;
       }
 
+      // 下拉打开时不处理
       if (t.closest && t.closest('.combo') && t.closest('.combo').classList.contains('open')) return;
 
+      // 非保存中：回到上一字段
       if (t.tagName === 'INPUT' || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA') {
         e.preventDefault();
         focusPrevField(t);
@@ -3032,33 +3039,68 @@ function initFormShortcuts() {
       return;
     }
 
+    /* ---------- → 右键：与 Enter 完全一致 ---------- */
+    if (e.key === 'ArrowRight') {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+
+      // 保存中：忽略（不跳字段、不保存）
+      if (isSaving) {
+        e.preventDefault();
+        return;
+      }
+
+      // 下拉打开时：让 combo 自己处理（combo 已把 ArrowRight 当 Enter 选择）
+      if (t.closest && t.closest('.combo') && t.closest('.combo').classList.contains('open')) return;
+
+      // Remark 中：右键 = Enter = 保存
+      if (t.tagName === 'TEXTAREA' && t.id === 'fRemark') {
+        e.preventDefault();
+        submitInvoiceForm(form);
+        return;
+      }
+
+      // 其他 textarea 保持默认行为（同 Enter 的换行）
+      if (t.tagName === 'TEXTAREA') return;
+
+      // 普通 input/select：跳到下一字段
+      if (t.tagName === 'INPUT' || t.tagName === 'SELECT') {
+        e.preventDefault();
+        focusNextField(t);
+      }
+      return;
+    }
+
+    /* ---------- Enter ---------- */
     if (e.key !== 'Enter') return;
 
+    // 保存中：忽略
     if (isSaving) {
       e.preventDefault();
       return;
     }
 
+    // Remark：Enter 保存（受 enterSaveLocked 锁定，防 double save）
     if (t.tagName === 'TEXTAREA' && t.id === 'fRemark') {
       e.preventDefault();
-      if (enterSaveLocked) return;
-      if (typeof form.requestSubmit === 'function') form.requestSubmit();
-      else form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+      submitInvoiceForm(form);
       return;
     }
 
     if (t.tagName === 'TEXTAREA') return;
 
+    // 下拉打开时由 combo 处理
     if (t.closest && t.closest('.combo') && t.closest('.combo').classList.contains('open')) {
       return;
     }
 
+    // 普通 input/select：跳到下一字段
     if (t.tagName === 'INPUT' || t.tagName === 'SELECT') {
       e.preventDefault();
       focusNextField(t);
     }
   });
 
+  // 保存中，即使焦点不在表单内（例如点了弹窗空白），按 ← 也能取消保存
   document.addEventListener('keydown', e => {
     if (e.key !== 'ArrowLeft') return;
     if (!isSaving) return;
