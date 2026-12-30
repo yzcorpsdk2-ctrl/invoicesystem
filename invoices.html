@@ -1247,6 +1247,7 @@ function paymentStatus(row) {
    ============================================================ */
 async function apiGet(params, urlOverride) {
   const targetUrl = urlOverride || activeApiUrl;
+  console.log('[API GET] 请求 URL:', targetUrl, '参数:', params); // ✅ 调试日志
   if (!targetUrl) throw new Error('尚未选择年份 / 未配置 API URL');
   const url = new URL(targetUrl);
   Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
@@ -1257,6 +1258,7 @@ async function apiGet(params, urlOverride) {
 }
 async function apiPost(payload, urlOverride, requestOptions = {}) {
   const targetUrl = urlOverride || activeApiUrl;
+  console.log('[API POST] 请求 URL:', targetUrl, '动作:', payload.action); // ✅ 调试日志
   if (!targetUrl) throw new Error('尚未选择年份 / 未配置 API URL');
   const res = await fetch(targetUrl, {
     method: 'POST',
@@ -1370,9 +1372,11 @@ async function initYears() {
 
   try {
     if (DEFAULT_API_URL) {
+      console.log('[初始化] 正在从 DEFAULT_API_URL 获取 baseUrls:', DEFAULT_API_URL);
       const json = await apiGet({ action: 'getBootstrap' }, DEFAULT_API_URL);
       if (json && json.status === 'success' && Array.isArray(json.baseUrls)) {
         list = json.baseUrls.filter(it => it && it.name && it.url);
+        console.log('[初始化] 获取到的年份列表:', list);
       }
     }
   } catch (err) {
@@ -1440,6 +1444,8 @@ async function onYearChange(yearName) {
   const opt = sel.options[sel.selectedIndex];
   const url = opt ? opt.getAttribute('data-url') : '';
 
+  console.log('🔄 [年份切换] 目标年份:', yearName, '| 目标 API URL:', url); // ✅ 调试日志
+
   if (!yearName || !url) {
     activeApiUrl = '';
     $('monthSelect').disabled = true;
@@ -1468,7 +1474,7 @@ async function onYearChange(yearName) {
     return;
   }
 
-  activeApiUrl = url;
+  activeApiUrl = url; // ✅ 核心：更新全局 API URL
   $('monthSelect').disabled = false;
   $('refreshBtn').disabled = false;
   $('addBtn').disabled = false;
