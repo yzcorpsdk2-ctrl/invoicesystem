@@ -248,6 +248,7 @@ body {
 .kpi-card.c-red    { --kpi-c1: #fb7185; --kpi-c2: #dc2626; }
 .kpi-card.c-purple { --kpi-c1: #a78bfa; --kpi-c2: #7c3aed; }
 .kpi-card.c-orange { --kpi-c1: #fbbf24; --kpi-c2: #ea580c; }
+.kpi-card.c-teal   { --kpi-c1: #14b8a6; --kpi-c2: #0f766e; }
 
 /* Filter */
 .filter-row {
@@ -670,6 +671,39 @@ body {
   </div>
 </div>
 
+<!-- ================= ✅ SST 预览弹窗（每日 SST + 当月总数） ================= -->
+<div class="modal-overlay" id="sstModal">
+  <div class="modal wide">
+    <div class="modal-head">
+      <h3><i class="fas fa-receipt"></i> SST 预览 · 每日汇总 <span id="sstModalSub" style="font-weight:500;color:var(--epf-muted);font-size:.78rem;"></span></h3>
+      <button class="modal-close" type="button" data-close="sstModal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="table-wrapper">
+        <div class="table-scroll" style="max-height:56vh;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>DATE / 日期</th>
+                <th class="text-right">每日 SST (RM)</th>
+                <th class="text-right">备注</th>
+              </tr>
+            </thead>
+            <tbody id="sstTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-tip" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>📊 每日 SST 来自 SALES 表（按日期汇总）</span>
+        <span style="font-weight:800;color:var(--epf-blue);">当月 SST 总数（来自 SALARY 表）：<strong id="sstSalaryTotal">RM 0.00</strong></span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" type="button" data-close="sstModal">关闭</button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= 编辑 SALES 弹窗 ================= -->
 <div class="modal-overlay" id="editSalesModal">
   <div class="modal" style="max-width:480px;">
@@ -826,7 +860,7 @@ body {
     <div class="modal-body">
       <div class="modal-tip">
         选择 年份 + 月份 + 公司 后生成报表。公式：Balance = Sales - 开支 - 工资 - EPF - SOKSO - SST。<br>
-        Sales / 工资 / EPF / SOKSO / SST 均按所选 COMPANY 过滤；电费 / 水费 / 租金 为「开支」内的分类明细展示（按 TypeExp 关键字自动归类），不会重复扣减。
+        Sales / 工资 / EPF / SOKSO 均按所选 COMPANY 过滤；<b>SST 来自 SALARY 表的 SST 列（按月份）</b>；电费 / 水费 / 租金 为「开支」内的分类明细展示（按 TypeExp 关键字自动归类），不会重复扣减。
       </div>
       <div class="form-grid">
         <div class="form-row">
@@ -883,9 +917,7 @@ const MONTH_LABELS = {
   JAN:'一月', FEB:'二月', MAR:'三月', APR:'四月', MAY:'五月', JUN:'六月',
   JUL:'七月', AUG:'八月', SEP:'九月', OCT:'十月', NOV:'十一月', DEC:'十二月'
 };
-/* ✅ SALES 新增 COMPANY（位于 DATE 之后） */
 const SALES_HEADERS = ['DATE','COMPANY','GROSS','SST','ROUNDING','NETT'];
-/* ✅ SALARY 新增 COMPANY（位于最前） */
 const SALARY_HEADERS = ['COMPANY','YEAR','MONTH','SST','SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan'];
 
 /* ============================================================
@@ -901,6 +933,8 @@ let filteredSales = [];
 let allSalary = [];
 let filteredSalary = [];
 let dailyRows = [];
+let dailySstRows = [];
+let monthlySstTotal = 0;
 let companyOptions = [];
 let companyFilter = '';
 let incomeSearchTerm = '';
@@ -1035,7 +1069,6 @@ function fillCompanySelect() {
   }
 }
 
-/* ✅ 公司选项来源：bootstrap + INVOICES + SALES + SALARY 并集 */
 function updateCompanyOptions() {
   const set = new Set(companyOptions);
   allInvoices.forEach(r => { const c = String(r.Company || '').trim(); if (c) set.add(c); });
@@ -1107,7 +1140,7 @@ async function initYears() {
   allInvoices = []; filteredInvoices = [];
   allSales = []; filteredSales = [];
   allSalary = []; filteredSalary = [];
-  dailyRows = [];
+  dailyRows = []; dailySstRows = [];
   renderAll();
 }
 
@@ -1128,7 +1161,7 @@ async function onYearChange(yearName) {
     allInvoices = []; filteredInvoices = [];
     allSales = []; filteredSales = [];
     allSalary = []; filteredSalary = [];
-    dailyRows = [];
+    dailyRows = []; dailySstRows = [];
     renderAll();
     setBadge('', '请先选择 YEAR 年份');
     return;
@@ -1235,7 +1268,6 @@ async function loadSalary() {
   }
 }
 
-/* ✅ 公司筛选同时作用于 INVOICES / SALES / SALARY */
 function applyCompanyFilter() {
   if (!companyFilter) {
     filteredInvoices = [...allInvoices];
@@ -1260,6 +1292,7 @@ async function loadAll() {
   updateCompanyOptions();
   applyCompanyFilter();
   buildDailyRows();
+  buildDailySstRows();
   renderAll();
 
   if (!salRes.ok) {
@@ -1280,7 +1313,6 @@ async function loadAll() {
 function buildDailyRows() {
   const map = {};
 
-  /* ✅ 收入使用按公司过滤后的 SALES */
   filteredSales.forEach(r => {
     const d = normalizeDate(r.DATE);
     if (!d) return;
@@ -1300,6 +1332,24 @@ function buildDailyRows() {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
+/* ✅ 构建每日 SST 汇总（来自 SALES 表） */
+function buildDailySstRows() {
+  const map = {};
+
+  filteredSales.forEach(r => {
+    const d = normalizeDate(r.DATE);
+    if (!d) return;
+    if (!map[d]) map[d] = { date: d, sst: 0 };
+    map[d].sst += num(r.SST);
+  });
+
+  dailySstRows = Object.values(map)
+    .sort((a, b) => a.date.localeCompare(b.date));
+
+  /* ✅ 当月 SST 总数来自 SALARY 表 */
+  monthlySstTotal = filteredSalary.reduce((s, r) => s + num(r.SST), 0);
+}
+
 /* ============================================================
    渲染
    ============================================================ */
@@ -1311,6 +1361,7 @@ function renderAll() {
   renderSalaryTable();
   updateStats();
   if ($('incomeModal').classList.contains('open')) renderIncomeTable();
+  if ($('sstModal').classList.contains('open')) renderSstTable();
   if ($('expenseModal').classList.contains('open')) renderExpenseTable();
   if ($('netModal').classList.contains('open')) renderNetTable();
 }
@@ -1330,6 +1381,9 @@ function renderKpi() {
   const totalNet = totalIncome - totalExpense;
   const activeDays = dailyRows.length;
   const avgNet = activeDays ? totalNet / activeDays : 0;
+
+  /* ✅ SST 总数来自 SALARY 表 */
+  const sstTotal = monthlySstTotal;
 
   grid.innerHTML = `
     <div class="kpi-card c-green clickable" data-kpi="income" title="点击查看每日 SALES 明细">
@@ -1364,12 +1418,12 @@ function renderKpi() {
         <div class="kpi-sub">${activeDays} 个有数据日期</div>
       </div>
     </div>
-    <div class="kpi-card c-orange">
+    <div class="kpi-card c-teal clickable" data-kpi="sst" title="点击查看每日 SST 和当月 SST 总数">
       <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
       <div class="kpi-body">
-        <div class="kpi-label">SALES 记录</div>
-        <div class="kpi-value">${fmtNum(filteredSales.length)} 笔</div>
-        <div class="kpi-sub">${MONTH_LABELS[currentMonth] || currentMonth}</div>
+        <div class="kpi-label">SST 预览</div>
+        <div class="kpi-value">${fmtRM(sstTotal)}</div>
+        <div class="kpi-sub">来自 SALARY 表 · 点击查看每日 SST</div>
       </div>
     </div>
   `;
@@ -1564,6 +1618,46 @@ function openIncomeModal() {
 }
 
 /* ============================================================
+   ✅ 弹窗渲染：SST 预览（每日 SST + 当月总数）
+   ============================================================ */
+function renderSstTable() {
+  const tbody = $('sstTableBody');
+  if (!tbody) return;
+  const sub = $('sstModalSub');
+  if (sub) sub.textContent = `· ${($('yearSelect').value || '')} ${currentMonth} · ${companyFilter || '全部公司'}`;
+
+  const totalEl = $('sstSalaryTotal');
+  if (totalEl) totalEl.textContent = fmtRM(monthlySstTotal);
+
+  if (!dailySstRows.length) {
+    tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;padding:2rem;color:#94a3b8;">当前筛选没有每日 SST 数据</td></tr>`;
+    return;
+  }
+
+  const dailyTotal = dailySstRows.reduce((s, r) => s + num(r.sst), 0);
+
+  let html = dailySstRows.map(r => `<tr>
+    <td><span class="code-badge">${esc(r.date)}</span></td>
+    <td class="text-right">${fmtRM(r.sst)}</td>
+    <td style="color:var(--epf-muted);font-size:.72rem;">来自 SALES 表</td>
+  </tr>`).join('');
+
+  html += `<tr class="modal-total-row">
+    <td>每日 SST 合计</td>
+    <td class="text-right">${fmtRM(dailyTotal)}</td>
+    <td style="color:var(--epf-muted);font-size:.72rem;">SALES 表汇总</td>
+  </tr>`;
+
+  tbody.innerHTML = html;
+}
+
+function openSstModal() {
+  if (!activeApiUrl) { alert('请先选择 YEAR 年份'); return; }
+  renderSstTable();
+  $('sstModal').classList.add('open');
+}
+
+/* ============================================================
    弹窗渲染：月开销分类
    ============================================================ */
 function renderExpenseTable() {
@@ -1699,6 +1793,7 @@ async function saveSalesEdit() {
     updateCompanyOptions();
     applyCompanyFilter();
     buildDailyRows();
+    buildDailySstRows();
     renderAll();
     alert('已保存并同步到 Google Sheet ✅');
   } catch (err) {
@@ -1842,7 +1937,6 @@ async function handleImportSalaryFile(file) {
     const headerMap = {};
     headers.forEach((h, i) => { if (h) headerMap[h] = i; });
 
-    /* ✅ COMPANY 与 YEAR 一样可选（缺省分别用 '' / 当前年份） */
     const required = SALARY_HEADERS.filter(h => h !== 'YEAR' && h !== 'COMPANY');
     const missing = required.filter(h => headerMap[normalizeSalaryHeader(h)] === undefined);
     if (missing.length) {
@@ -1895,6 +1989,7 @@ async function handleImportSalaryFile(file) {
     await loadSalary();
     updateCompanyOptions();
     applyCompanyFilter();
+    buildDailySstRows();
     renderAll();
   } catch (err) {
     console.error(err);
@@ -1907,7 +2002,7 @@ async function handleImportSalaryFile(file) {
 }
 
 /* ============================================================
-   EXPORT 报表（✅ 按公司过滤 Sales / Salary）
+   EXPORT 报表（✅ SST 来自 SALARY 表）
    ============================================================ */
 function fillReportSelectors() {
   const yearSel = $('reportYearSelect');
@@ -1963,8 +2058,7 @@ async function fetchReportData(yearName, month, company) {
 
   const sales = (salJson.data || []).map(r => ({
     COMPANY: String(r.COMPANY || r.company || '').trim(),
-    NETT: num(r.NETT),
-    SST: num(r.SST)
+    NETT: num(r.NETT)
   }));
 
   const salaryRows = (payJson.data || []).map(r => {
@@ -1984,7 +2078,6 @@ async function fetchReportData(yearName, month, company) {
   const filteredSalaryRpt = targetCompany ? salaryRows.filter(r => match(r.COMPANY)) : salaryRows;
 
   const salesTotal = filteredSalesRpt.reduce((s, r) => s + num(r.NETT), 0);
-  const sstTotal = filteredSalesRpt.reduce((s, r) => s + num(r.SST), 0);
   const expenseTotal = filteredInv.reduce((s, r) => s + num(r.TotalAmount), 0);
 
   let electricityTotal = 0, waterTotal = 0, rentTotal = 0;
@@ -1998,6 +2091,9 @@ async function fetchReportData(yearName, month, company) {
   const salaryTotal = filteredSalaryRpt.reduce((s, r) => s + num(r.SALARY), 0);
   const epfTotal = filteredSalaryRpt.reduce((s, r) => s + num(r['公司 EPF']), 0);
   const soksoTotal = filteredSalaryRpt.reduce((s, r) => s + num(r['公司 SOCSO']) + num(r['公司 EIS']) + num(r['24lindungan']), 0);
+
+  /* ✅ SST 来自 SALARY 表的 SST 列（按月份） */
+  const sstTotal = filteredSalaryRpt.reduce((s, r) => s + num(r.SST), 0);
 
   const balance = salesTotal - expenseTotal - salaryTotal - epfTotal - soksoTotal - sstTotal;
 
@@ -2130,6 +2226,7 @@ function initEvents() {
     companyFilter = e.target.value;
     applyCompanyFilter();
     buildDailyRows();
+    buildDailySstRows();
     renderAll();
   });
 
@@ -2139,9 +2236,11 @@ function initEvents() {
     if (companySel) companySel.value = '';
     applyCompanyFilter();
     buildDailyRows();
+    buildDailySstRows();
     renderAll();
   });
 
+  /* ✅ KPI 点击（事件委托）- 增加 sst */
   const grid = $('kpiGrid');
   if (grid) grid.addEventListener('click', e => {
     const card = e.target.closest('[data-kpi]');
@@ -2150,6 +2249,7 @@ function initEvents() {
     if (key === 'income') openIncomeModal();
     else if (key === 'expense') openExpenseModal();
     else if (key === 'net') openNetModal();
+    else if (key === 'sst') openSstModal();
   });
 
   const incSearch = $('incomeSearchInput');
