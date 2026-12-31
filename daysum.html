@@ -100,7 +100,6 @@ body {
 .dropdown-menu a:hover { background: var(--epf-blue-soft); color: var(--epf-blue); }
 .dropdown-menu .divider { height: 1px; background: var(--epf-border-soft); margin: 0.3rem 0.5rem; }
 
-/* ✅ MENU 跳转按钮 */
 .nav-chat {
   margin-left: auto; align-self: center;
   display: inline-flex; align-items: center; gap: 0.45rem;
@@ -509,10 +508,10 @@ body {
     <span class="dot"></span><span id="syncBadgeText">Sedia</span>
   </span>
 
-  <button class="btn" id="importBtn" type="button" title="导入 SALES Excel/CSV" disabled>
+  <button class="btn" id="importBtn" type="button" title="导入 SALES" disabled>
     <i class="fas fa-file-import"></i> IMPORT SALES
   </button>
-  <button class="btn" id="importSalaryBtn" type="button" title="导入 SALARY Excel/CSV" disabled>
+  <button class="btn" id="importSalaryBtn" type="button" title="导入 SALARY" disabled>
     <i class="fas fa-file-import"></i> IMPORT SALARY
   </button>
   <button class="btn btn-success" id="exportBtn" type="button" title="导出当前 SALES" disabled>
@@ -767,6 +766,48 @@ body {
   </div>
 </div>
 
+<!-- ================= IMPORT SALES 选择弹窗 ================= -->
+<div class="modal-overlay" id="importSalesModal">
+  <div class="modal" style="max-width: 420px;">
+    <div class="modal-head">
+      <h3><i class="fas fa-file-import"></i> 导入 SALES</h3>
+      <button class="modal-close" type="button" data-close="importSalesModal">&times;</button>
+    </div>
+    <div class="modal-body" style="align-items: center; gap: 1rem;">
+      <div class="modal-tip" style="width: 100%; text-align: center;">
+        请选择操作方式。若首次使用，建议先下载模板，按模板格式填入数据后再导入。
+      </div>
+      <button class="btn btn-success" type="button" id="downloadSalesTemplateBtn" style="width: 100%; justify-content: center; padding: 0.6rem;">
+        <i class="fas fa-file-excel"></i> 下载 SALES Excel 模板
+      </button>
+      <button class="btn" type="button" id="triggerSalesImportBtn" style="width: 100%; justify-content: center; padding: 0.6rem;">
+        <i class="fas fa-folder-open"></i> 选择文件导入
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= IMPORT SALARY 选择弹窗 ================= -->
+<div class="modal-overlay" id="importSalaryModal">
+  <div class="modal" style="max-width: 420px;">
+    <div class="modal-head">
+      <h3><i class="fas fa-file-import"></i> 导入 SALARY</h3>
+      <button class="modal-close" type="button" data-close="importSalaryModal">&times;</button>
+    </div>
+    <div class="modal-body" style="align-items: center; gap: 1rem;">
+      <div class="modal-tip" style="width: 100%; text-align: center;">
+        请选择操作方式。若首次使用，建议先下载模板，按模板格式填入数据后再导入。
+      </div>
+      <button class="btn btn-success" type="button" id="downloadSalaryTemplateBtn" style="width: 100%; justify-content: center; padding: 0.6rem;">
+        <i class="fas fa-file-excel"></i> 下载 SALARY Excel 模板
+      </button>
+      <button class="btn" type="button" id="triggerSalaryImportBtn" style="width: 100%; justify-content: center; padding: 0.6rem;">
+        <i class="fas fa-folder-open"></i> 选择文件导入
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- ================= EXPORT REPORT MODAL ================= -->
 <div class="modal-overlay" id="exportReportModal">
   <div class="modal">
@@ -920,7 +961,6 @@ function normalizeYear(v) {
   return m ? m[1] : '';
 }
 
-/* ✅ 开销分类：电费 / 水费 / 租金 / 其他 */
 function classifyExp(typeExp) {
   const t = String(typeExp || '').toLowerCase();
   if (/electricity|电费/.test(t)) return 'electricity';
@@ -1257,7 +1297,6 @@ function renderAll() {
   renderSalaryChart();
   renderSalaryTable();
   updateStats();
-  // 若弹窗处于打开状态，刷新其内容
   if ($('incomeModal').classList.contains('open')) renderIncomeTable();
   if ($('expenseModal').classList.contains('open')) renderExpenseTable();
   if ($('netModal').classList.contains('open')) renderNetTable();
@@ -1328,10 +1367,7 @@ function renderChart() {
   const empty = $('chartEmpty');
   if (!canvas) return;
 
-  if (dailyChart) {
-    dailyChart.destroy();
-    dailyChart = null;
-  }
+  if (dailyChart) { dailyChart.destroy(); dailyChart = null; }
 
   if (!dailyRows.length) {
     canvas.style.display = 'none';
@@ -1372,9 +1408,7 @@ function aggregateInvoices(key) {
     const k = String(r[key] || '').trim() || '(未填写)';
     map[k] = (map[k] || 0) + num(r.TotalAmount);
   });
-  return Object.entries(map)
-    .filter(([, v]) => v !== 0)
-    .sort((a, b) => b[1] - a[1]);
+  return Object.entries(map).filter(([, v]) => v !== 0).sort((a, b) => b[1] - a[1]);
 }
 
 function buildDoughnut(canvasId, emptyId, labels, data) {
@@ -1645,6 +1679,31 @@ async function saveSalesEdit() {
 }
 
 /* ============================================================
+   ✅ 下载 Excel 模板
+   ============================================================ */
+function downloadSalesTemplate() {
+  if (typeof XLSX === 'undefined') { alert('Excel 库未加载，请检查网络'); return; }
+  const aoa = [SALES_HEADERS];
+  aoa.push(['2026-12-01', 1000.00, 60.00, 0.00, 1060.00]); // 示例数据
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 15 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'SALES_Template');
+  XLSX.writeFile(wb, 'SALES_Import_Template.xlsx');
+}
+
+function downloadSalaryTemplate() {
+  if (typeof XLSX === 'undefined') { alert('Excel 库未加载，请检查网络'); return; }
+  const aoa = [SALARY_HEADERS];
+  aoa.push(['2026', 'DEC', 60.00, 2500.00, 250.00, 12.50, 10.00, 250.00, 12.50, 10.00, 20.00]); // 示例数据
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = SALARY_HEADERS.map(() => ({ wch: 12 }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'SALARY_Template');
+  XLSX.writeFile(wb, 'SALARY_Import_Template.xlsx');
+}
+
+/* ============================================================
    IMPORT / EXPORT SALES
    ============================================================ */
 function normalizeHeaderKey(k) {
@@ -1878,7 +1937,6 @@ async function fetchReportData(yearName, month, company) {
   const sstTotal = sales.reduce((s, r) => s + num(r.SST), 0);
   const expenseTotal = filteredInv.reduce((s, r) => s + num(r.TotalAmount), 0);
 
-  // ✅ 分类明细（开支的子集）
   let electricityTotal = 0, waterTotal = 0, rentTotal = 0;
   filteredInv.forEach(r => {
     const cat = classifyExp(r.TypeExp);
@@ -2066,19 +2124,41 @@ function initEvents() {
   const saveSalesBtn = $('saveSalesBtn');
   if (saveSalesBtn) saveSalesBtn.addEventListener('click', saveSalesEdit);
 
+  // ✅ IMPORT 按钮改为打开弹窗
   const importBtn = $('importBtn');
   const fileInput = $('importFileInput');
-  if (importBtn && fileInput) {
-    importBtn.addEventListener('click', () => fileInput.click());
-    fileInput.addEventListener('change', e => handleImportFile(e.target.files[0]));
-  }
+  if (importBtn) importBtn.addEventListener('click', () => $('importSalesModal').classList.add('open'));
+  if (fileInput) fileInput.addEventListener('change', e => handleImportFile(e.target.files[0]));
 
+  const downloadSalesTemplateBtn = $('downloadSalesTemplateBtn');
+  if (downloadSalesTemplateBtn) downloadSalesTemplateBtn.addEventListener('click', () => {
+    downloadSalesTemplate();
+    $('importSalesModal').classList.remove('open');
+  });
+
+  const triggerSalesImportBtn = $('triggerSalesImportBtn');
+  if (triggerSalesImportBtn && fileInput) triggerSalesImportBtn.addEventListener('click', () => {
+    $('importSalesModal').classList.remove('open');
+    fileInput.click();
+  });
+
+  // ✅ IMPORT SALARY 按钮改为打开弹窗
   const importSalaryBtn = $('importSalaryBtn');
   const salaryFileInput = $('salaryFileInput');
-  if (importSalaryBtn && salaryFileInput) {
-    importSalaryBtn.addEventListener('click', () => salaryFileInput.click());
-    salaryFileInput.addEventListener('change', e => handleImportSalaryFile(e.target.files[0]));
-  }
+  if (importSalaryBtn) importSalaryBtn.addEventListener('click', () => $('importSalaryModal').classList.add('open'));
+  if (salaryFileInput) salaryFileInput.addEventListener('change', e => handleImportSalaryFile(e.target.files[0]));
+
+  const downloadSalaryTemplateBtn = $('downloadSalaryTemplateBtn');
+  if (downloadSalaryTemplateBtn) downloadSalaryTemplateBtn.addEventListener('click', () => {
+    downloadSalaryTemplate();
+    $('importSalaryModal').classList.remove('open');
+  });
+
+  const triggerSalaryImportBtn = $('triggerSalaryImportBtn');
+  if (triggerSalaryImportBtn && salaryFileInput) triggerSalaryImportBtn.addEventListener('click', () => {
+    $('importSalaryModal').classList.remove('open');
+    salaryFileInput.click();
+  });
 
   const exportBtn = $('exportBtn');
   if (exportBtn) exportBtn.addEventListener('click', exportSales);
