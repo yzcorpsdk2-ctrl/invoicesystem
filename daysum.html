@@ -534,7 +534,7 @@ body {
   <!-- FILTER -->
   <div class="filter-row">
     <div class="select-wrap" style="min-width:180px;">
-      <select id="companySelect" title="按公司筛选" disabled>
+      <select id="companySelect" title="按公司筛选（同时作用于 INVOICES / SALES / SALARY）" disabled>
         <option value="">公司: 全部</option>
       </select>
       <i class="fas fa-caret-down"></i>
@@ -555,7 +555,7 @@ body {
   <div class="chart-card">
     <div class="section-head">
       <h3><i class="fas fa-chart-column"></i> 每日收入 / 开销 / 净收入</h3>
-      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">收入 = SALES.NETT；开销 = INVOICES.TotalAmount；净收入 = 收入 - 开销</span>
+      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">收入 = SALES.NETT（按公司筛选）；开销 = INVOICES.TotalAmount；净收入 = 收入 - 开销</span>
     </div>
     <div class="chart-wrap">
       <canvas id="dailyChart"></canvas>
@@ -589,11 +589,11 @@ body {
   <div class="chart-card">
     <div class="section-head">
       <h3><i class="fas fa-users"></i> 当月 SALARY 可视化</h3>
-      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，按 YEAR + MONTH 筛选</span>
+      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，按 YEAR + MONTH + COMPANY 筛选</span>
     </div>
     <div class="chart-wrap small">
       <canvas id="salaryChart"></canvas>
-      <div class="chart-empty" id="salaryChartEmpty" style="display:none;">当前年份/月份没有 SALARY 数据</div>
+      <div class="chart-empty" id="salaryChartEmpty" style="display:none;">当前年份/月份/公司没有 SALARY 数据</div>
     </div>
   </div>
 
@@ -601,13 +601,14 @@ body {
   <div class="section-card">
     <div class="section-head">
       <h3><i class="fas fa-money-check-alt"></i> SALARY 明细</h3>
-      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，严格按 YEAR + MONTH 筛选</span>
+      <span class="hint" style="font-size:.72rem;color:var(--epf-muted);">来源：SALARY sheet，严格按 YEAR + MONTH + COMPANY 筛选</span>
     </div>
     <div class="table-wrapper">
       <div class="table-scroll">
         <table class="data-table">
           <thead>
             <tr>
+              <th>COMPANY</th>
               <th>YEAR</th>
               <th>MONTH</th>
               <th class="text-right">SST</th>
@@ -622,7 +623,7 @@ body {
             </tr>
           </thead>
           <tbody id="salaryTableBody">
-            <tr><td colspan="11" style="text-align:center;padding:2rem;color:#94a3b8;">请先选择 YEAR 年份...</td></tr>
+            <tr><td colspan="12" style="text-align:center;padding:2rem;color:#94a3b8;">请先选择 YEAR 年份...</td></tr>
           </tbody>
         </table>
       </div>
@@ -641,7 +642,7 @@ body {
     <div class="modal-body">
       <div class="search-box" style="max-width:340px;">
         <i class="fas fa-search"></i>
-        <input type="text" id="incomeSearchInput" placeholder="搜索日期 / GROSS / SST / ROUNDING / NETT…">
+        <input type="text" id="incomeSearchInput" placeholder="搜索日期 / COMPANY / GROSS / SST / ROUNDING / NETT…">
       </div>
       <div class="table-wrapper">
         <div class="table-scroll" style="max-height:56vh;">
@@ -649,6 +650,7 @@ body {
             <thead>
               <tr>
                 <th>DATE</th>
+                <th>COMPANY</th>
                 <th class="text-right">GROSS</th>
                 <th class="text-right">SST</th>
                 <th class="text-right">ROUNDING</th>
@@ -660,7 +662,7 @@ body {
           </table>
         </div>
       </div>
-      <div class="modal-tip">提示：点击行尾 <b>EDIT</b> 可修改当日 SALES（仅 GROSS / SST / ROUNDING / NETT 可改，DATE 锁定），保存后自动同步回 Google Sheet 的 SALES 表。</div>
+      <div class="modal-tip">提示：点击行尾 <b>EDIT</b> 可修改当日 SALES（COMPANY / GROSS / SST / ROUNDING / NETT 可改，DATE 锁定），保存后自动同步回 Google Sheet 的 SALES 表。</div>
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" data-close="incomeModal">关闭</button>
@@ -681,6 +683,12 @@ body {
           <label>DATE（不可修改）</label>
           <input type="text" id="editSalesDate" readonly>
         </div>
+        <div class="form-row" style="grid-column:1/-1;">
+          <label>COMPANY</label>
+          <select id="editSalesCompany">
+            <option value="">(未填写)</option>
+          </select>
+        </div>
         <div class="form-row">
           <label>GROSS</label>
           <input type="number" step="0.01" id="editSalesGross">
@@ -698,7 +706,7 @@ body {
           <input type="number" step="0.01" id="editSalesNett">
         </div>
       </div>
-      <div class="modal-tip">保存后将直接更新 Google Sheet 中对应 DATE 行的 GROSS / SST / ROUNDING / NETT。</div>
+      <div class="modal-tip">保存后将直接更新 Google Sheet 中对应 DATE 行的 COMPANY / GROSS / SST / ROUNDING / NETT。</div>
     </div>
     <div class="modal-foot">
       <button class="btn" type="button" data-close="editSalesModal">取消</button>
@@ -818,7 +826,7 @@ body {
     <div class="modal-body">
       <div class="modal-tip">
         选择 年份 + 月份 + 公司 后生成报表。公式：Balance = Sales - 开支 - 工资 - EPF - SOKSO - SST。<br>
-        其中 电费 / 水费 / 租金 为「开支」内的分类明细展示（按 TypeExp 关键字自动归类），不会重复扣减。
+        Sales / 工资 / EPF / SOKSO / SST 均按所选 COMPANY 过滤；电费 / 水费 / 租金 为「开支」内的分类明细展示（按 TypeExp 关键字自动归类），不会重复扣减。
       </div>
       <div class="form-grid">
         <div class="form-row">
@@ -875,8 +883,10 @@ const MONTH_LABELS = {
   JAN:'一月', FEB:'二月', MAR:'三月', APR:'四月', MAY:'五月', JUN:'六月',
   JUL:'七月', AUG:'八月', SEP:'九月', OCT:'十月', NOV:'十一月', DEC:'十二月'
 };
-const SALES_HEADERS = ['DATE','GROSS','SST','ROUNDING','NETT'];
-const SALARY_HEADERS = ['YEAR','MONTH','SST','SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan'];
+/* ✅ SALES 新增 COMPANY（位于 DATE 之后） */
+const SALES_HEADERS = ['DATE','COMPANY','GROSS','SST','ROUNDING','NETT'];
+/* ✅ SALARY 新增 COMPANY（位于最前） */
+const SALARY_HEADERS = ['COMPANY','YEAR','MONTH','SST','SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan'];
 
 /* ============================================================
    状态
@@ -887,9 +897,10 @@ let currentMonth = 'JAN';
 let allInvoices = [];
 let filteredInvoices = [];
 let allSales = [];
-let allSalary = [];
-let dailyRows = [];
 let filteredSales = [];
+let allSalary = [];
+let filteredSalary = [];
+let dailyRows = [];
 let companyOptions = [];
 let companyFilter = '';
 let incomeSearchTerm = '';
@@ -1024,12 +1035,12 @@ function fillCompanySelect() {
   }
 }
 
-function updateCompanyOptionsFromInvoices() {
+/* ✅ 公司选项来源：bootstrap + INVOICES + SALES + SALARY 并集 */
+function updateCompanyOptions() {
   const set = new Set(companyOptions);
-  allInvoices.forEach(r => {
-    const c = String(r.Company || '').trim();
-    if (c) set.add(c);
-  });
+  allInvoices.forEach(r => { const c = String(r.Company || '').trim(); if (c) set.add(c); });
+  allSales.forEach(r => { const c = String(r.COMPANY || '').trim(); if (c) set.add(c); });
+  allSalary.forEach(r => { const c = String(r.COMPANY || '').trim(); if (c) set.add(c); });
   companyOptions = [...set].sort((a, b) => a.localeCompare(b));
   fillCompanySelect();
 }
@@ -1093,12 +1104,10 @@ async function initYears() {
   }
 
   setBadge('', '请先选择 YEAR 年份');
-  allInvoices = [];
-  filteredInvoices = [];
-  allSales = [];
-  allSalary = [];
+  allInvoices = []; filteredInvoices = [];
+  allSales = []; filteredSales = [];
+  allSalary = []; filteredSalary = [];
   dailyRows = [];
-  filteredSales = [];
   renderAll();
 }
 
@@ -1116,12 +1125,10 @@ async function onYearChange(yearName) {
     $('exportBtn').disabled = true;
     $('exportReportBtn').disabled = true;
     $('companySelect').disabled = true;
-    allInvoices = [];
-    filteredInvoices = [];
-    allSales = [];
-    allSalary = [];
+    allInvoices = []; filteredInvoices = [];
+    allSales = []; filteredSales = [];
+    allSalary = []; filteredSalary = [];
     dailyRows = [];
-    filteredSales = [];
     renderAll();
     setBadge('', '请先选择 YEAR 年份');
     return;
@@ -1167,13 +1174,10 @@ async function loadInvoices() {
       TotalAmount: num(r.TotalAmount ?? r.totalAmount ?? 0),
       Remark: r.Remark ?? ''
     }));
-    updateCompanyOptionsFromInvoices();
-    applyCompanyFilter();
     return { ok: true };
   } catch (err) {
     console.error('loadInvoices error:', err);
     allInvoices = [];
-    filteredInvoices = [];
     return { ok: false, error: err };
   }
 }
@@ -1186,6 +1190,7 @@ async function loadSales() {
     const rows = Array.isArray(json.data) ? json.data : [];
     allSales = rows.map(r => ({
       DATE: normalizeDate(r.DATE ?? r.Date ?? r.date ?? ''),
+      COMPANY: String(r.COMPANY ?? r.company ?? '').trim(),
       GROSS: num(r.GROSS ?? r.gross ?? 0),
       SST: num(r.SST ?? r.sst ?? 0),
       ROUNDING: num(r.ROUNDING ?? r.rounding ?? 0),
@@ -1208,11 +1213,12 @@ async function loadSalary() {
     const rows = Array.isArray(json.data) ? json.data : [];
     allSalary = rows.map(r => {
       const o = {
+        COMPANY: String(r.COMPANY ?? r.company ?? '').trim(),
         YEAR: normalizeYear(r.YEAR ?? r.year ?? ''),
         MONTH: String(r.MONTH ?? r.month ?? '').trim().toUpperCase()
       };
       SALARY_HEADERS.forEach(h => {
-        if (h === 'YEAR' || h === 'MONTH') return;
+        if (h === 'YEAR' || h === 'MONTH' || h === 'COMPANY') return;
         o[h] = num(r[h]);
       });
       return o;
@@ -1229,23 +1235,29 @@ async function loadSalary() {
   }
 }
 
+/* ✅ 公司筛选同时作用于 INVOICES / SALES / SALARY */
 function applyCompanyFilter() {
   if (!companyFilter) {
     filteredInvoices = [...allInvoices];
+    filteredSales = [...allSales];
+    filteredSalary = [...allSalary];
     return;
   }
   const target = companyFilter.trim().toLowerCase();
   filteredInvoices = allInvoices.filter(r => String(r.Company || '').trim().toLowerCase() === target);
+  filteredSales = allSales.filter(r => String(r.COMPANY || '').trim().toLowerCase() === target);
+  filteredSalary = allSalary.filter(r => String(r.COMPANY || '').trim().toLowerCase() === target);
 }
 
 async function loadAll() {
   if (!activeApiUrl) return;
   setBadge('busy', '加载 ' + currentMonth + ' 数据...');
   $('salaryTableBody').innerHTML =
-    `<tr><td colspan="11" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
+    `<tr><td colspan="12" style="text-align:center;padding:2rem;"><span class="spinner"></span> 加载中...</td></tr>`;
 
   const [invRes, salRes, payRes] = await Promise.all([loadInvoices(), loadSales(), loadSalary()]);
 
+  updateCompanyOptions();
   applyCompanyFilter();
   buildDailyRows();
   renderAll();
@@ -1261,14 +1273,15 @@ async function loadAll() {
     setBadge('err', 'SALARY 加载失败');
   } else {
     const y = $('yearSelect').value || '';
-    setBadge('ok', `${y} · ${currentMonth} · SALES ${allSales.length} 笔`);
+    setBadge('ok', `${y} · ${currentMonth} · SALES ${filteredSales.length} 笔`);
   }
 }
 
 function buildDailyRows() {
   const map = {};
 
-  allSales.forEach(r => {
+  /* ✅ 收入使用按公司过滤后的 SALES */
+  filteredSales.forEach(r => {
     const d = normalizeDate(r.DATE);
     if (!d) return;
     if (!map[d]) map[d] = { date: d, income: 0, expense: 0 };
@@ -1304,7 +1317,7 @@ function renderAll() {
 
 function updateStats() {
   const sc = $('salesCount'), dc = $('dailyCount');
-  if (sc) sc.textContent = allSales.length;
+  if (sc) sc.textContent = filteredSales.length;
   if (dc) dc.textContent = dailyRows.length;
 }
 
@@ -1324,7 +1337,7 @@ function renderKpi() {
       <div class="kpi-body">
         <div class="kpi-label">月收入 NETT</div>
         <div class="kpi-value">${fmtRM(totalIncome)}</div>
-        <div class="kpi-sub">点击查看每日 SALES</div>
+        <div class="kpi-sub">${companyFilter ? esc(companyFilter) : '全部公司'} · 点击查看每日 SALES</div>
       </div>
     </div>
     <div class="kpi-card c-red clickable" data-kpi="expense" title="点击查看分类开销明细">
@@ -1355,7 +1368,7 @@ function renderKpi() {
       <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
       <div class="kpi-body">
         <div class="kpi-label">SALES 记录</div>
-        <div class="kpi-value">${fmtNum(allSales.length)} 笔</div>
+        <div class="kpi-value">${fmtNum(filteredSales.length)} 笔</div>
         <div class="kpi-sub">${MONTH_LABELS[currentMonth] || currentMonth}</div>
       </div>
     </div>
@@ -1452,14 +1465,14 @@ function renderSalaryChart() {
 
   if (salaryChart) { salaryChart.destroy(); salaryChart = null; }
 
-  if (!allSalary.length) {
+  if (!filteredSalary.length) {
     canvas.style.display = 'none';
     if (empty) empty.style.display = 'flex';
     return;
   }
 
   const fields = ['SALARY','公司 EPF','公司 SOCSO','公司 EIS','员工 EPF','员工 SOCSO','员工 EIS','24lindungan','SST'];
-  const values = fields.map(f => allSalary.reduce((s, r) => s + num(r[f]), 0));
+  const values = fields.map(f => filteredSalary.reduce((s, r) => s + num(r[f]), 0));
 
   if (values.every(v => !v)) {
     canvas.style.display = 'none';
@@ -1487,12 +1500,14 @@ function renderSalaryTable() {
 
   const y = String(($('yearSelect') && $('yearSelect').value) || '').trim();
 
-  if (!allSalary.length) {
-    tbody.innerHTML = `<tr><td colspan="11" style="text-align:center;padding:2rem;color:#94a3b8;">${y ? esc(y) + ' · ' + esc(currentMonth) + ' 没有 SALARY 记录' : '当前月份没有 SALARY 记录'}</td></tr>`;
+  if (!filteredSalary.length) {
+    const scope = companyFilter ? ' · ' + esc(companyFilter) : '';
+    tbody.innerHTML = `<tr><td colspan="12" style="text-align:center;padding:2rem;color:#94a3b8;">${y ? esc(y) + ' · ' + esc(currentMonth) + scope : '当前月份没有 SALARY 记录'}</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = allSalary.map(r => `<tr>
+  tbody.innerHTML = filteredSalary.map(r => `<tr>
+    <td class="col-name">${esc(r.COMPANY || '-')}</td>
     <td><span class="code-badge">${esc(r.YEAR || '-')}</span></td>
     <td><span class="code-badge">${esc(r.MONTH)}</span></td>
     <td class="text-right">${fmtNum(r.SST)}</td>
@@ -1512,9 +1527,10 @@ function renderSalaryTable() {
    ============================================================ */
 function getFilteredSalesForModal() {
   const q = incomeSearchTerm.trim().toLowerCase();
-  if (!q) return [...allSales];
-  return allSales.filter(r =>
-    [r.DATE, r.GROSS, r.SST, r.ROUNDING, r.NETT].some(v => String(v ?? '').toLowerCase().includes(q))
+  let rows = filteredSales;
+  if (!q) return [...rows];
+  return rows.filter(r =>
+    [r.DATE, r.COMPANY, r.GROSS, r.SST, r.ROUNDING, r.NETT].some(v => String(v ?? '').toLowerCase().includes(q))
   );
 }
 
@@ -1522,16 +1538,17 @@ function renderIncomeTable() {
   const tbody = $('incomeTableBody');
   if (!tbody) return;
   const sub = $('incomeModalSub');
-  if (sub) sub.textContent = `· ${($('yearSelect').value || '')} ${currentMonth}`;
+  if (sub) sub.textContent = `· ${($('yearSelect').value || '')} ${currentMonth} · ${companyFilter || '全部公司'}`;
 
   const rows = getFilteredSalesForModal();
   if (!rows.length) {
-    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:2rem;color:#94a3b8;">${allSales.length ? '没有匹配的 SALES 记录' : '当前月份没有 SALES 记录'}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#94a3b8;">${filteredSales.length ? '没有匹配的 SALES 记录' : '当前筛选没有 SALES 记录'}</td></tr>`;
     return;
   }
 
   tbody.innerHTML = rows.map(r => `<tr>
     <td><span class="code-badge">${esc(r.DATE)}</span></td>
+    <td class="col-name">${esc(r.COMPANY || '-')}</td>
     <td class="text-right">${fmtNum(r.GROSS)}</td>
     <td class="text-right">${fmtNum(r.SST)}</td>
     <td class="text-right">${fmtNum(r.ROUNDING)}</td>
@@ -1593,7 +1610,7 @@ function renderNetTable() {
   const tbody = $('netTableBody');
   if (!tbody) return;
   const sub = $('netModalSub');
-  if (sub) sub.textContent = `· ${($('yearSelect').value || '')} ${currentMonth}`;
+  if (sub) sub.textContent = `· ${($('yearSelect').value || '')} ${currentMonth} · ${companyFilter || '全部公司'}`;
 
   if (!dailyRows.length) {
     tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:2rem;color:#94a3b8;">当前月份没有每日汇总数据</td></tr>`;
@@ -1630,10 +1647,22 @@ function openNetModal() {
 /* ============================================================
    编辑 SALES
    ============================================================ */
+function fillEditCompanySelect(current) {
+  const sel = $('editSalesCompany');
+  if (!sel) return;
+  const set = new Set(companyOptions);
+  if (current) set.add(current);
+  const sorted = [...set].sort((a, b) => a.localeCompare(b));
+  sel.innerHTML = '<option value="">(未填写)</option>' +
+    sorted.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sel.value = current || '';
+}
+
 function openEditSales(dateStr) {
   const row = allSales.find(r => r.DATE === dateStr);
   if (!row) { alert('找不到该日期的 SALES 记录'); return; }
   $('editSalesDate').value = row.DATE;
+  fillEditCompanySelect(row.COMPANY || '');
   $('editSalesGross').value = row.GROSS;
   $('editSalesSst').value = row.SST;
   $('editSalesRounding').value = row.ROUNDING;
@@ -1656,6 +1685,7 @@ async function saveSalesEdit() {
       date: dateStr,
       year: String($('yearSelect').value || '').trim(),
       month: currentMonth,
+      COMPANY: String($('editSalesCompany').value || '').trim(),
       GROSS: num($('editSalesGross').value),
       SST: num($('editSalesSst').value),
       ROUNDING: num($('editSalesRounding').value),
@@ -1666,6 +1696,8 @@ async function saveSalesEdit() {
 
     $('editSalesModal').classList.remove('open');
     await loadSales();
+    updateCompanyOptions();
+    applyCompanyFilter();
     buildDailyRows();
     renderAll();
     alert('已保存并同步到 Google Sheet ✅');
@@ -1684,9 +1716,9 @@ async function saveSalesEdit() {
 function downloadSalesTemplate() {
   if (typeof XLSX === 'undefined') { alert('Excel 库未加载，请检查网络'); return; }
   const aoa = [SALES_HEADERS];
-  aoa.push(['2026-12-01', 1000.00, 60.00, 0.00, 1060.00]); // 示例数据
+  aoa.push(['2026-12-01', 'SIANG SIANG RESTAURANT(BATU 4)', 1000.00, 60.00, 0.00, 1060.00]);
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = [{ wch: 15 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+  ws['!cols'] = [{ wch: 15 }, { wch: 30 }, { wch: 12 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'SALES_Template');
   XLSX.writeFile(wb, 'SALES_Import_Template.xlsx');
@@ -1695,9 +1727,9 @@ function downloadSalesTemplate() {
 function downloadSalaryTemplate() {
   if (typeof XLSX === 'undefined') { alert('Excel 库未加载，请检查网络'); return; }
   const aoa = [SALARY_HEADERS];
-  aoa.push(['2026', 'DEC', 60.00, 2500.00, 250.00, 12.50, 10.00, 250.00, 12.50, 10.00, 20.00]); // 示例数据
+  aoa.push(['SIANG SIANG RESTAURANT(BATU 4)', '2026', 'DEC', 60.00, 2500.00, 250.00, 12.50, 10.00, 250.00, 12.50, 10.00, 20.00]);
   const ws = XLSX.utils.aoa_to_sheet(aoa);
-  ws['!cols'] = SALARY_HEADERS.map(() => ({ wch: 12 }));
+  ws['!cols'] = SALARY_HEADERS.map((h, i) => ({ wch: i === 0 ? 30 : 12 }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'SALARY_Template');
   XLSX.writeFile(wb, 'SALARY_Import_Template.xlsx');
@@ -1738,6 +1770,7 @@ async function handleImportFile(file) {
 
       rows.push({
         DATE: dateStr,
+        COMPANY: String(norm.COMPANY || '').trim(),
         GROSS: num(norm.GROSS),
         SST: num(norm.SST),
         ROUNDING: num(norm.ROUNDING),
@@ -1746,7 +1779,7 @@ async function handleImportFile(file) {
     });
 
     if (!rows.length) {
-      alert(`没有找到属于 ${$('yearSelect').value} · ${currentMonth} 的 SALES 数据。请检查文件表头是否为 DATE, GROSS, SST, ROUNDING, NETT。`);
+      alert(`没有找到属于 ${$('yearSelect').value} · ${currentMonth} 的 SALES 数据。请检查文件表头是否为 DATE, COMPANY, GROSS, SST, ROUNDING, NETT。`);
       return;
     }
 
@@ -1769,16 +1802,17 @@ async function handleImportFile(file) {
 }
 
 function exportSales() {
-  if (!allSales.length) { alert('当前月份没有 SALES 数据可导出'); return; }
+  if (!filteredSales.length) { alert('当前筛选没有 SALES 数据可导出'); return; }
   if (typeof XLSX === 'undefined') { alert('Excel 库未加载，请检查网络'); return; }
 
   const aoa = [SALES_HEADERS];
-  allSales.forEach(r => aoa.push([r.DATE, r.GROSS, r.SST, r.ROUNDING, r.NETT]));
+  filteredSales.forEach(r => aoa.push([r.DATE, r.COMPANY, r.GROSS, r.SST, r.ROUNDING, r.NETT]));
 
   const ws = XLSX.utils.aoa_to_sheet(aoa);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'SALES');
-  XLSX.writeFile(wb, `SALES_${$('yearSelect').value || 'YEAR'}_${currentMonth}.xlsx`);
+  const cf = companyFilter ? '_' + companyFilter.replace(/[\\/:*?"<>|]/g, '_') : '';
+  XLSX.writeFile(wb, `SALES_${$('yearSelect').value || 'YEAR'}_${currentMonth}${cf}.xlsx`);
 }
 
 /* ============================================================
@@ -1808,10 +1842,11 @@ async function handleImportSalaryFile(file) {
     const headerMap = {};
     headers.forEach((h, i) => { if (h) headerMap[h] = i; });
 
-    const required = SALARY_HEADERS.filter(h => h !== 'YEAR');
+    /* ✅ COMPANY 与 YEAR 一样可选（缺省分别用 '' / 当前年份） */
+    const required = SALARY_HEADERS.filter(h => h !== 'YEAR' && h !== 'COMPANY');
     const missing = required.filter(h => headerMap[normalizeSalaryHeader(h)] === undefined);
     if (missing.length) {
-      alert('表头不匹配，缺少列：' + missing.join(', ') + '\n（YEAR 列可省略，将使用当前选择的年份：' + fallbackYear + '）');
+      alert('表头不匹配，缺少列：' + missing.join(', ') + '\n（YEAR / COMPANY 列可省略：YEAR 用当前年份 ' + fallbackYear + '，COMPANY 留空）');
       return;
     }
 
@@ -1832,9 +1867,13 @@ async function handleImportSalaryFile(file) {
       const year = normalizeYear(o.YEAR) || fallbackYear;
       if (!/^\d{4}$/.test(year)) continue;
 
-      const out = { YEAR: year, MONTH: month };
+      const out = {
+        COMPANY: String(o.COMPANY || '').trim(),
+        YEAR: year,
+        MONTH: month
+      };
       SALARY_HEADERS.forEach(h => {
-        if (h === 'YEAR' || h === 'MONTH') return;
+        if (h === 'YEAR' || h === 'MONTH' || h === 'COMPANY') return;
         out[h] = num(o[h]);
       });
       rows.push(out);
@@ -1854,6 +1893,8 @@ async function handleImportSalaryFile(file) {
 
     alert(`导入成功：${json.count ?? rows.length} 笔`);
     await loadSalary();
+    updateCompanyOptions();
+    applyCompanyFilter();
     renderAll();
   } catch (err) {
     console.error(err);
@@ -1866,7 +1907,7 @@ async function handleImportSalaryFile(file) {
 }
 
 /* ============================================================
-   EXPORT 报表（✅ 拆分电费/水费/租金）
+   EXPORT 报表（✅ 按公司过滤 Sales / Salary）
    ============================================================ */
 function fillReportSelectors() {
   const yearSel = $('reportYearSelect');
@@ -1920,21 +1961,30 @@ async function fetchReportData(yearName, month, company) {
     TotalAmount: num(r.TotalAmount)
   }));
 
-  const sales = (salJson.data || []).map(r => ({ NETT: num(r.NETT), SST: num(r.SST) }));
+  const sales = (salJson.data || []).map(r => ({
+    COMPANY: String(r.COMPANY || r.company || '').trim(),
+    NETT: num(r.NETT),
+    SST: num(r.SST)
+  }));
 
   const salaryRows = (payJson.data || []).map(r => {
-    const o = {};
-    SALARY_HEADERS.forEach(h => { if (h === 'YEAR' || h === 'MONTH') return; o[h] = num(r[h]); });
+    const o = { COMPANY: String(r.COMPANY || r.company || '').trim() };
+    SALARY_HEADERS.forEach(h => {
+      if (h === 'YEAR' || h === 'MONTH' || h === 'COMPANY') return;
+      o[h] = num(r[h]);
+    });
     return o;
   });
 
   const targetCompany = String(company || '').trim().toLowerCase();
-  const filteredInv = targetCompany
-    ? invoices.filter(r => r.Company.toLowerCase() === targetCompany)
-    : invoices;
+  const match = c => String(c || '').trim().toLowerCase() === targetCompany;
 
-  const salesTotal = sales.reduce((s, r) => s + num(r.NETT), 0);
-  const sstTotal = sales.reduce((s, r) => s + num(r.SST), 0);
+  const filteredInv = targetCompany ? invoices.filter(r => match(r.Company)) : invoices;
+  const filteredSalesRpt = targetCompany ? sales.filter(r => match(r.COMPANY)) : sales;
+  const filteredSalaryRpt = targetCompany ? salaryRows.filter(r => match(r.COMPANY)) : salaryRows;
+
+  const salesTotal = filteredSalesRpt.reduce((s, r) => s + num(r.NETT), 0);
+  const sstTotal = filteredSalesRpt.reduce((s, r) => s + num(r.SST), 0);
   const expenseTotal = filteredInv.reduce((s, r) => s + num(r.TotalAmount), 0);
 
   let electricityTotal = 0, waterTotal = 0, rentTotal = 0;
@@ -1945,9 +1995,9 @@ async function fetchReportData(yearName, month, company) {
     else if (cat === 'rent') rentTotal += num(r.TotalAmount);
   });
 
-  const salaryTotal = salaryRows.reduce((s, r) => s + num(r.SALARY), 0);
-  const epfTotal = salaryRows.reduce((s, r) => s + num(r['公司 EPF']), 0);
-  const soksoTotal = salaryRows.reduce((s, r) => s + num(r['公司 SOCSO']) + num(r['公司 EIS']) + num(r['24lindungan']), 0);
+  const salaryTotal = filteredSalaryRpt.reduce((s, r) => s + num(r.SALARY), 0);
+  const epfTotal = filteredSalaryRpt.reduce((s, r) => s + num(r['公司 EPF']), 0);
+  const soksoTotal = filteredSalaryRpt.reduce((s, r) => s + num(r['公司 SOCSO']) + num(r['公司 EIS']) + num(r['24lindungan']), 0);
 
   const balance = salesTotal - expenseTotal - salaryTotal - epfTotal - soksoTotal - sstTotal;
 
@@ -2092,7 +2142,6 @@ function initEvents() {
     renderAll();
   });
 
-  // ✅ KPI 点击（事件委托）
   const grid = $('kpiGrid');
   if (grid) grid.addEventListener('click', e => {
     const card = e.target.closest('[data-kpi]');
@@ -2103,7 +2152,6 @@ function initEvents() {
     else if (key === 'net') openNetModal();
   });
 
-  // ✅ 收入弹窗内搜索
   const incSearch = $('incomeSearchInput');
   if (incSearch) incSearch.addEventListener('input', e => {
     clearTimeout(incomeSearchTimer);
@@ -2113,7 +2161,6 @@ function initEvents() {
     }, 150);
   });
 
-  // ✅ 收入弹窗 EDIT 按钮（事件委托）
   const incBody = $('incomeTableBody');
   if (incBody) incBody.addEventListener('click', e => {
     const btn = e.target.closest('[data-edit-date]');
@@ -2124,7 +2171,6 @@ function initEvents() {
   const saveSalesBtn = $('saveSalesBtn');
   if (saveSalesBtn) saveSalesBtn.addEventListener('click', saveSalesEdit);
 
-  // ✅ IMPORT 按钮改为打开弹窗
   const importBtn = $('importBtn');
   const fileInput = $('importFileInput');
   if (importBtn) importBtn.addEventListener('click', () => $('importSalesModal').classList.add('open'));
@@ -2142,7 +2188,6 @@ function initEvents() {
     fileInput.click();
   });
 
-  // ✅ IMPORT SALARY 按钮改为打开弹窗
   const importSalaryBtn = $('importSalaryBtn');
   const salaryFileInput = $('salaryFileInput');
   if (importSalaryBtn) importSalaryBtn.addEventListener('click', () => $('importSalaryModal').classList.add('open'));
